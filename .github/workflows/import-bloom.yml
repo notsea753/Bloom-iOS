@@ -1,0 +1,61 @@
+
+name: Import BLOOM 2.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-bloom:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout iOS repository
+        uses: actions/checkout@v4
+
+      - name: Download BLOOM stable release
+        run: |
+          git clone --depth 1 --branch v2.0.0 \
+            https://github.com/notsea753/Bloom.git \
+            /tmp/bloom-source
+
+      - name: Copy game files
+        run: |
+          mkdir -p www
+
+          cp /tmp/bloom-source/index.html www/
+          cp /tmp/bloom-source/style.css www/
+          cp /tmp/bloom-source/app.js www/
+          cp /tmp/bloom-source/puzzle.js www/
+          cp /tmp/bloom-source/audio.js www/
+          cp /tmp/bloom-source/countries.json www/
+          cp /tmp/bloom-source/manifest.json www/
+          cp /tmp/bloom-source/sw.js www/
+
+          cp -R /tmp/bloom-source/assets www/
+
+      - name: Verify imported files
+        run: |
+          test -f www/index.html
+          test -f www/app.js
+          test -f www/puzzle.js
+          test -f www/countries.json
+          test -d www/assets/photos
+
+          find www/assets/photos -type f
+
+      - name: Save imported game
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add www
+
+          if git diff --cached --quiet; then
+            echo "No changes required"
+          else
+            git commit -m "Import BLOOM 2.0 game assets"
+            git push
+          fi

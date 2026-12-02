@@ -1,0 +1,12 @@
+
+{
+  "appId": "com.notsea753.bloom",
+  "appName": "BLOOM",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#BCE7FA",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true
+  }
+}

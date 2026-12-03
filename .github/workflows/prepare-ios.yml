@@ -1,0 +1,95 @@
+
+name: Prepare BLOOM for iOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prepare-ios:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare native game files
+        run: |
+          python3 <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          root = Path("www")
+          data = json.loads(
+              (root / "countries.json").read_text()
+          )
+
+          missing = []
+          count = 0
+
+          for country in data["countries"]:
+              if not (root / country["cover"]).is_file():
+                  missing.append(country["cover"])
+
+              for photo in country["photos"]:
+                  count += 1
+
+                  for key in ("image", "thumbnail"):
+                      if key in photo:
+                          path = root / photo[key]
+                          if not path.is_file():
+                              missing.append(str(path))
+
+          if missing:
+              raise SystemExit(
+                  "Missing files:\n" + "\n".join(missing)
+              )
+
+          if count != 30:
+              raise SystemExit(
+                  f"Expected 30 photos, found {count}"
+              )
+
+          html = root / "index.html"
+          text = html.read_text(encoding="utf-8")
+
+          text = re.sub(
+              r"<script\b[^>]*>(.*?)</script>",
+              lambda m: "" if "serviceWorker" in m.group(1)
+              else m.group(0),
+              text,
+              flags=re.S | re.I
+          )
+
+          text = re.sub(
+              r'<link\b[^>]*rel=["\']manifest["\'][^>]*>',
+              "",
+              text,
+              flags=re.I
+          )
+
+          html.write_text(text, encoding="utf-8")
+
+          for name in ("sw.js", "manifest.json"):
+              (root / name).unlink(missing_ok=True)
+
+          print(f"Verified {count} puzzle images")
+          print("Native game preparation complete")
+          PY
+
+      - name: Save iOS preparation
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add www
+
+          if git diff --cached --quiet; then
+            echo "No changes required"
+          else
+            git commit -m "Prepare BLOOM for native iOS"
+            git push
+          fi

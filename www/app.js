@@ -1,845 +1,827 @@
 
-/* =================================
-   BLOOM 2.0
-   APPLICATION CONTROLLER
-================================= */
+
+/* BLOOM 3.0 — GAME CONTROLLER */
 
 "use strict";
 
 (() => {
 
+  const P = window.BloomProgress;
   const $ = id => document.getElementById(id);
 
-  const SAVE_KEY = "bloom.v2.game";
-  const SETTINGS_KEY = "bloom.v2.settings";
+  const home = $("home");
+  const game = $("game");
+  const trail = $("trail");
+  const board = $("board");
 
-  const PIECE_COUNTS = [9, 16, 25, 36, 64];
+  const romans = ["I", "II", "III", "IV", "V"];
 
-  let countries = [];
-  let activeCountry = null;
-  let activePhoto = null;
-  let activePieces = 9;
-  let activeScreen = "splash";
-  let gameSession = null;
-  let gameCompleted = false;
-  let gameLoading = false;
-  let completionTimer = null;
-  let confettiTimer = null;
-  let pendingConfirmation = null;
-
-  /* LOCAL STORAGE */
-
-  function readStorage(key, fallback = null) {
-    try {
-      const value = localStorage.getItem(key);
-      return value ? JSON.parse(value) : fallback;
-    } catch {
-      return fallback;
-    }
-  }
-
-  function writeStorage(key, value) {
-    try {
-      localStorage.setItem(
-        key,
-        JSON.stringify(value)
-      );
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  function removeStorage(key) {
-    try {
-      localStorage.removeItem(key);
-    } catch {}
-  }
-
-  const storedSettings = readStorage(
-    SETTINGS_KEY,
-    {}
-  ) || {};
-
-  let settings = {
-    sound: storedSettings.sound !== false,
-    music: storedSettings.music !== false
-  };
-
-  /* AUDIO */
-
-  function playSound(name) {
-    if (!settings.sound) return;
-    try {
-      window.BloomAudio?.play(name);
-    } catch {}
-  }
-
-  function applyAudioSettings() {
-    try {
-      window.BloomAudio?.configure({
-        sound: settings.sound,
-        music: settings.music
-      });
-    } catch {}
-  }
-
-  function unlockAudio() {
-    try {
-      window.BloomAudio?.unlock();
-    } catch {}
-  }
-
-  document.addEventListener(
-    "pointerdown",
-    unlockAudio,
-    { passive: true }
+  let activeMap = P.getMap(
+    P.getState().unlockedLevel
   );
 
-  document.addEventListener("click", event => {
-    const button = event.target.closest("button");
+  let activeLevel = null;
+  let order = [];
+  let selected = null;
+  let finished = false;
+  let loading = false;
+  let imageSource = "";
+  let previewTimer = null;
+  let session = 0;
 
-    if (
-      button &&
-      !button.disabled &&
-      !button.classList.contains("puzzle-tile")
-    ) {
-      playSound("button");
-    }
-  });
-
-  /* SCREEN MANAGEMENT */
-
-  function showScreen(name) {
-    document.querySelectorAll(".screen")
-      .forEach(screen => {
-        screen.hidden = screen.id !== name;
-      });
-
-    activeScreen = name;
-
-    window.scrollTo(0, 0);
-
-    if (name === "home") {
-      updateHome();
-    }
+  function vibrate(ms = 15) {
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate(ms);
+      }
+    } catch {}
   }
 
-  function updateHome() {
-    const saved = getSavedGame();
-
-    $("start-button").hidden = Boolean(saved);
-    $("resume-button").hidden = !saved;
-    $("new-game-button").hidden = !saved;
+  function updateBalance() {
+    $("points").textContent =
+      P.getState().points.toLocaleString("tr-TR");
   }
 
-  /* COUNTRY DATA */
+  function message(text) {
+    $("message").textContent = text;
+  }
 
-  async function loadCountries() {
-    const response = await fetch(
-      "countries.json",
-      { cache: "no-cache" }
-    );
+  function renderMaps() {
 
-    if (!response.ok) {
-      throw new Error(
-        "Ülke koleksiyonu yüklenemedi."
+    const maps = $("maps");
+    const state = P.getState();
+
+    maps.replaceChildren();
+
+    const unlockedMap =
+      P.getMap(state.unlockedLevel);
+
+    romans.forEach((name, index) => {
+
+      const map = index + 1;
+      const button = document.createElement("button");
+
+      button.textContent = name;
+      button.disabled = map > unlockedMap;
+
+      button.setAttribute(
+        "aria-label",
+        "Harita " + map
       );
-    }
 
-    const data = await response.json();
+      if (map === activeMap) {
+        button.classList.add("active");
+      }
 
-    if (!Array.isArray(data.countries)) {
-      throw new Error(
-        "Ülke koleksiyonu geçersiz."
-      );
-    }
+      button.onclick = () => {
+        activeMap = map;
+        vibrate();
+        renderHome();
+      };
 
-    countries = data.countries;
-  }
+      maps.appendChild(button);
 
-  function createCard(
-    className,
-    image,
-    title,
-    onClick
-  ) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = className;
-
-    const img = document.createElement("img");
-    img.src = image;
-    img.alt = title;
-    img.loading = "lazy";
-    img.decoding = "async";
-
-    img.addEventListener("error", () => {
-      img.hidden = true;
-      button.style.minHeight = "100px";
     });
 
-    const label = document.createElement("span");
-    label.className = "card-title";
-    label.textContent = title;
-
-    button.append(img, label);
-    button.addEventListener("click", onClick);
-
-    return button;
   }
 
-  /* COUNTRY SELECTION */
+  function renderTrail() {
 
-  function renderCountries() {
-    const grid = $("country-grid");
-    grid.replaceChildren();
+    const levels = P.getMapLevels(activeMap);
+    const state = P.getState();
 
-    countries.forEach(country => {
-      const card = createCard(
-        "country-card",
-        country.cover,
-        `${country.flag || ""} ${country.name}`.trim(),
-        () => selectCountry(country)
+    const step = 115;
+    const height = levels.length * step + 60;
+
+    const container =
+      document.createElement("div");
+
+    container.className = "trail-inner";
+    container.style.height = height + "px";
+
+    const positions = levels.map((level, i) => ({
+      level,
+      x: 50 + Math.sin(i * 0.95) * 27,
+      y: height - 60 - i * step
+    }));
+
+    const ns = "http://www.w3.org/2000/svg";
+
+    const svg = document.createElementNS(
+      ns, "svg"
+    );
+
+    svg.setAttribute(
+      "viewBox",
+      `0 0 100 ${height}`
+    );
+
+    svg.setAttribute(
+      "preserveAspectRatio",
+      "none"
+    );
+
+    let path = "";
+
+    positions.forEach((p, i) => {
+
+      if (i === 0) {
+        path = `M ${p.x} ${p.y}`;
+      } else {
+
+        const previous = positions[i - 1];
+        const mid = (previous.y + p.y) / 2;
+
+        path +=
+          ` C ${previous.x} ${mid},` +
+          ` ${p.x} ${mid}, ${p.x} ${p.y}`;
+
+      }
+
+    });
+
+    function addPath(color, width, opacity) {
+
+      const line = document.createElementNS(
+        ns, "path"
       );
 
-      grid.appendChild(card);
-    });
-  }
-
-  function openCountries() {
-    renderCountries();
-    showScreen("countries");
-  }
-
-  function selectCountry(country) {
-    activeCountry = country;
-    renderPhotos();
-    showScreen("photos");
-  }
-
-  /* PHOTO SELECTION */
-
-  function renderPhotos() {
-    if (!activeCountry) return;
-
-    $("country-title").textContent =
-      `${activeCountry.flag || ""} ${activeCountry.name}`.trim();
-
-    const grid = $("photo-grid");
-    grid.replaceChildren();
-
-    activeCountry.photos.forEach(photo => {
-      const card = createCard(
-        "photo-card",
-        photo.thumbnail || photo.image,
-        photo.title,
-        () => selectPhoto(photo)
+      line.setAttribute("d", path);
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", color);
+      line.setAttribute("stroke-width", width);
+      line.setAttribute("stroke-opacity", opacity);
+      line.setAttribute("stroke-linecap", "round");
+      line.setAttribute(
+        "vector-effect",
+        "non-scaling-stroke"
       );
 
-      grid.appendChild(card);
-    });
-  }
+      svg.appendChild(line);
 
-  function selectPhoto(photo) {
-    activePhoto = photo;
+    }
 
-    $("selected-photo").src = photo.image;
-    $("selected-photo").alt = photo.title;
+    addPath("#160c24", 24, ".8");
+    addPath("#b38b51", 17, ".9");
+    addPath("#f5d28b", 9, ".85");
+    addPath("#fff2c9", 2, ".9");
 
-    showScreen("difficulty");
-  }
+    container.appendChild(svg);
 
-  /* SAVED GAME */
+    let currentButton = null;
 
-  function getSavedGame() {
-    const saved = readStorage(SAVE_KEY);
+    positions.forEach(({level, x, y}) => {
 
-    if (!saved) return null;
+      const button =
+        document.createElement("button");
 
-    const country = countries.find(
-      item => item.id === saved.countryId
-    );
+      button.className = "level";
+      button.style.left = x + "%";
+      button.style.top = y + "px";
 
-    const photo = country?.photos.find(
-      item => item.id === saved.photoId
-    );
+      const number =
+        document.createElement("span");
 
-    const validPieces =
-      PIECE_COUNTS.includes(saved.pieces);
+      number.textContent = level.id;
+      button.appendChild(number);
 
-    const order = saved.order;
+      const symbol =
+        document.createElement("small");
 
-    const validOrder =
-      Array.isArray(order) &&
-      order.length === saved.pieces &&
-      new Set(order).size === saved.pieces &&
-      order.every(
-        value =>
-          Number.isInteger(value) &&
-          value >= 0 &&
-          value < saved.pieces
+      if (level.completed) {
+
+        button.classList.add("completed");
+        symbol.textContent = "✓";
+
+      } else if (!level.unlocked) {
+
+        button.classList.add("locked");
+        button.disabled = true;
+        symbol.textContent = "🔒";
+
+      } else {
+
+        button.classList.add("current");
+        symbol.textContent = "✦";
+
+      }
+
+      button.appendChild(symbol);
+
+      button.setAttribute(
+        "aria-label",
+        `Seviye ${level.id}` +
+        (level.unlocked ? "" : " kilitli")
       );
 
-    if (
-      !country ||
-      !photo ||
-      !validPieces ||
-      !validOrder
-    ) {
-      removeStorage(SAVE_KEY);
-      return null;
-    }
+      if (level.id === state.unlockedLevel) {
+        currentButton = button;
+      }
 
-    const alreadySolved = order.every(
-      (value, index) => value === index
-    );
+      button.onclick = () => {
+        startLevel(level.id);
+      };
 
-    if (alreadySolved) {
-      removeStorage(SAVE_KEY);
-      return null;
-    }
+      container.appendChild(button);
 
-    return saved;
-  }
-
-  function saveGame(order) {
-    if (
-      gameCompleted ||
-      !activeCountry ||
-      !activePhoto ||
-      !Array.isArray(order)
-    ) {
-      return;
-    }
-
-    writeStorage(SAVE_KEY, {
-      version: 2,
-      countryId: activeCountry.id,
-      photoId: activePhoto.id,
-      pieces: activePieces,
-      order: [...order],
-      updatedAt: Date.now()
     });
+
+    trail.replaceChildren(container);
+
+    requestAnimationFrame(() => {
+
+      if (currentButton) {
+
+        trail.scrollTop =
+          currentButton.offsetTop -
+          trail.clientHeight * 0.65;
+
+      } else {
+
+        trail.scrollTop = trail.scrollHeight;
+
+      }
+
+    });
+
   }
 
-  async function resumeGame() {
-    if (gameLoading) return;
+  function renderHome() {
 
-    const saved = getSavedGame();
+    const state = P.getState();
+    const levels = P.getMapLevels(activeMap);
 
-    if (!saved) {
-      openCountries();
-      return;
-    }
+    const completed = levels.filter(
+      level => level.completed
+    ).length;
 
-    activeCountry = countries.find(
-      country => country.id === saved.countryId
+    updateBalance();
+    renderMaps();
+    renderTrail();
+
+    $("status").textContent =
+      `HARİTA ${romans[activeMap - 1]} · ` +
+      `${completed} / 50 TAMAMLANDI`;
+
+    const nextLevel = levels.find(
+      level => level.unlocked && !level.completed
     );
 
-    activePhoto = activeCountry.photos.find(
-      photo => photo.id === saved.photoId
-    );
+    const target = nextLevel
+      ? nextLevel.id
+      : levels[levels.length - 1].id;
 
-    await startGame(
-      saved.pieces,
-      saved.order
-    );
+    $("play").textContent =
+      `Seviye ${target} · Oyna ▶`;
+
+    $("play").onclick = () => startLevel(target);
+
+    $("play").disabled = !P.isUnlocked(target);
+
   }
 
-  /* GAME SESSION */
+  function showHome() {
 
-  function clearEffects() {
-    clearTimeout(completionTimer);
-    clearTimeout(confettiTimer);
+    session++;
+    loading = false;
 
-    $("confetti").replaceChildren();
-  }
+    clearTimeout(previewTimer);
 
-  function destroyGame() {
-    clearEffects();
+    $("photo").hidden = true;
 
-    if (gameSession) {
-      gameSession.destroy();
-      gameSession = null;
-    }
+    game.hidden = true;
+    home.hidden = false;
 
-    $("puzzle-board").replaceChildren();
-    $("puzzle-board").classList.remove(
-      "completed"
+    activeLevel = null;
+
+    activeMap = P.getMap(
+      P.getState().unlockedLevel
     );
+
+    renderHome();
+
   }
 
-  async function startGame(
-    pieces,
-    savedOrder = null
-  ) {
-    if (
-      gameLoading ||
-      !activePhoto ||
-      !activeCountry ||
-      !PIECE_COUNTS.includes(pieces)
-    ) {
-      return;
-    }
+  function shuffled(count) {
 
-    gameLoading = true;
+    const result = Array.from(
+      {length: count}, (_, i) => i
+    );
 
-    const previousScreen = activeScreen;
+    do {
+
+      for (let i = count - 1; i > 0; i--) {
+
+        const j = Math.floor(
+          Math.random() * (i + 1)
+        );
+
+        [result[i], result[j]] =
+          [result[j], result[i]];
+
+      }
+
+    } while (result.every((v, i) => v === i));
+
+    return result;
+
+  }
+
+  function loadImage(source) {
+
+    return new Promise((resolve, reject) => {
+
+      const image = new Image();
+
+      image.onload = () => {
+
+        try {
+
+          const canvas =
+            document.createElement("canvas");
+
+          canvas.width = 900;
+          canvas.height = 1200;
+
+          const ctx = canvas.getContext("2d");
+
+          const scale = Math.max(
+            900 / image.width,
+            1200 / image.height
+          );
+
+          const w = image.width * scale;
+          const h = image.height * scale;
+
+          ctx.drawImage(
+            image,
+            (900 - w) / 2,
+            (1200 - h) / 2,
+            w,
+            h
+          );
+
+          resolve(
+            canvas.toDataURL("image/jpeg", .92)
+          );
+
+        } catch (error) {
+          reject(error);
+        }
+
+      };
+
+      image.onerror = reject;
+      image.src = source;
+
+    });
+
+  }
+
+  async function startLevel(id) {
+
+    if (loading || !P.isUnlocked(id)) return;
+
+    const token = ++session;
+
+    loading = true;
+    finished = false;
+    selected = null;
+    imageSource = "";
+
+    activeLevel = P.getLevel(id);
+
+    clearTimeout(previewTimer);
+
+    home.hidden = true;
+    game.hidden = false;
+
+    $("levelTitle").textContent =
+      "Seviye " + id;
+
+    $("next").hidden = true;
+    $("photo").hidden = true;
+    $("hint").disabled = true;
+    $("preview").disabled = true;
+
+    board.replaceChildren();
+
+    message("Puzzle hazırlanıyor...");
 
     try {
-      destroyGame();
 
-      activePieces = pieces;
-      gameCompleted = false;
+      const source = await loadImage(
+        activeLevel.image
+      );
 
-      $("game-location").textContent =
-        activePhoto.location ||
-        activePhoto.title;
+      if (token !== session) return;
 
-      $("original-photo").src =
-        activePhoto.image;
+      imageSource = source;
 
-      $("game-actions").hidden = false;
-      $("complete-actions").hidden = true;
-      $("game-back").disabled = true;
+      order =
+        P.getSavedPuzzle(id) ||
+        shuffled(activeLevel.pieces);
 
-      $("preview-button").disabled = true;
-      $("shuffle-button").disabled = true;
+      $("photo").src = imageSource;
 
-      showScreen("game");
+      $("hint").disabled = false;
+      $("preview").disabled = false;
 
-      gameSession = await window.BloomPuzzle.start({
-        board: $("puzzle-board"),
-        image: activePhoto.image,
-        pieces: activePieces,
-        order: savedOrder,
+      renderPuzzle();
 
-        onChange(order) {
-          saveGame(order);
-        },
+      message(
+        "Parçaları sürükleyerek birleştir."
+      );
 
-        onSound(name) {
-          playSound(name);
-        },
+      checkComplete();
 
-        onComplete() {
-          completeGame();
-        }
-      });
+    } catch {
 
-      saveGame(gameSession.getOrder());
+      if (token !== session) return;
 
-    } catch (error) {
-      console.error(error);
-
-      destroyGame();
-
-      showScreen(previousScreen);
-
-      showNotice(
-        "Fotoğraf yüklenemedi",
-        "Lütfen fotoğrafı tekrar seç."
+      message(
+        "Bu seviyenin görseli henüz eklenmedi."
       );
 
     } finally {
-      gameLoading = false;
 
-      $("game-back").disabled = false;
-      $("preview-button").disabled = false;
-      $("shuffle-button").disabled = false;
-    }
-  }
-
-  /* LEAVE GAME */
-
-  function leaveGame(target = "home") {
-    if (gameLoading) return;
-
-    if (gameSession && !gameCompleted) {
-      saveGame(gameSession.getOrder());
-    }
-
-    destroyGame();
-    showScreen(target);
-  }
-
-  /* ORIGINAL PHOTO */
-
-  function openPreview() {
-    if (
-      !activePhoto ||
-      gameLoading ||
-      gameCompleted
-    ) return;
-
-    $("original-photo").src =
-      activePhoto.image;
-
-    const dialog = $("preview-dialog");
-
-    if (!dialog.open) {
-      dialog.showModal();
-    }
-  }
-
-  /* CONFIRMATION DIALOG */
-
-  function showConfirmation(
-    title,
-    message,
-    confirmText,
-    action
-  ) {
-    const dialog = $("confirm-dialog");
-
-    $("confirm-title").textContent = title;
-    $("confirm-message").textContent = message;
-
-    $("confirm-button").textContent =
-      confirmText;
-
-    $("cancel-button").hidden = false;
-
-    pendingConfirmation = action;
-
-    if (!dialog.open) {
-      dialog.showModal();
-    }
-  }
-
-  function showNotice(title, message) {
-    const dialog = $("confirm-dialog");
-
-    $("confirm-title").textContent = title;
-    $("confirm-message").textContent = message;
-
-    $("confirm-button").textContent = "Tamam";
-    $("cancel-button").hidden = true;
-
-    pendingConfirmation = null;
-
-    if (!dialog.open) {
-      dialog.showModal();
-    }
-  }
-
-  function closeConfirmation() {
-    pendingConfirmation = null;
-    $("confirm-dialog").close();
-  }
-
-  $("confirm-button").addEventListener(
-    "click",
-    () => {
-      const action = pendingConfirmation;
-
-      closeConfirmation();
-
-      if (typeof action === "function") {
-        action();
+      if (token === session) {
+        loading = false;
       }
+
     }
-  );
 
-  $("cancel-button").addEventListener(
-    "click",
-    closeConfirmation
-  );
+  }
 
-  $("confirm-dialog").addEventListener(
-    "cancel",
-    () => {
-      pendingConfirmation = null;
-    }
-  );
+  function renderPuzzle() {
 
-  /* SHUFFLE */
+    const size = Math.sqrt(order.length);
 
-  function requestShuffle() {
-    if (
-      !gameSession ||
-      gameCompleted ||
-      gameLoading
-    ) return;
+    board.style.gridTemplateColumns =
+      `repeat(${size}, 1fr)`;
 
-    showConfirmation(
-      "Tekrar karıştırılsın mı?",
-      "Parçaları yeniden karıştırmak istediğinizden emin misiniz? Mevcut ilerlemeniz sıfırlanacak.",
-      "Evet, karıştır",
-      () => {
-        if (!gameSession || gameCompleted) {
-          return;
+    board.style.gridTemplateRows =
+      `repeat(${size}, 1fr)`;
+
+    board.replaceChildren();
+
+    order.forEach((piece, position) => {
+
+      const tile =
+        document.createElement("button");
+
+      tile.className = "tile";
+
+      tile.dataset.position = position;
+
+      tile.setAttribute(
+        "aria-label",
+        "Puzzle parçası " + (position + 1)
+      );
+
+      tile.style.backgroundImage =
+        `url("${imageSource}")`;
+
+      tile.style.backgroundSize =
+        `${size * 100}% ${size * 100}%`;
+
+      const x = piece % size;
+      const y = Math.floor(piece / size);
+
+      tile.style.backgroundPosition =
+        `${x / (size - 1) * 100}% ` +
+        `${y / (size - 1) * 100}%`;
+
+      if (selected === position) {
+        tile.classList.add("selected");
+      }
+
+      tile.addEventListener(
+        "pointerdown",
+        event => beginDrag(event, tile, position)
+      );
+
+      tile.addEventListener("keydown", event => {
+
+        if (
+          event.key === "Enter" ||
+          event.key === " "
+        ) {
+
+          event.preventDefault();
+          selectTile(position);
+
         }
 
-        gameSession.shuffle();
+      });
 
-        saveGame(gameSession.getOrder());
+      board.appendChild(tile);
 
-        playSound("shuffle");
-      }
-    );
+    });
+
   }
 
-  /* NEW GAME */
+  function selectTile(position) {
 
-  function requestNewGame() {
-    if (!getSavedGame()) {
-      openCountries();
-      return;
+    if (finished) return;
+
+    if (selected === null) {
+
+      selected = position;
+      renderPuzzle();
+
+    } else if (selected === position) {
+
+      selected = null;
+      renderPuzzle();
+
+    } else {
+
+      swap(selected, position);
+
     }
 
-    showConfirmation(
-      "Yeni oyun başlatılsın mı?",
-      "Yarım kalan puzzle silinecek. Yeni bir oyuna başlamak istediğinizden emin misiniz?",
-      "Yeni oyun",
-      () => {
-        removeStorage(SAVE_KEY);
-        openCountries();
+  }
+
+  function beginDrag(event, tile, from) {
+
+    if (finished || loading) return;
+
+    event.preventDefault();
+
+    const pointer = event.pointerId;
+    const startX = event.clientX;
+    const startY = event.clientY;
+
+    let moved = false;
+
+    tile.setPointerCapture(pointer);
+
+    function move(e) {
+
+      if (e.pointerId !== pointer) return;
+
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      if (Math.hypot(dx, dy) > 8) {
+        moved = true;
       }
-    );
+
+      if (moved) {
+
+        tile.classList.add("dragging");
+
+        tile.style.transform =
+          `translate(${dx}px, ${dy}px)`;
+
+      }
+
+    }
+
+    function cleanup() {
+
+      tile.removeEventListener(
+        "pointermove", move
+      );
+
+      tile.removeEventListener(
+        "pointerup", end
+      );
+
+      tile.removeEventListener(
+        "pointercancel", cancel
+      );
+
+      tile.style.transform = "";
+      tile.classList.remove("dragging");
+
+      if (tile.hasPointerCapture(pointer)) {
+        tile.releasePointerCapture(pointer);
+      }
+
+    }
+
+    function end(e) {
+
+      if (e.pointerId !== pointer) return;
+
+      cleanup();
+
+      if (!moved) {
+
+        selectTile(from);
+        return;
+
+      }
+
+      const rect = board.getBoundingClientRect();
+      const size = Math.sqrt(order.length);
+
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      if (
+        x < 0 || y < 0 ||
+        x >= rect.width ||
+        y >= rect.height
+      ) return;
+
+      const col = Math.min(
+        size - 1,
+        Math.floor(x / rect.width * size)
+      );
+
+      const row = Math.min(
+        size - 1,
+        Math.floor(y / rect.height * size)
+      );
+
+      const to = row * size + col;
+
+      if (to !== from) {
+        swap(from, to);
+      }
+
+    }
+
+    function cancel(e) {
+
+      if (e.pointerId === pointer) {
+        cleanup();
+      }
+
+    }
+
+    tile.addEventListener("pointermove", move);
+    tile.addEventListener("pointerup", end);
+    tile.addEventListener("pointercancel", cancel);
+
   }
 
-  /* COMPLETION */
+  function swap(from, to) {
 
-  function completeGame() {
-    if (gameCompleted) return;
+    if (finished || from === to) return;
 
-    gameCompleted = true;
+    [order[from], order[to]] =
+      [order[to], order[from]];
 
-    removeStorage(SAVE_KEY);
+    selected = null;
 
-    $("game-actions").hidden = true;
+    P.savePuzzle(activeLevel.id, order);
 
-    $("puzzle-board").classList.add(
-      "completed"
-    );
+    vibrate();
 
-    playSound("complete");
+    renderPuzzle();
+    checkComplete();
 
-    completionTimer = setTimeout(() => {
-      if (activeScreen !== "game") return;
-
-      launchConfetti();
-
-      $("complete-actions").hidden = false;
-
-    }, 1100);
   }
 
-  /* CONFETTI */
+  function checkComplete() {
 
-  function launchConfetti() {
     if (
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches
+      finished ||
+      !order.length ||
+      !order.every((v, i) => v === i)
     ) return;
 
-    const container = $("confetti");
+    finished = true;
 
-    container.replaceChildren();
+    clearTimeout(previewTimer);
 
-    const colors = [
-      "#76c936",
-      "#ffca4f",
-      "#f48eb7",
-      "#58baf0",
-      "#b48be8",
-      "#ff9561"
-    ];
+    $("photo").hidden = true;
 
-    for (let i = 0; i < 35; i++) {
-      const piece = document.createElement("span");
+    const result =
+      P.completeLevel(activeLevel.id);
 
-      piece.className = "confetti-piece";
+    updateBalance();
 
-      piece.style.left =
-        `${Math.random() * 100}%`;
-
-      piece.style.background =
-        colors[i % colors.length];
-
-      piece.style.animationDelay =
-        `${Math.random() * 0.7}s`;
-
-      piece.style.animationDuration =
-        `${2 + Math.random()}s`;
-
-      container.appendChild(piece);
-    }
-
-    confettiTimer = setTimeout(() => {
-      container.replaceChildren();
-    }, 4000);
-  }
-
-  /* SETTINGS */
-
-  function saveSettings() {
-    settings.sound = $("sound-toggle").checked;
-    settings.music = $("music-toggle").checked;
-
-    writeStorage(SETTINGS_KEY, settings);
-
-    applyAudioSettings();
-  }
-
-  function openSettings() {
-    $("sound-toggle").checked = settings.sound;
-    $("music-toggle").checked = settings.music;
-
-    $("settings-dialog").showModal();
-  }
-
-  $("settings-button").addEventListener(
-    "click",
-    openSettings
-  );
-
-  $("close-settings").addEventListener(
-    "click",
-    () => $("settings-dialog").close()
-  );
-
-  $("sound-toggle").addEventListener(
-    "change",
-    saveSettings
-  );
-
-  $("music-toggle").addEventListener(
-    "change",
-    saveSettings
-  );
-
-  /* BUTTON EVENTS */
-
-  $("start-button").addEventListener(
-    "click",
-    openCountries
-  );
-
-  $("resume-button").addEventListener(
-    "click",
-    resumeGame
-  );
-
-  $("new-game-button").addEventListener(
-    "click",
-    requestNewGame
-  );
-
-  $("game-back").addEventListener(
-    "click",
-    () => leaveGame("home")
-  );
-
-  $("home-button").addEventListener(
-    "click",
-    () => leaveGame("home")
-  );
-
-  $("next-photo-button").addEventListener(
-    "click",
-    () => {
-      destroyGame();
-      openCountries();
-    }
-  );
-
-  $("preview-button").addEventListener(
-    "click",
-    openPreview
-  );
-
-  $("close-preview").addEventListener(
-    "click",
-    () => $("preview-dialog").close()
-  );
-
-  $("shuffle-button").addEventListener(
-    "click",
-    requestShuffle
-  );
-
-  document.querySelectorAll("[data-back]")
-    .forEach(button => {
-      button.addEventListener("click", () => {
-        showScreen(button.dataset.back);
+    board.querySelectorAll(".tile")
+      .forEach(tile => {
+        tile.style.border = "none";
+        tile.disabled = true;
       });
-    });
 
-  document.querySelectorAll("[data-pieces]")
-    .forEach(button => {
-      button.addEventListener("click", () => {
-        startGame(
-          Number(button.dataset.pieces)
-        );
-      });
-    });
+    $("hint").disabled = true;
+    $("preview").disabled = true;
 
-  /* BACKGROUND SAVE */
+    vibrate(80);
 
-  function persistCurrentGame() {
-    if (gameSession && !gameCompleted) {
-      saveGame(gameSession.getOrder());
+    if (result.reward > 0) {
+
+      message(
+        "✦ Harika! +" +
+        result.reward +
+        " BP kazandın!"
+      );
+
+    } else {
+
+      message("✦ Seviye tamamlandı!");
+
     }
+
+    $("next").hidden = false;
+
+    $("next").textContent =
+      activeLevel.id < P.CONFIG.totalLevels
+        ? "Sonraki seviye ▶"
+        : "Haritaya dön";
+
   }
 
-  document.addEventListener(
-    "visibilitychange",
-    () => {
-      if (document.hidden) {
-        persistCurrentGame();
-        window.BloomAudio?.pause();
-      } else {
-        applyAudioSettings();
+  $("hint").onclick = () => {
+
+    if (finished || !imageSource) return;
+
+    const wrong = order.findIndex(
+      (value, index) => value !== index
+    );
+
+    if (wrong === -1) return;
+
+    if (!P.useHint()) {
+
+      message("Yetersiz puan · 25 BP gerekli");
+      return;
+
+    }
+
+    const correct = order.indexOf(wrong);
+
+    swap(wrong, correct);
+
+    if (!finished) {
+      message("✦ Bir parça doğru yerleştirildi.");
+    }
+
+    updateBalance();
+
+  };
+
+  $("preview").onclick = () => {
+
+    if (
+      finished ||
+      !imageSource ||
+      !$("photo").hidden
+    ) return;
+
+    if (!P.usePreview()) {
+
+      message("Yetersiz puan · 10 BP gerekli");
+      return;
+
+    }
+
+    $("photo").hidden = false;
+
+    message("Orijinal resim · 5 saniye");
+
+    clearTimeout(previewTimer);
+
+    previewTimer = setTimeout(() => {
+
+      $("photo").hidden = true;
+
+      if (!finished) {
+        message("Puzzle'a devam et.");
       }
+
+    }, 5000);
+
+    updateBalance();
+
+  };
+
+  $("back").onclick = showHome;
+
+  $("next").onclick = () => {
+
+    if (!finished || !activeLevel) return;
+
+    const next = activeLevel.id + 1;
+
+    if (
+      next <= P.CONFIG.totalLevels &&
+      P.isUnlocked(next)
+    ) {
+
+      startLevel(next);
+
+    } else {
+
+      showHome();
+
     }
-  );
+
+  };
 
   window.addEventListener(
-    "pagehide",
-    persistCurrentGame
+    "bloom:progress",
+    updateBalance
   );
 
-  /* INITIALIZATION */
-
-  async function initialize() {
-    const startedAt = Date.now();
-
-    applyAudioSettings();
-
-    try {
-      await loadCountries();
-
-      const elapsed = Date.now() - startedAt;
-
-      await new Promise(resolve => {
-        setTimeout(
-          resolve,
-          Math.max(0, 1500 - elapsed)
-        );
-      });
-
-      renderCountries();
-
-      showScreen("home");
-
-    } catch (error) {
-      console.error(error);
-
-      showScreen("home");
-
-      $("start-button").disabled = true;
-
-      showNotice(
-        "Koleksiyon yüklenemedi",
-        "Ülke ve fotoğraf dosyaları hazır olduğunda sayfayı yenile."
-      );
-    }
-  }
-
-  initialize();
+  renderHome();
 
 })();

@@ -224,7 +224,11 @@
     grid.replaceChildren();
     const first = countries.find(group => !isCategory(group));
     const ataturk = countries.find(group => group.id === "ataturk");
-    if (ataturk?.photos?.length) grid.appendChild(createCard("country-card", ataturk.cover || ataturk.photos[0].image, "Atatürk", () => selectCountry(ataturk)));
+    if (ataturk?.photos?.length) {
+      const card = createCard("country-card", ataturk.cover || ataturk.photos[0].image, "Atatürk", () => selectCountry(ataturk));
+      card.querySelector("img").style.objectPosition = "center top";
+      grid.appendChild(card);
+    }
     if (first) grid.appendChild(createCard("country-card", first.cover, "Ülkeler", openCountries));
     for (const [id, name] of categoryNames) {
       if (id === "ataturk") continue;
@@ -895,4 +899,3 @@
   initialize();
 
 })();
-

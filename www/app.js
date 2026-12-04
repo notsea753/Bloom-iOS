@@ -1,5 +1,8 @@
 
-/* BLOOM 2.0 — APPLICATION CONTROLLER */
+/* =================================
+   BLOOM 2.0
+   APPLICATION CONTROLLER
+================================= */
 
 "use strict";
 
@@ -9,57 +12,20 @@
 
   const SAVE_KEY = "bloom.v2.game";
   const SETTINGS_KEY = "bloom.v2.settings";
+
   const PIECE_COUNTS = [9, 16, 25, 36, 64];
 
   let countries = [];
-
-  const categoryNames = [
-    ["nature", "Doğa"],
-    ["animals", "Hayvanlar"],
-    ["cars", "Arabalar"],
-    ["games", "Oyun Dünyası"],
-    ["motorsport", "Motor Sporları"],
-    ["football", "Futbol"],
-    ["motorcycles", "Motosikletler"],
-    ["space", "Uzay"],
-    ["fantasy", "Fantastik Dünya"],
-    ["architecture", "Mimari"],
-    ["underwater", "Su Altı Dünyası"],
-    ["aviation", "Havacılık"],
-    ["trains", "Trenler"],
-    ["basketball", "Basketbol"],
-    ["scifi", "Bilim Kurgu"],
-    ["art", "Sanat"],
-    ["portraits", "Portreler"]
-  ];
-
+  const categoryNames = [["ataturk","Atatürk"],["animals","Hayvanlar"],["cars","Arabalar"],["games","Oyun Dünyası"],["football","Futbol"],["space","Uzay"],["fantasy","Fantastik Dünya"],["architecture","Mimari"],["underwater","Su Altı Dünyası"],["aviation","Havacılık"],["trains","Trenler"],["basketball","Basketbol"],["scifi","Bilim Kurgu"],["art","Sanat"],["portraits","Portreler"]];
   const progressKey = "bloom.v2.photoProgress";
   const progress = readStorage(progressKey, {}) || {};
-
-  const unlocked = (group, index) =>
-    index <= (Number(progress[group.id]) || 0);
-
-  const isCategory = group =>
-    categoryNames.some(([id]) => id === group?.id);
-
+  const unlocked = (group, index) => index <= (Number(progress[group.id]) || 0);
+  const isCategory = group => categoryNames.some(([id]) => id === group?.id);
   const categoryScreen = document.createElement("section");
-
   categoryScreen.id = "categories";
   categoryScreen.className = "screen";
   categoryScreen.hidden = true;
-
-  categoryScreen.innerHTML = `
-    <header class="topbar">
-      <button type="button"
-              class="icon-button"
-              data-back="home"
-              aria-label="Geri">‹</button>
-      <h1>Kategorini seç</h1>
-    </header>
-    <div id="category-grid"
-         class="country-grid"></div>
-  `;
-
+  categoryScreen.innerHTML = '<header class="topbar"><button type="button" class="icon-button" data-back="home" aria-label="Geri">‹</button><h1>Kategorini seç</h1></header><div id="category-grid" class="country-grid"></div>';
   $("app").appendChild(categoryScreen);
 
   let activeCountry = null;
@@ -86,7 +52,10 @@
 
   function writeStorage(key, value) {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      localStorage.setItem(
+        key,
+        JSON.stringify(value)
+      );
       return true;
     } catch {
       return false;
@@ -99,8 +68,10 @@
     } catch {}
   }
 
-  const storedSettings =
-    readStorage(SETTINGS_KEY, {}) || {};
+  const storedSettings = readStorage(
+    SETTINGS_KEY,
+    {}
+  ) || {};
 
   let settings = {
     sound: storedSettings.sound !== false,
@@ -111,7 +82,6 @@
 
   function playSound(name) {
     if (!settings.sound) return;
-
     try {
       window.BloomAudio?.play(name);
     } catch {}
@@ -175,7 +145,7 @@
     $("new-game-button").hidden = !saved;
   }
 
-  /* COLLECTION DATA */
+  /* COUNTRY DATA */
 
   async function loadCountries() {
     const response = await fetch(
@@ -207,12 +177,10 @@
     onClick
   ) {
     const button = document.createElement("button");
-
     button.type = "button";
     button.className = className;
 
     const img = document.createElement("img");
-
     img.src = image;
     img.alt = title;
     img.loading = "lazy";
@@ -224,7 +192,6 @@
     });
 
     const label = document.createElement("span");
-
     label.className = "card-title";
     label.textContent = title;
 
@@ -238,94 +205,47 @@
 
   function renderCountries() {
     const grid = $("country-grid");
-
     grid.replaceChildren();
 
-    countries
-      .filter(country => !isCategory(country))
-      .forEach(country => {
+    countries.filter(country => !isCategory(country)).forEach(country => {
+      const card = createCard(
+        "country-card",
+        country.cover,
+        `${country.flag || ""} ${country.name}`.trim(),
+        () => selectCountry(country)
+      );
 
-        const card = createCard(
-          "country-card",
-          country.cover,
-          `${country.flag || ""} ${country.name}`.trim(),
-          () => selectCountry(country)
-        );
-
-        grid.appendChild(card);
-      });
+      grid.appendChild(card);
+    });
   }
-
-  /* CATEGORY SELECTION */
 
   function openCategories() {
     const grid = $("category-grid");
-
     grid.replaceChildren();
-
-    const first = countries.find(
-      group => !isCategory(group)
-    );
-
-    if (first) {
-      grid.appendChild(
-        createCard(
-          "country-card",
-          first.cover,
-          "Ülkeler",
-          openCountries
-        )
-      );
-    }
-
+    const first = countries.find(group => !isCategory(group));
+    const ataturk = countries.find(group => group.id === "ataturk");
+    if (ataturk?.photos?.length) grid.appendChild(createCard("country-card", ataturk.cover || ataturk.photos[0].image, "Atatürk", () => selectCountry(ataturk)));
+    if (first) grid.appendChild(createCard("country-card", first.cover, "Ülkeler", openCountries));
     for (const [id, name] of categoryNames) {
-
-      const group = countries.find(
-        item => item.id === id
-      );
-
+      if (id === "ataturk") continue;
+      const group = countries.find(item => item.id === id);
       if (group?.photos?.length) {
-
-        grid.appendChild(
-          createCard(
-            "country-card",
-            group.cover || group.photos[0].image,
-            name,
-            () => selectCountry(group)
-          )
-        );
-
+        grid.appendChild(createCard("country-card", group.cover || group.photos[0].image, name, () => selectCountry(group)));
       } else {
-
-        const card =
-          document.createElement("button");
-
+        const card = document.createElement("button");
         card.type = "button";
         card.className = "country-card";
         card.disabled = true;
-
-        const placeholder =
-          document.createElement("span");
-
-        placeholder.style.cssText =
-          "width:100%;aspect-ratio:4/3;" +
-          "display:grid;place-items:center;" +
-          "background:linear-gradient(#d9f4ff,#bcecff);" +
-          "font-weight:800";
-
+        const placeholder = document.createElement("span");
+        placeholder.style.cssText = "width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:linear-gradient(#d9f4ff,#bcecff);font-weight:800";
         placeholder.textContent = "Yakında";
-
-        const title =
-          document.createElement("span");
-
+        const title = document.createElement("span");
         title.className = "card-title";
         title.textContent = name;
-
         card.append(placeholder, title);
         grid.appendChild(card);
       }
     }
-
     showScreen("categories");
   }
 
@@ -349,47 +269,23 @@
       `${activeCountry.flag || ""} ${activeCountry.name}`.trim();
 
     const grid = $("photo-grid");
-
     grid.replaceChildren();
 
     activeCountry.photos.forEach((photo, index) => {
-
-      const available =
-        unlocked(activeCountry, index);
-
-      const completed =
-        index < (Number(progress[activeCountry.id]) || 0);
-
-      const prefix = available
-        ? (completed ? "✓ " : "")
-        : "🔒 ";
-
       const card = createCard(
         "photo-card",
         photo.thumbnail || photo.image,
-        prefix + photo.title,
+        (unlocked(activeCountry, index) ? (index < (Number(progress[activeCountry.id]) || 0) ? "✓ " : "") : "🔒 ") + photo.title,
         () => selectPhoto(photo)
       );
 
-      if (!available) {
-        card.disabled = true;
-        card.style.opacity = "0.65";
-        card.style.filter = "grayscale(0.65)";
-      }
-
+      if (!unlocked(activeCountry, index)) { card.disabled = true; card.style.opacity = "0.65"; card.style.filter = "grayscale(0.65)"; }
       grid.appendChild(card);
     });
   }
 
   function selectPhoto(photo) {
-
-    if (
-      !unlocked(
-        activeCountry,
-        activeCountry.photos.indexOf(photo)
-      )
-    ) return;
-
+    if (!unlocked(activeCountry, activeCountry.photos.indexOf(photo))) return;
     activePhoto = photo;
 
     $("selected-photo").src = photo.image;
@@ -457,7 +353,9 @@
       !activeCountry ||
       !activePhoto ||
       !Array.isArray(order)
-    ) return;
+    ) {
+      return;
+    }
 
     writeStorage(SAVE_KEY, {
       version: 2,
@@ -487,7 +385,10 @@
       photo => photo.id === saved.photoId
     );
 
-    await startGame(saved.pieces, saved.order);
+    await startGame(
+      saved.pieces,
+      saved.order
+    );
   }
 
   /* GAME SESSION */
@@ -508,7 +409,6 @@
     }
 
     $("puzzle-board").replaceChildren();
-
     $("puzzle-board").classList.remove(
       "completed"
     );
@@ -518,20 +418,20 @@
     pieces,
     savedOrder = null
   ) {
-
     if (
       gameLoading ||
       !activePhoto ||
       !activeCountry ||
       !PIECE_COUNTS.includes(pieces)
-    ) return;
+    ) {
+      return;
+    }
 
     gameLoading = true;
 
     const previousScreen = activeScreen;
 
     try {
-
       destroyGame();
 
       activePieces = pieces;
@@ -546,15 +446,14 @@
 
       $("game-actions").hidden = false;
       $("complete-actions").hidden = true;
-
       $("game-back").disabled = true;
+
       $("preview-button").disabled = true;
       $("shuffle-button").disabled = true;
 
       showScreen("game");
 
       gameSession = await window.BloomPuzzle.start({
-
         board: $("puzzle-board"),
         image: activePhoto.image,
         pieces: activePieces,
@@ -571,13 +470,11 @@
         onComplete() {
           completeGame();
         }
-
       });
 
       saveGame(gameSession.getOrder());
 
     } catch (error) {
-
       console.error(error);
 
       destroyGame();
@@ -590,7 +487,6 @@
       );
 
     } finally {
-
       gameLoading = false;
 
       $("game-back").disabled = false;
@@ -615,7 +511,6 @@
   /* ORIGINAL PHOTO */
 
   function openPreview() {
-
     if (
       !activePhoto ||
       gameLoading ||
@@ -632,7 +527,7 @@
     }
   }
 
-  /* CONFIRMATION */
+  /* CONFIRMATION DIALOG */
 
   function showConfirmation(
     title,
@@ -640,12 +535,14 @@
     confirmText,
     action
   ) {
-
     const dialog = $("confirm-dialog");
 
     $("confirm-title").textContent = title;
     $("confirm-message").textContent = message;
-    $("confirm-button").textContent = confirmText;
+
+    $("confirm-button").textContent =
+      confirmText;
+
     $("cancel-button").hidden = false;
 
     pendingConfirmation = action;
@@ -656,11 +553,11 @@
   }
 
   function showNotice(title, message) {
-
     const dialog = $("confirm-dialog");
 
     $("confirm-title").textContent = title;
     $("confirm-message").textContent = message;
+
     $("confirm-button").textContent = "Tamam";
     $("cancel-button").hidden = true;
 
@@ -679,7 +576,6 @@
   $("confirm-button").addEventListener(
     "click",
     () => {
-
       const action = pendingConfirmation;
 
       closeConfirmation();
@@ -705,7 +601,6 @@
   /* SHUFFLE */
 
   function requestShuffle() {
-
     if (
       !gameSession ||
       gameCompleted ||
@@ -717,7 +612,6 @@
       "Parçaları yeniden karıştırmak istediğinizden emin misiniz? Mevcut ilerlemeniz sıfırlanacak.",
       "Evet, karıştır",
       () => {
-
         if (!gameSession || gameCompleted) {
           return;
         }
@@ -734,7 +628,6 @@
   /* NEW GAME */
 
   function requestNewGame() {
-
     if (!getSavedGame()) {
       openCategories();
       return;
@@ -745,9 +638,7 @@
       "Yarım kalan puzzle silinecek. Yeni bir oyuna başlamak istediğinizden emin misiniz?",
       "Yeni oyun",
       () => {
-
         removeStorage(SAVE_KEY);
-
         openCategories();
       }
     );
@@ -756,24 +647,12 @@
   /* COMPLETION */
 
   function completeGame() {
-
     if (gameCompleted) return;
 
     gameCompleted = true;
-
-    const index =
-      activeCountry.photos.indexOf(activePhoto);
-
-    if (
-      index >= 0 &&
-      unlocked(activeCountry, index)
-    ) {
-
-      progress[activeCountry.id] = Math.max(
-        Number(progress[activeCountry.id]) || 0,
-        index + 1
-      );
-
+    const index = activeCountry.photos.indexOf(activePhoto);
+    if (index >= 0 && unlocked(activeCountry, index)) {
+      progress[activeCountry.id] = Math.max(Number(progress[activeCountry.id]) || 0, index + 1);
       writeStorage(progressKey, progress);
     }
 
@@ -788,7 +667,6 @@
     playSound("complete");
 
     completionTimer = setTimeout(() => {
-
       if (activeScreen !== "game") return;
 
       launchConfetti();
@@ -801,7 +679,6 @@
   /* CONFETTI */
 
   function launchConfetti() {
-
     if (
       window.matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -822,9 +699,7 @@
     ];
 
     for (let i = 0; i < 35; i++) {
-
-      const piece =
-        document.createElement("span");
+      const piece = document.createElement("span");
 
       piece.className = "confetti-piece";
 
@@ -844,21 +719,15 @@
     }
 
     confettiTimer = setTimeout(() => {
-
       container.replaceChildren();
-
     }, 4000);
   }
 
   /* SETTINGS */
 
   function saveSettings() {
-
-    settings.sound =
-      $("sound-toggle").checked;
-
-    settings.music =
-      $("music-toggle").checked;
+    settings.sound = $("sound-toggle").checked;
+    settings.music = $("music-toggle").checked;
 
     writeStorage(SETTINGS_KEY, settings);
 
@@ -866,12 +735,8 @@
   }
 
   function openSettings() {
-
-    $("sound-toggle").checked =
-      settings.sound;
-
-    $("music-toggle").checked =
-      settings.music;
+    $("sound-toggle").checked = settings.sound;
+    $("music-toggle").checked = settings.music;
 
     $("settings-dialog").showModal();
   }
@@ -926,14 +791,9 @@
   $("next-photo-button").addEventListener(
     "click",
     () => {
-
       destroyGame();
-
-      if (activeCountry) {
-        selectCountry(activeCountry);
-      } else {
-        openCategories();
-      }
+      if (activeCountry) selectCountry(activeCountry);
+      else openCategories();
     }
   );
 
@@ -954,32 +814,16 @@
 
   document.querySelectorAll("[data-back]")
     .forEach(button => {
-
       button.addEventListener("click", () => {
-
-        if (activeScreen === "countries") {
-
-          openCategories();
-
-        } else if (
-          activeScreen === "photos" &&
-          isCategory(activeCountry)
-        ) {
-
-          openCategories();
-
-        } else {
-
-          showScreen(button.dataset.back);
-        }
+        if (activeScreen === "countries") openCategories();
+        else if (activeScreen === "photos" && isCategory(activeCountry)) openCategories();
+        else showScreen(button.dataset.back);
       });
     });
 
   document.querySelectorAll("[data-pieces]")
     .forEach(button => {
-
       button.addEventListener("click", () => {
-
         startGame(
           Number(button.dataset.pieces)
         );
@@ -989,7 +833,6 @@
   /* BACKGROUND SAVE */
 
   function persistCurrentGame() {
-
     if (gameSession && !gameCompleted) {
       saveGame(gameSession.getOrder());
     }
@@ -998,15 +841,10 @@
   document.addEventListener(
     "visibilitychange",
     () => {
-
       if (document.hidden) {
-
         persistCurrentGame();
-
         window.BloomAudio?.pause();
-
       } else {
-
         applyAudioSettings();
       }
     }
@@ -1020,19 +858,16 @@
   /* INITIALIZATION */
 
   async function initialize() {
-
     const startedAt = Date.now();
 
     applyAudioSettings();
 
     try {
-
       await loadCountries();
 
       const elapsed = Date.now() - startedAt;
 
       await new Promise(resolve => {
-
         setTimeout(
           resolve,
           Math.max(0, 1500 - elapsed)
@@ -1044,7 +879,6 @@
       showScreen("home");
 
     } catch (error) {
-
       console.error(error);
 
       showScreen("home");
@@ -1061,3 +895,4 @@
   initialize();
 
 })();
+

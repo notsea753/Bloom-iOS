@@ -16,6 +16,7 @@
   let musicEnabled = true;
 
   let unlocked = false;
+  let everUnlocked = false;
   let musicTimer = null;
   let musicStep = 0;
 
@@ -41,6 +42,11 @@
     try {
 
       context = new AudioContext();
+      context.addEventListener("statechange", () => {
+        unlocked = context.state === "running";
+        if (unlocked && !document.hidden) { everUnlocked = true; startMusic(); }
+        else stopMusic();
+      });
 
       effectsGain = context.createGain();
       effectsGain.gain.value =
@@ -69,7 +75,7 @@
 
   async function unlock() {
 
-    if (!createContext()) return;
+    if (document.hidden || !createContext()) return;
 
     try {
 
@@ -79,6 +85,8 @@
 
       unlocked =
         context.state === "running";
+
+      if (unlocked) everUnlocked = true;
 
       if (
         unlocked &&
@@ -476,10 +484,19 @@
       context.state === "running"
     ) {
 
-      context.suspend().catch(() => {});
+      context.suspend().then(() => { if (!document.hidden) recover(); }).catch(() => {});
 
     }
   }
+
+  function recover() {
+    if (document.hidden || !everUnlocked) return;
+    if (context?.state !== "running") stopMusic();
+    unlock();
+  }
+  window.addEventListener("focus", recover);
+  document.addEventListener("touchend", unlock, {passive:true, capture:true});
+  document.addEventListener("click", unlock, {capture:true});
 
   /* RETURN TO GAME */
 
@@ -491,9 +508,9 @@
 
         pause();
 
-      } else if (unlocked) {
+      } else {
 
-        unlock();
+        recover();
 
       }
 
@@ -509,9 +526,7 @@
     "pageshow",
     () => {
 
-      if (unlocked) {
-        unlock();
-      }
+      recover();
 
     }
   );
@@ -521,6 +536,7 @@
   window.BloomAudio = {
 
     unlock,
+    recover,
 
     configure,
 

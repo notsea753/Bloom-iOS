@@ -1,3 +1,4 @@
+
 /* =================================
    BLOOM 2.0
    APPLICATION CONTROLLER
@@ -19,6 +20,16 @@
   const progressKey = "bloom.v2.photoProgress";
   const progress = readStorage(progressKey, {}) || {};
   const unlocked = (group, index) => index <= (Number(progress[group.id]) || 0);
+  const advancedKey = "bloom.v2.advancedUnlocked";
+  const advanced = readStorage(advancedKey, {}) || {};
+  const photoKey = (country, photo) => `${country.id}/${photo.id}`;
+  const advancedOpen = () => !!(activeCountry && activePhoto && advanced[photoKey(activeCountry, activePhoto)]);
+  function unlockAdvanced() {
+    if (activePieces === 64 && activeCountry && activePhoto) {
+      advanced[photoKey(activeCountry, activePhoto)] = true;
+      writeStorage(advancedKey, advanced);
+    }
+  }
   const isCategory = group => categoryNames.some(([id]) => id === group?.id);
   const categoryScreen = document.createElement("section");
   categoryScreen.id = "categories";
@@ -39,17 +50,25 @@
   let pendingConfirmation = null;
   let moves = 0, hints = 3, elapsed = 0, clockStart = null;
   const stats = document.createElement("div");
-  stats.style.cssText = "font-size:12px;font-weight:800;text-align:center;line-height:16px;white-space:nowrap";
+  stats.style.cssText = "display:flex;justify-content:center;align-items:center;gap:6px;white-space:nowrap;line-height:20px;margin:1px 0 0;color:#214364;font-variant-numeric:tabular-nums";
+  const timeBadge = document.createElement("span");
+  const moveBadge = document.createElement("span");
+  for (const badge of [timeBadge, moveBadge]) {
+    badge.style.cssText = "display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#fff4de;border:1px solid #fff;border-radius:8px;box-shadow:0 2px 0 #d4b67d;padding:0 5px;font-size:clamp(12px,3.8vw,16px);font-weight:900;line-height:20px";
+    stats.append(badge);
+  }
   const heading = $("game-location");
   heading.after(stats);
   const header = heading.parentElement;
   const titleWrap = document.createElement("div");
   header.insertBefore(titleWrap, heading);
   titleWrap.append(heading, stats);
-  heading.style.fontSize = "clamp(15px,4vw,21px)";
-  header.style.marginBottom = "6px";
+  titleWrap.style.cssText = "min-width:0;display:flex;flex-direction:column;justify-content:center;gap:0";
+  heading.style.cssText = "font-size:clamp(15px,4vw,19px);line-height:22px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+  header.style.marginBottom = "0px";
+  header.style.gridTemplateColumns = "48px minmax(0,1fr) 48px";
   const result = document.createElement("p");
-  result.style.cssText = "text-align:center;font-weight:800";
+  result.style.cssText = "text-align:center;font-weight:900;color:#214364;background:#fff4de;border:2px solid white;border-radius:12px;box-shadow:0 3px 0 #d4b67d;padding:8px;font-size:clamp(13px,3.7vw,16px);font-variant-numeric:tabular-nums";
   $("complete-actions").querySelector("h2").after(result);
   const difficulty = document.querySelector(".difficulty-grid");
   for (const n of PIECE_COUNTS.slice(5)) {
@@ -57,10 +76,31 @@
     button.type = "button"; button.dataset.pieces = n;
     button.textContent = `${n} parça`; difficulty.append(button);
   }
+  const advancedColors = {100:["#c34d60","#f2a4b0"],144:["#16877d","#8ddbd0"],196:["#5262bf","#aeb9f4"],256:["#946525","#e5c18b"]};
+  const lockNote = document.createElement("p");
+  lockNote.style.cssText = "text-align:center;font-size:13px;font-weight:700;margin:8px 0;color:#214364";
+  difficulty.after(lockNote);
+  function refreshDifficulty() {
+    const open = advancedOpen();
+    difficulty.querySelectorAll("[data-pieces]").forEach(button => {
+      const n = Number(button.dataset.pieces);
+      if (n <= 64) return;
+      const [ink, edge] = advancedColors[n];
+      button.style.color = ink;
+      button.style.borderColor = edge;
+      button.style.opacity = "1";
+      button.disabled = !open;
+      button.textContent = `${open ? "" : "🔒 "}${n} parça`;
+      button.setAttribute("aria-label", `${n} parça${open ? "" : ", kilitli"}`);
+    });
+    lockNote.hidden = open;
+    lockNote.textContent = "İleri seviyeler için bu fotoğrafı 64 parçada tamamla.";
+  }
   function totalTime() { return elapsed + (clockStart === null ? 0 : performance.now() - clockStart); }
   function formatTime(ms) { const s = Math.floor(ms / 1000); return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
   function refreshStats() {
-    stats.textContent = `⏱ ${formatTime(totalTime())} · ${moves} hamle`;
+    timeBadge.textContent = `⏱ ${formatTime(totalTime())}`;
+    moveBadge.textContent = `↔ ${moves} hamle`;
     $("shuffle-button").textContent = `İpucu (${hints}/3)`;
     $("shuffle-button").disabled = !gameSession || gameLoading || gameCompleted || hints <= 0;
   }
@@ -312,6 +352,7 @@
     $("selected-photo").src = photo.image;
     $("selected-photo").alt = photo.title;
 
+    refreshDifficulty();
     showScreen("difficulty");
   }
 
@@ -445,7 +486,8 @@
       gameLoading ||
       !activePhoto ||
       !activeCountry ||
-      !PIECE_COUNTS.includes(pieces)
+      !PIECE_COUNTS.includes(pieces) ||
+      (pieces > 64 && !savedOrder && !advancedOpen())
     ) {
       return;
     }
@@ -491,6 +533,7 @@
           if (kind === "hint") hints--;
           refreshStats();
           if (order.every((id, slot) => id === slot)) {
+            unlockAdvanced();
             pauseClock();
             const index = activeCountry.photos.indexOf(activePhoto);
             if (index >= 0 && unlocked(activeCountry, index)) { progress[activeCountry.id] = Math.max(Number(progress[activeCountry.id]) || 0, index + 1); writeStorage(progressKey, progress); }
@@ -668,6 +711,7 @@
 
     pauseClock();
     gameCompleted = true;
+    unlockAdvanced();
     refreshStats();
     result.textContent = `Süre: ${formatTime(elapsed)} · Hamle: ${moves} · İpucu: ${3-hints}/3`;
     const index = activeCountry.photos.indexOf(activePhoto);

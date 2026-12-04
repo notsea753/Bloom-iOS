@@ -1,4 +1,3 @@
-
 {
   "version": 3,
   "countries": [
@@ -227,7 +226,73 @@
           "title": "Navagio Plajı",
           "location": "Zakintos, Yunanistan",
           "image": "assets/photos/yunanistan/navagio.jpg"
-
+        }
+      ]
+    },
+    {
+      "id": "animals",
+      "name": "Hayvanlar",
+      "cover": "assets/photos/animals/aslan.jpg",
+      "photos": [
+        {
+          "id": "an-01",
+          "title": "Vahşi kovalamaca",
+          "location": "Vahşi kovalamaca",
+          "image": "assets/photos/animals/aslan.jpg"
+        },
+        {
+          "id": "an-02",
+          "title": "Geceye haykırış",
+          "location": "Geceye haykırış",
+          "image": "assets/photos/animals/kurt.jpg"
+        },
+        {
+          "id": "an-03",
+          "title": "Buzulların yalnızlığı",
+          "location": "Buzulların yalnızlığı",
+          "image": "assets/photos/animals/kutup-ayisi.jpg"
+        },
+        {
+          "id": "an-04",
+          "title": "Su savaşı",
+          "location": "Su savaşı",
+          "image": "assets/photos/animals/fil.jpg"
+        },
+        {
+          "id": "an-05",
+          "title": "Yaramaz misafir",
+          "location": "Yaramaz misafir",
+          "image": "assets/photos/animals/kaplan.jpg"
+        },
+        {
+          "id": "an-06",
+          "title": "Sonbahar macerası",
+          "location": "Sonbahar macerası",
+          "image": "assets/photos/animals/tilki.jpg"
+        },
+        {
+          "id": "an-07",
+          "title": "Kamp hırsızı",
+          "location": "Kamp hırsızı",
+          "image": "assets/photos/animals/rakun.jpg"
+        },
+        {
+          "id": "an-08",
+          "title": "Hüzünlü veda",
+          "location": "Hüzünlü veda",
+          "image": "assets/photos/animals/penguen.jpg"
+        },
+        {
+          "id": "an-09",
+          "title": "Yağmurun huzuru",
+          "location": "Yağmurun huzuru",
+          "image": "assets/photos/animals/kizil-panda.jpg"
+        },
+        {
+          "id": "an-10",
+          "title": "Savananın nöbetçisi",
+          "location": "Savananın nöbetçisi",
+          "image": "assets/photos/animals/mirket.jpg"
         }
       ]
     }

@@ -431,6 +431,73 @@
           "image": "assets/photos/games/mitoloji.jpg"
         }
       ]
+    },
+    {
+      "id": "football",
+      "name": "Futbol",
+      "cover": "assets/photos/football/rovesata.jpg",
+      "photos": [
+        {
+          "id": "football-01",
+          "title": "Yağmur Altında Röveşata",
+          "location": "Yağmur Altında Röveşata",
+          "image": "assets/photos/football/rovesata.jpg"
+        },
+        {
+          "id": "football-02",
+          "title": "Şampiyonluk Kutlaması",
+          "location": "Şampiyonluk Kutlaması",
+          "image": "assets/photos/football/sampiyonluk.jpg"
+        },
+        {
+          "id": "football-03",
+          "title": "Mahalle Futbolu",
+          "location": "Mahalle Futbolu",
+          "image": "assets/photos/football/mahalle.jpg"
+        },
+        {
+          "id": "football-04",
+          "title": "Brezilya Sahilinde Futbol",
+          "location": "Brezilya Sahilinde Futbol",
+          "image": "assets/photos/football/brezilya.jpg"
+        },
+        {
+          "id": "football-05",
+          "title": "Son Dakika Penaltısı",
+          "location": "Son Dakika Penaltısı",
+          "image": "assets/photos/football/penalti.jpg"
+        },
+        {
+          "id": "football-06",
+          "title": "Efsanevi Kaleci Kurtarışı",
+          "location": "Efsanevi Kaleci Kurtarışı",
+          "image": "assets/photos/football/kaleci.jpg"
+        },
+        {
+          "id": "football-07",
+          "title": "Meşalelerle Dolu Tribünler",
+          "location": "Meşalelerle Dolu Tribünler",
+          "image": "assets/photos/football/tribun.jpg"
+        },
+        {
+          "id": "football-08",
+          "title": "Nostaljik Futbol Karşılaşması",
+          "location": "Nostaljik Futbol Karşılaşması",
+          "image": "assets/photos/football/nostalji.jpg"
+        },
+        {
+          "id": "football-09",
+          "title": "Dünya Şampiyonluğu Sevinci",
+          "location": "Dünya Şampiyonluğu Sevinci",
+          "image": "assets/photos/football/dunya-sampiyonlugu.jpg"
+        },
+        {
+          "id": "football-10",
+          "title": "Karlar Altında Derbi",
+          "location": "Karlar Altında Derbi",
+          "image": "assets/photos/football/karli-derbi.jpg"
+        }
+      ]
     }
   ]
 }

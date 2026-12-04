@@ -1032,3 +1032,171 @@
     });
 
 })();
+
+/* BLOOM — CATEGORY SELECTION */
+
+(() => {
+  "use strict";
+
+  const categories = [
+    {
+      id: "countries",
+      name: "Ülkeler",
+      cover: "assets/photos/turkiye/istanbul.jpg",
+      ready: true
+    },
+    {
+      id: "nature",
+      name: "Doğa",
+      cover: "assets/photos/isvicre/lauterbrunnen.jpg",
+      ready: false
+    },
+    {
+      id: "animals",
+      name: "Hayvanlar",
+      cover: "assets/categories/animals.jpg",
+      ready: false
+    },
+    {
+      id: "flowers",
+      name: "Çiçekler",
+      cover: "assets/categories/flowers.jpg",
+      ready: false
+    },
+    {
+      id: "cars",
+      name: "Arabalar",
+      cover: "assets/categories/cars.jpg",
+      ready: false
+    },
+    {
+      id: "food",
+      name: "Lezzetler",
+      cover: "assets/categories/food.jpg",
+      ready: false
+    }
+  ];
+
+  const app = document.getElementById("app");
+
+  const screen = document.createElement("section");
+
+  screen.id = "categories";
+  screen.className = "screen";
+  screen.hidden = true;
+
+  screen.innerHTML = `
+    <header class="topbar">
+      <button class="icon-button"
+              id="category-back"
+              aria-label="Geri">‹</button>
+      <h1>Kategorini seç</h1>
+    </header>
+
+    <div id="category-grid"
+         class="country-grid"></div>
+  `;
+
+  app.appendChild(screen);
+
+  const grid = document.getElementById(
+    "category-grid"
+  );
+
+  function showCategories() {
+    document.querySelectorAll(".screen")
+      .forEach(item => {
+        item.hidden = item.id !== "categories";
+      });
+
+    window.scrollTo(0, 0);
+  }
+
+  categories.forEach(category => {
+    const card = document.createElement("button");
+
+    card.type = "button";
+    card.className = "country-card";
+
+    const img = document.createElement("img");
+
+    img.src = category.cover;
+    img.alt = category.name;
+
+    img.addEventListener("error", () => {
+      img.hidden = true;
+    });
+
+    const title = document.createElement("span");
+
+    title.className = "card-title";
+
+    title.textContent = category.ready
+      ? category.name
+      : "🔒 " + category.name;
+
+    card.append(img, title);
+
+    if (!category.ready) {
+      card.disabled = true;
+      card.style.opacity = "0.65";
+    }
+
+    card.addEventListener("click", () => {
+      if (category.id === "countries") {
+        document.getElementById(
+          "start-button"
+        ).click();
+      }
+    });
+
+    grid.appendChild(card);
+  });
+
+  document.getElementById("start-button")
+    .addEventListener("click", event => {
+      if (!screen.hidden) return;
+
+      event.stopImmediatePropagation();
+      showCategories();
+
+    }, true);
+
+  document.getElementById("new-game-button")
+    .addEventListener("click", () => {
+      const observer = new MutationObserver(() => {
+        const countries = document.getElementById(
+          "countries"
+        );
+
+        if (!countries.hidden) {
+          observer.disconnect();
+          showCategories();
+        }
+      });
+
+      observer.observe(
+        document.getElementById("countries"),
+        {
+          attributes: true,
+          attributeFilter: ["hidden"]
+        }
+      );
+
+      setTimeout(() => observer.disconnect(), 60000);
+    });
+
+  document.getElementById("category-back")
+    .addEventListener("click", () => {
+      screen.hidden = true;
+      document.getElementById("home").hidden = false;
+    });
+
+  document.querySelector(
+    '#countries [data-back="home"]'
+  ).addEventListener("click", event => {
+    event.stopImmediatePropagation();
+    showCategories();
+  }, true);
+
+})();

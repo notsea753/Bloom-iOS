@@ -16,7 +16,7 @@
   const PIECE_COUNTS = [9, 16, 25, 36, 64];
 
   let countries = [];
-  const categoryNames = [["ataturk","Atatürk"],["animals","Hayvanlar"],["cars","Arabalar"],["games","Oyun Dünyası"],["football","Futbol"],["space","Uzay"],["fantasy","Fantastik Dünya"],["architecture","Mimari"],["underwater","Su Altı Dünyası"],["aviation","Havacılık"],["trains","Trenler"],["basketball","Basketbol"],["scifi","Bilim Kurgu"],["art","Sanat"],["portraits","Portreler"]];
+  const categoryNames = [["ataturk","Atatürk"],["art","Sanat Şaheserleri"],["animals","Hayvanlar"],["cars","Arabalar"],["games","Oyun Dünyası"],["football","Futbol"],["space","Uzay"],["fantasy","Fantastik Dünya"],["architecture","Mimari"],["underwater","Su Altı Dünyası"],["aviation","Havacılık"],["trains","Trenler"],["basketball","Basketbol"],["scifi","Bilim Kurgu"],["portraits","Portreler"]];
   const progressKey = "bloom.v2.photoProgress";
   const progress = readStorage(progressKey, {}) || {};
   const unlocked = (group, index) => index <= (Number(progress[group.id]) || 0);

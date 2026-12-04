@@ -498,6 +498,73 @@
           "image": "assets/photos/football/karli-derbi.jpg"
         }
       ]
+    },
+    {
+      "id": "space",
+      "name": "Uzay",
+      "cover": "assets/photos/space/saturn.jpg",
+      "photos": [
+        {
+          "id": "space-01",
+          "title": "Satürn’ün Halkaları",
+          "location": "Uzay",
+          "image": "assets/photos/space/saturn.jpg"
+        },
+        {
+          "id": "space-02",
+          "title": "Mars Kolonisi",
+          "location": "Uzay",
+          "image": "assets/photos/space/mars.jpg"
+        },
+        {
+          "id": "space-03",
+          "title": "Kara Deliğe Yolculuk",
+          "location": "Uzay",
+          "image": "assets/photos/space/kara-delik.jpg"
+        },
+        {
+          "id": "space-04",
+          "title": "Ay’dan Dünya",
+          "location": "Uzay",
+          "image": "assets/photos/space/ay.jpg"
+        },
+        {
+          "id": "space-05",
+          "title": "Yıldızların Doğuşu",
+          "location": "Uzay",
+          "image": "assets/photos/space/nebula.jpg"
+        },
+        {
+          "id": "space-06",
+          "title": "Kristal Vadisi",
+          "location": "Uzay",
+          "image": "assets/photos/space/kristal-vadisi.jpg"
+        },
+        {
+          "id": "space-07",
+          "title": "Uzay İstasyonu",
+          "location": "Uzay",
+          "image": "assets/photos/space/uzay-istasyonu.jpg"
+        },
+        {
+          "id": "space-08",
+          "title": "Meteor Yağmuru",
+          "location": "Uzay",
+          "image": "assets/photos/space/meteor.jpg"
+        },
+        {
+          "id": "space-09",
+          "title": "Buz Gezegeninde Keşif",
+          "location": "Uzay",
+          "image": "assets/photos/space/buz-gezegeni.jpg"
+        },
+        {
+          "id": "space-10",
+          "title": "Galaksilerin Çarpışması",
+          "location": "Uzay",
+          "image": "assets/photos/space/galaksiler.jpg"
+        }
+      ]
     }
   ]
 }

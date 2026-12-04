@@ -570,18 +570,33 @@
       if (!wrong.length) return false;
       const target = wrong[Math.floor(Math.random() * wrong.length)];
       const from = order.indexOf(target);
-      const highlighted = [tiles[order[target]], tiles[order[from]]];
+      const moving = tiles[order[from]], displaced = tiles[order[target]];
+      const highlighted = [moving, displaced];
       hintBusy = true;
+      const origin = positionFor(from), destination = positionFor(target);
       [order[target], order[from]] = [order[from], order[target]];
-      render(true, 500);
-      highlighted.forEach(tile => { tile.style.zIndex = "20"; tile.style.boxShadow = "inset 0 0 0 3px #ffcf35, 0 0 8px #ffb800"; });
+      render(false);
+      highlighted.forEach(tile => { tile.style.boxShadow = "inset 0 0 0 3px #ffcf35, 0 0 8px #ffb800"; });
+      moving.style.zIndex = "30";
+      displaced.style.zIndex = "20";
+      if (!reducedMotion && typeof moving.animate === "function") {
+        const at = (p, scale=1) => `translate3d(${p.x}px, ${p.y}px, 0) scale(${scale})`;
+        const glide = (tile, a, z) => tile.animate([
+          {transform:at(a),offset:0},
+          {transform:at(a,1.08),offset:.15},
+          {transform:at(z,1.08),offset:.85},
+          {transform:at(z),offset:1}
+        ], {duration:600,easing:"ease-in-out"});
+        glide(moving,origin,destination);
+        glide(displaced,destination,origin);
+      }
       notifyChange("hint"); sound("correct");
       hintTimer = setTimeout(() => {
         if (destroyed) return;
         highlighted.forEach(tile => { tile.style.boxShadow = ""; tile.style.zIndex = "1"; });
         hintBusy = false;
         if (order.every((id, slot) => id === slot)) finishPuzzle();
-      }, 650);
+      }, reducedMotion ? 0 : 650);
       return true;
     }
 

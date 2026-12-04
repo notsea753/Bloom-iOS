@@ -1,14 +1,23 @@
-
 workflows:
   bloom-ios-test:
-    name: BLOOM iOS First Build
+    name: BLOOM iOS TestFlight
     instance_type: mac_mini_m2
-    max_build_duration: 30
+    max_build_duration: 60
+
+    integrations:
+      app_store_connect: BLOOM
 
     environment:
       node: 22
       xcode: latest
       cocoapods: default
+
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.gncsmn.bloom
+
+      vars:
+        BUNDLE_ID: com.gncsmn.bloom
 
     scripts:
       - name: Install dependencies
@@ -38,10 +47,7 @@ workflows:
               raise SystemExit("App icon not found")
 
           target.mkdir(parents=True, exist_ok=True)
-
-          shutil.copyfile(
-              source, target / "AppIcon.png"
-          )
+          shutil.copyfile(source, target / "AppIcon.png")
 
           data = {
               "images": [
@@ -63,25 +69,54 @@ workflows:
           )
           PY
 
-      - name: Build BLOOM for iOS Simulator
+      - name: Configure Bundle ID
         script: |
+          python3 <<'PY'
+          from pathlib import Path
+
+          path = Path("ios/App/App.xcodeproj/project.pbxproj")
+          text = path.read_text()
+          text = text.replace(
+              "com.notsea753.bloom",
+              "com.gncsmn.bloom"
+          )
+          path.write_text(text)
+          PY
+
+      - name: Configure code signing
+        script: |
+          xcode-project use-profiles
+
+      - name: Set version and build number
+        script: |
+          set -e
+
+          APP_ID=$(app-store-connect apps list \
+            --bundle-id "$BUNDLE_ID" \
+            --json | python3 -c \
+            'import json,sys; print(json.load(sys.stdin)[0]["id"])')
+
+          LATEST_BUILD=$(app-store-connect \
+            get-latest-testflight-build-number "$APP_ID")
+
+          BUILD_NUMBER=$(( ${LATEST_BUILD:-0} + 1 ))
+
           cd ios/App
+          agvtool new-marketing-version 1.0
+          agvtool new-version -all "$BUILD_NUMBER"
 
-          if [ -d App.xcworkspace ]; then
-            PROJECT=(-workspace App.xcworkspace)
-          else
-            PROJECT=(-project App.xcodeproj)
-          fi
-
-          xcodebuild "${PROJECT[@]}" \
-            -scheme App \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$CM_BUILD_DIR/build" \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa \
+            --project ios/App/App.xcodeproj \
+            --scheme App
 
     artifacts:
-      - build/Build/Products/**/*.app
+      - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false

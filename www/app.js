@@ -843,3 +843,192 @@
   initialize();
 
 })();
+
+/* BLOOM — SEQUENTIAL PHOTO UNLOCK */
+
+(() => {
+  "use strict";
+
+  const KEY = "bloom.v2.photoProgress";
+  const grid = document.getElementById("photo-grid");
+  const board = document.getElementById("puzzle-board");
+  const nextButton = document.getElementById("next-photo-button");
+
+  let progress = {};
+  let selected = null;
+  let current = null;
+  let groups = [];
+
+  try {
+    progress = JSON.parse(
+      localStorage.getItem(KEY) || "{}"
+    ) || {};
+  } catch {
+    progress = {};
+  }
+
+  function unlocked(group, index) {
+    return index <= (progress[group.id] || 0);
+  }
+
+  function complete(group, index) {
+    progress[group.id] = Math.max(
+      progress[group.id] || 0,
+      index + 1
+    );
+
+    try {
+      localStorage.setItem(
+        KEY,
+        JSON.stringify(progress)
+      );
+    } catch {}
+  }
+
+  function imageKey(path) {
+    return new URL(path, document.baseURI).href;
+  }
+
+  function findPhoto(path) {
+    if (!path) return null;
+
+    for (const group of groups) {
+      const index = group.photos.findIndex(
+        photo => imageKey(photo.image) === imageKey(path)
+      );
+
+      if (index >= 0) return { group, index };
+    }
+
+    return null;
+  }
+
+  function refreshLocks() {
+    const cards = [...grid.querySelectorAll(".photo-card")];
+
+    if (!cards.length) return;
+
+    const first = cards[0].querySelector("img");
+    if (!first) return;
+
+    const group = groups.find(item =>
+      item.photos.some(photo =>
+        imageKey(photo.thumbnail || photo.image) === first.src
+      )
+    );
+
+    if (!group) return;
+
+    cards.forEach((card, index) => {
+      const locked = !unlocked(group, index);
+      const label = card.querySelector(".card-title");
+
+      card.disabled = locked;
+
+      card.style.opacity = locked ? "0.65" : "";
+      card.style.filter = locked ? "grayscale(0.65)" : "";
+
+      if (label && group.photos[index]) {
+        const done = index < (progress[group.id] || 0);
+
+        label.textContent =
+          (locked ? "🔒 " : done ? "✓ " : "") +
+          group.photos[index].title;
+      }
+    });
+  }
+
+  grid.addEventListener("click", event => {
+    const card = event.target.closest(".photo-card");
+    if (!card) return;
+
+    const img = card.querySelector("img");
+    if (!img) return;
+
+    for (const group of groups) {
+      const index = group.photos.findIndex(photo =>
+        imageKey(photo.thumbnail || photo.image) === img.src
+      );
+
+      if (index < 0) continue;
+
+      if (!unlocked(group, index)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+
+      selected = { group, index };
+      break;
+    }
+  }, true);
+
+  new MutationObserver(refreshLocks).observe(grid, {
+    childList: true
+  });
+
+  const game = document.getElementById("game");
+
+  new MutationObserver(() => {
+    if (game.hidden) return;
+
+    const original = document.getElementById("original-photo");
+    current = findPhoto(original.getAttribute("src")) || selected;
+
+  }).observe(game, {
+    attributes: true,
+    attributeFilter: ["hidden"]
+  });
+
+  new MutationObserver(() => {
+    if (!board.classList.contains("completed")) return;
+
+    const original = document.getElementById("original-photo");
+    const photo = findPhoto(original.getAttribute("src")) || current;
+
+    if (!photo) return;
+
+    complete(photo.group, photo.index);
+    refreshLocks();
+
+  }).observe(board, {
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+
+  nextButton.addEventListener("click", () => {
+    const photo = current;
+    if (!photo) return;
+
+    const nextIndex = photo.index + 1;
+
+    if (nextIndex >= photo.group.photos.length) return;
+
+    const cards = document.querySelectorAll(
+      "#country-grid .country-card"
+    );
+
+    const groupIndex = groups.findIndex(
+      group => group.id === photo.group.id
+    );
+
+    if (cards[groupIndex]) {
+      cards[groupIndex].click();
+      refreshLocks();
+    }
+  });
+
+  fetch("countries.json", { cache: "no-cache" })
+    .then(response => {
+      if (!response.ok) throw new Error("Collection");
+      return response.json();
+    })
+    .then(data => {
+      groups = data.countries || [];
+      refreshLocks();
+    })
+    .catch(error => {
+      console.error("BLOOM progression:", error);
+    });
+
+})();

@@ -295,6 +295,74 @@
           "image": "assets/photos/animals/mirket.jpg"
         }
       ]
+    },
+    {
+      "id": "cars",
+      "name": "Arabalar",
+      "flag": "🚗",
+      "cover": "assets/photos/cars/ferrari.jpg",
+      "photos": [
+        {
+          "id": "car-01",
+          "title": "Sahil Yarışı",
+          "location": "Sahil Yarışı",
+          "image": "assets/photos/cars/ferrari.jpg"
+        },
+        {
+          "id": "car-02",
+          "title": "Vahşi Macera",
+          "location": "Vahşi Macera",
+          "image": "assets/photos/cars/arazi.jpg"
+        },
+        {
+          "id": "car-03",
+          "title": "Göl Kenarında Kamp",
+          "location": "Göl Kenarında Kamp",
+          "image": "assets/photos/cars/karavan.jpg"
+        },
+        {
+          "id": "car-04",
+          "title": "Özgürlük Yolu",
+          "location": "Özgürlük Yolu",
+          "image": "assets/photos/cars/mustang.jpg"
+        },
+        {
+          "id": "car-05",
+          "title": "Zaman Yolculuğu",
+          "location": "Zaman Yolculuğu",
+          "image": "assets/photos/cars/zaman-makinesi.jpg"
+        },
+        {
+          "id": "car-06",
+          "title": "Tozlu Zafer",
+          "location": "Tozlu Zafer",
+          "image": "assets/photos/cars/ralli.jpg"
+        },
+        {
+          "id": "car-07",
+          "title": "Nostaljik Yolculuk",
+          "location": "Nostaljik Yolculuk",
+          "image": "assets/photos/cars/klasik.jpg"
+        },
+        {
+          "id": "car-08",
+          "title": "Neon Gecesi",
+          "location": "Neon Gecesi",
+          "image": "assets/photos/cars/hiper-araba.jpg"
+        },
+        {
+          "id": "car-09",
+          "title": "Kuzey Işıkları",
+          "location": "Kuzey Işıkları",
+          "image": "assets/photos/cars/pickup.jpg"
+        },
+        {
+          "id": "car-10",
+          "title": "Akdeniz Rüyası",
+          "location": "Akdeniz Rüyası",
+          "image": "assets/photos/cars/vosvos.jpg"
+        }
+      ]
     }
   ]
 }

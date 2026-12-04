@@ -641,61 +641,61 @@
         {
           "id": "ata-01",
           "title": "Atatürk Portresi",
-          "location": "Atatürk · Temsili görsel",
+          "location": "Atatürk",
           "image": "assets/photos/ataturk/ataturk-01.jpg"
         },
         {
           "id": "ata-02",
           "title": "Halkla Buluşma",
-          "location": "Atatürk · Temsili görsel",
+          "location": "Atatürk",
           "image": "assets/photos/ataturk/ataturk-02.jpg"
         },
         {
           "id": "ata-03",
           "title": "Çalışma Odası",
-          "location": "Atatürk · Temsili görsel",
+          "location": "Atatürk",
           "image": "assets/photos/ataturk/ataturk-03.jpg"
         },
         {
           "id": "ata-04",
           "title": "Başöğretmen",
-          "location": "Atatürk · Temsili görsel",
+          "location": "Atatürk",
           "image": "assets/photos/ataturk/ataturk-04.jpg"
         },
         {
           "id": "ata-05",
           "title": "Başkomutan",
-          "location": "Atatürk · Temsili görsel",
+          "location": "Atatürk",
           "image": "assets/photos/ataturk/ataturk-05.jpg"
         },
         {
           "id": "ata-06",
           "title": "Sanayi Ziyareti",
-          "location": "Atatürk · Temsili görsel",
+          "location": "Atatürk",
           "image": "assets/photos/ataturk/ataturk-06.jpg"
         },
         {
           "id": "ata-07",
           "title": "İstanbul’da Bir Gün",
-          "location": "Atatürk · Temsili görsel",
+          "location": "Atatürk",
           "image": "assets/photos/ataturk/ataturk-07.jpg"
         },
         {
           "id": "ata-08",
           "title": "Komutanlarla Toplantı",
-          "location": "Atatürk · Temsili görsel",
+          "location": "Atatürk",
           "image": "assets/photos/ataturk/ataturk-08.jpg"
         },
         {
           "id": "ata-09",
           "title": "Halka Hitap",
-          "location": "Atatürk · Temsili görsel",
+          "location": "Atatürk",
           "image": "assets/photos/ataturk/ataturk-09.jpg"
         },
         {
           "id": "ata-10",
           "title": "Klasik Portre",
-          "location": "Atatürk · Temsili görsel",
+          "location": "Atatürk",
           "image": "assets/photos/ataturk/ataturk-10.jpg"
         }
       ]
@@ -708,37 +708,37 @@
         {
           "id": "art-01",
           "title": "Fatih’in İstanbul’a Girişi",
-          "location": "Fausto Zonaro · Yapay zekâ uyarlaması",
+          "location": "Fausto Zonaro",
           "image": "assets/photos/art/fatih-istanbul.png"
         },
         {
           "id": "art-02",
           "title": "Mona Lisa",
-          "location": "Leonardo da Vinci · Yapay zekâ uyarlaması",
+          "location": "Leonardo da Vinci",
           "image": "assets/photos/art/mona-lisa.png"
         },
         {
           "id": "art-03",
           "title": "Kana Düğünü",
-          "location": "Paolo Veronese · Yapay zekâ uyarlaması",
+          "location": "Paolo Veronese",
           "image": "assets/photos/art/kana-dugunu.png"
         },
         {
           "id": "art-04",
           "title": "Yıldızlı Gece",
-          "location": "Vincent van Gogh · Yapay zekâ uyarlaması",
+          "location": "Vincent van Gogh",
           "image": "assets/photos/art/yildizli-gece.png"
         },
         {
           "id": "art-05",
           "title": "İnci Küpeli Kız",
-          "location": "Johannes Vermeer · Yapay zekâ uyarlaması",
+          "location": "Johannes Vermeer",
           "image": "assets/photos/art/inci-kupeli-kiz.png"
         },
         {
           "id": "art-06",
           "title": "Kaplumbağa Terbiyecisi",
-          "location": "Osman Hamdi Bey · Yapay zekâ uyarlaması",
+          "location": "Osman Hamdi Bey",
           "image": "assets/photos/art/kaplumbaga-terbiyecisi.png"
         },
         {
@@ -750,13 +750,13 @@
         {
           "id": "art-08",
           "title": "Gece Devriyesi",
-          "location": "Rembrandt · Yapay zekâ uyarlaması",
+          "location": "Rembrandt",
           "image": "assets/photos/art/gece-devriyesi.png"
         },
         {
           "id": "art-09",
           "title": "Atina Okulu",
-          "location": "Raffaello · Yapay zekâ uyarlaması",
+          "location": "Raffaello",
           "image": "assets/photos/art/atina-okulu.png"
         },
         {

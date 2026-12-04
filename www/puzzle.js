@@ -4,7 +4,7 @@
 "use strict";
 
 (() => {
-  const ALLOWED_COUNTS = [9, 16, 25, 36, 64];
+  const ALLOWED_COUNTS = [9, 16, 25, 36, 64, 100, 144, 196, 256];
   const RATIO = 3 / 4;
 
   function loadImage(source) {
@@ -120,9 +120,9 @@
     const columns = Math.sqrt(pieces);
     const rows = columns;
 
-    let order = validOrder(savedOrder, pieces)
-      ? [...savedOrder]
-      : randomOrder(pieces);
+    const resuming = validOrder(savedOrder, pieces);
+    let order = resuming ? [...savedOrder] : Array.from({length: pieces}, (_, i) => i);
+    let introducing = !resuming;
 
     let destroyed = false;
     let completed = false;
@@ -130,6 +130,7 @@
     let tileWidth = 0;
     let tileHeight = 0;
     let completionTimer = null;
+    let hintTimer = null, hintBusy = false;
 
     const tiles = [];
 
@@ -183,9 +184,9 @@
       }
     }
 
-    function notifyChange() {
+    function notifyChange(kind) {
       if (typeof onChange === "function") {
-        onChange([...order]);
+        onChange([...order], kind);
       }
     }
 
@@ -319,7 +320,7 @@
       };
     }
 
-    function render(animate = true) {
+    function render(animate = true, duration = 150) {
       if (destroyed) return;
 
       order.forEach((id, slot) => {
@@ -328,7 +329,7 @@
 
         tile.style.transition =
           animate && !reducedMotion
-            ? "transform 150ms ease"
+            ? `transform ${duration}ms ease`
             : "none";
 
         tile.style.transform =
@@ -345,6 +346,8 @@
       if (
         destroyed ||
         completed ||
+        introducing ||
+        hintBusy ||
         drag ||
         !event.isPrimary ||
         event.button !== 0
@@ -466,7 +469,7 @@
         [order[target], order[original]];
 
       render(true);
-      notifyChange();
+      notifyChange("move");
 
       if (
         order.every((id, slot) => id === slot)
@@ -561,15 +564,25 @@
 
     /* SHUFFLE */
 
-    function shuffle() {
-      if (destroyed || completed) return;
-
-      cancelDrag();
-
-      order = randomOrder(pieces);
-
-      render(true);
-      notifyChange();
+    function hint() {
+      if (destroyed || completed || introducing || hintBusy || drag) return false;
+      const wrong = order.map((id, slot) => id !== slot ? slot : -1).filter(slot => slot >= 0);
+      if (!wrong.length) return false;
+      const target = wrong[Math.floor(Math.random() * wrong.length)];
+      const from = order.indexOf(target);
+      const highlighted = [tiles[order[target]], tiles[order[from]]];
+      hintBusy = true;
+      [order[target], order[from]] = [order[from], order[target]];
+      render(true, 500);
+      highlighted.forEach(tile => { tile.style.zIndex = "20"; tile.style.boxShadow = "inset 0 0 0 3px #ffcf35, 0 0 8px #ffb800"; });
+      notifyChange("hint"); sound("correct");
+      hintTimer = setTimeout(() => {
+        if (destroyed) return;
+        highlighted.forEach(tile => { tile.style.boxShadow = ""; tile.style.zIndex = "1"; });
+        hintBusy = false;
+        if (order.every((id, slot) => id === slot)) finishPuzzle();
+      }, 650);
+      return true;
     }
 
     /* CLEANUP */
@@ -581,6 +594,7 @@
       destroyed = true;
 
       clearTimeout(completionTimer);
+      clearTimeout(hintTimer);
 
       window.removeEventListener(
         "resize", resizeBoard
@@ -612,11 +626,31 @@
       "resize", resizeBoard
     );
 
+    if (introducing) {
+      const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+      const previewLayer = document.createElement("img");
+      previewLayer.src = source;
+      previewLayer.alt = "";
+      previewLayer.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:white;z-index:40;pointer-events:none;border-radius:12px";
+      tiles.forEach(tile => { tile.style.boxShadow = "none"; tile.disabled = true; });
+      board.appendChild(previewLayer);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await wait(500);
+      previewLayer.remove();
+      tiles.forEach(tile => { tile.style.boxShadow = ""; });
+      order = randomOrder(pieces);
+      render(true, 500);
+      sound("shuffle");
+      await wait(500);
+      introducing = false;
+      tiles.forEach(tile => { tile.disabled = false; });
+    }
+
     return {
       getOrder() {
         return [...order];
       },
-      shuffle,
+      hint,
       destroy
     };
   }

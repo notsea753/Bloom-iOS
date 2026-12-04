@@ -565,6 +565,73 @@
           "image": "assets/photos/space/galaksiler.jpg"
         }
       ]
+    },
+    {
+      "id": "fantasy",
+      "name": "Fantastik Dünyalar",
+      "cover": "assets/photos/fantasy/ejderha.jpg",
+      "photos": [
+        {
+          "id": "fantasy-01",
+          "title": "Ejderhaların Krallığı",
+          "location": "Fantastik Dünyalar",
+          "image": "assets/photos/fantasy/ejderha.jpg"
+        },
+        {
+          "id": "fantasy-02",
+          "title": "Uçan Adalar",
+          "location": "Fantastik Dünyalar",
+          "image": "assets/photos/fantasy/ucan-adalar.jpg"
+        },
+        {
+          "id": "fantasy-03",
+          "title": "Elf Şehri",
+          "location": "Fantastik Dünyalar",
+          "image": "assets/photos/fantasy/elf-sehri.jpg"
+        },
+        {
+          "id": "fantasy-04",
+          "title": "Karanlık Kale",
+          "location": "Fantastik Dünyalar",
+          "image": "assets/photos/fantasy/karanlik-kale.jpg"
+        },
+        {
+          "id": "fantasy-05",
+          "title": "Peri Vadisi",
+          "location": "Fantastik Dünyalar",
+          "image": "assets/photos/fantasy/peri-vadisi.jpg"
+        },
+        {
+          "id": "fantasy-06",
+          "title": "Kristal Saray",
+          "location": "Fantastik Dünyalar",
+          "image": "assets/photos/fantasy/kristal-saray.jpg"
+        },
+        {
+          "id": "fantasy-07",
+          "title": "Kayıp Büyücü Şehri",
+          "location": "Fantastik Dünyalar",
+          "image": "assets/photos/fantasy/kayip-sehir.jpg"
+        },
+        {
+          "id": "fantasy-08",
+          "title": "Deniz Krallığı",
+          "location": "Fantastik Dünyalar",
+          "image": "assets/photos/fantasy/deniz-kralligi.jpg"
+        },
+        {
+          "id": "fantasy-09",
+          "title": "Büyülü Kütüphane",
+          "location": "Fantastik Dünyalar",
+          "image": "assets/photos/fantasy/buyulu-kutuphane.jpg"
+        },
+        {
+          "id": "fantasy-10",
+          "title": "Anka Kuşu",
+          "location": "Fantastik Dünyalar",
+          "image": "assets/photos/fantasy/anka.jpg"
+        }
+      ]
     }
   ]
 }

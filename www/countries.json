@@ -699,6 +699,73 @@
           "image": "assets/photos/ataturk/ataturk-10.jpg"
         }
       ]
+    },
+    {
+      "id": "art",
+      "name": "Sanat Şaheserleri",
+      "cover": "assets/photos/art/fatih-istanbul.png",
+      "photos": [
+        {
+          "id": "art-01",
+          "title": "Fatih’in İstanbul’a Girişi",
+          "location": "Fausto Zonaro · Yapay zekâ uyarlaması",
+          "image": "assets/photos/art/fatih-istanbul.png"
+        },
+        {
+          "id": "art-02",
+          "title": "Mona Lisa",
+          "location": "Leonardo da Vinci · Yapay zekâ uyarlaması",
+          "image": "assets/photos/art/mona-lisa.png"
+        },
+        {
+          "id": "art-03",
+          "title": "Kana Düğünü",
+          "location": "Paolo Veronese · Yapay zekâ uyarlaması",
+          "image": "assets/photos/art/kana-dugunu.png"
+        },
+        {
+          "id": "art-04",
+          "title": "Yıldızlı Gece",
+          "location": "Vincent van Gogh · Yapay zekâ uyarlaması",
+          "image": "assets/photos/art/yildizli-gece.png"
+        },
+        {
+          "id": "art-05",
+          "title": "İnci Küpeli Kız",
+          "location": "Johannes Vermeer · Yapay zekâ uyarlaması",
+          "image": "assets/photos/art/inci-kupeli-kiz.png"
+        },
+        {
+          "id": "art-06",
+          "title": "Kaplumbağa Terbiyecisi",
+          "location": "Osman Hamdi Bey · Yapay zekâ uyarlaması",
+          "image": "assets/photos/art/kaplumbaga-terbiyecisi.png"
+        },
+        {
+          "id": "art-07",
+          "title": "Karda Avcılar",
+          "location": "Pieter Bruegel",
+          "image": "assets/photos/art/karda-avcilar.png"
+        },
+        {
+          "id": "art-08",
+          "title": "Gece Devriyesi",
+          "location": "Rembrandt · Yapay zekâ uyarlaması",
+          "image": "assets/photos/art/gece-devriyesi.png"
+        },
+        {
+          "id": "art-09",
+          "title": "Atina Okulu",
+          "location": "Raffaello · Yapay zekâ uyarlaması",
+          "image": "assets/photos/art/atina-okulu.png"
+        },
+        {
+          "id": "art-10",
+          "title": "Venedik Büyük Kanalı",
+          "location": "Canaletto",
+          "image": "assets/photos/art/venedik-buyuk-kanal.png"
+        }
+      ]
     }
   ]
 }

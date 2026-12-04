@@ -16,7 +16,7 @@
   const PIECE_COUNTS = [9, 16, 25, 36, 64, 100, 144, 196, 256];
 
   let countries = [];
-  const categoryNames = [["ataturk","Atatürk"],["art","Sanat Şaheserleri"],["animals","Hayvanlar"],["cars","Arabalar"],["games","Oyun Dünyası"],["football","Futbol"],["space","Uzay"],["fantasy","Fantastik Dünya"],["architecture","Mimari"]];
+  const categoryNames = [["art","Sanat Şaheserleri"],["animals","Hayvanlar"],["cars","Arabalar"],["games","Oyun Dünyası"],["football","Futbol"],["space","Uzay"],["fantasy","Fantastik Dünya"],["architecture","Mimari"]];
   const progressKey = "bloom.v2.photoProgress";
   const progress = readStorage(progressKey, {}) || {};
   const unlocked = (group, index) => index <= (Number(progress[group.id]) || 0);
@@ -237,7 +237,7 @@
       );
     }
 
-    countries = data.countries.filter(group => group.photos?.length);
+    countries = data.countries.filter(group => group.id !== "ataturk" && group.photos?.length);
   }
 
   function createCard(
@@ -293,15 +293,8 @@
     const grid = $("category-grid");
     grid.replaceChildren();
     const first = countries.find(group => !isCategory(group));
-    const ataturk = countries.find(group => group.id === "ataturk");
-    if (ataturk?.photos?.length) {
-      const card = createCard("country-card", ataturk.cover || ataturk.photos[0].image, "Atatürk", () => selectCountry(ataturk));
-      card.querySelector("img").style.objectPosition = "center top";
-      grid.appendChild(card);
-    }
     if (first) grid.appendChild(createCard("country-card", first.cover, "Ülkeler", openCountries));
     for (const [id, name] of categoryNames) {
-      if (id === "ataturk") continue;
       const group = countries.find(item => item.id === id);
       if (group?.photos?.length) {
         grid.appendChild(createCard("country-card", group.cover || group.photos[0].image, name, () => selectCountry(group)));
@@ -966,3 +959,4 @@
   initialize();
 
 })();
+

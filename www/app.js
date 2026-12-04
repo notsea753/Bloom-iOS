@@ -1,4 +1,3 @@
-
 /* =================================
    BLOOM 2.0
    APPLICATION CONTROLLER
@@ -13,10 +12,10 @@
   const SAVE_KEY = "bloom.v2.game";
   const SETTINGS_KEY = "bloom.v2.settings";
 
-  const PIECE_COUNTS = [9, 16, 25, 36, 64];
+  const PIECE_COUNTS = [9, 16, 25, 36, 64, 100, 144, 196, 256];
 
   let countries = [];
-  const categoryNames = [["ataturk","Atatürk"],["art","Sanat Şaheserleri"],["animals","Hayvanlar"],["cars","Arabalar"],["games","Oyun Dünyası"],["football","Futbol"],["space","Uzay"],["fantasy","Fantastik Dünya"],["architecture","Mimari"],["underwater","Su Altı Dünyası"],["aviation","Havacılık"],["trains","Trenler"],["basketball","Basketbol"],["scifi","Bilim Kurgu"],["portraits","Portreler"]];
+  const categoryNames = [["ataturk","Atatürk"],["art","Sanat Şaheserleri"],["animals","Hayvanlar"],["cars","Arabalar"],["games","Oyun Dünyası"],["football","Futbol"],["space","Uzay"],["fantasy","Fantastik Dünya"],["architecture","Mimari"]];
   const progressKey = "bloom.v2.photoProgress";
   const progress = readStorage(progressKey, {}) || {};
   const unlocked = (group, index) => index <= (Number(progress[group.id]) || 0);
@@ -38,6 +37,37 @@
   let completionTimer = null;
   let confettiTimer = null;
   let pendingConfirmation = null;
+  let moves = 0, hints = 3, elapsed = 0, clockStart = null;
+  const stats = document.createElement("div");
+  stats.style.cssText = "font-size:12px;font-weight:800;text-align:center;line-height:16px;white-space:nowrap";
+  const heading = $("game-location");
+  heading.after(stats);
+  const header = heading.parentElement;
+  const titleWrap = document.createElement("div");
+  header.insertBefore(titleWrap, heading);
+  titleWrap.append(heading, stats);
+  heading.style.fontSize = "clamp(15px,4vw,21px)";
+  header.style.marginBottom = "6px";
+  const result = document.createElement("p");
+  result.style.cssText = "text-align:center;font-weight:800";
+  $("complete-actions").querySelector("h2").after(result);
+  const difficulty = document.querySelector(".difficulty-grid");
+  for (const n of PIECE_COUNTS.slice(5)) {
+    const button = document.createElement("button");
+    button.type = "button"; button.dataset.pieces = n;
+    button.textContent = `${n} parça`; difficulty.append(button);
+  }
+  function totalTime() { return elapsed + (clockStart === null ? 0 : performance.now() - clockStart); }
+  function formatTime(ms) { const s = Math.floor(ms / 1000); return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
+  function refreshStats() {
+    stats.textContent = `⏱ ${formatTime(totalTime())} · ${moves} hamle`;
+    $("shuffle-button").textContent = `İpucu (${hints}/3)`;
+    $("shuffle-button").disabled = !gameSession || gameLoading || gameCompleted || hints <= 0;
+  }
+  function pauseClock() { elapsed = totalTime(); clockStart = null; }
+  function resumeClock() { if (clockStart === null && !document.hidden && activeScreen === "game" && !gameCompleted && gameSession) clockStart = performance.now(); }
+  setInterval(() => { if (activeScreen === "game") refreshStats(); }, 250);
+
 
   /* LOCAL STORAGE */
 
@@ -167,7 +197,7 @@
       );
     }
 
-    countries = data.countries;
+    countries = data.countries.filter(group => group.photos?.length);
   }
 
   function createCard(
@@ -235,19 +265,6 @@
       const group = countries.find(item => item.id === id);
       if (group?.photos?.length) {
         grid.appendChild(createCard("country-card", group.cover || group.photos[0].image, name, () => selectCountry(group)));
-      } else {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "country-card";
-        card.disabled = true;
-        const placeholder = document.createElement("span");
-        placeholder.style.cssText = "width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:linear-gradient(#d9f4ff,#bcecff);font-weight:800";
-        placeholder.textContent = "Yakında";
-        const title = document.createElement("span");
-        title.className = "card-title";
-        title.textContent = name;
-        card.append(placeholder, title);
-        grid.appendChild(card);
       }
     }
     showScreen("categories");
@@ -356,7 +373,7 @@
       gameCompleted ||
       !activeCountry ||
       !activePhoto ||
-      !Array.isArray(order)
+      !Array.isArray(order) || order.every((id, slot) => id === slot)
     ) {
       return;
     }
@@ -367,6 +384,7 @@
       photoId: activePhoto.id,
       pieces: activePieces,
       order: [...order],
+      moves, hints, elapsed: Math.floor(totalTime()),
       updatedAt: Date.now()
     });
   }
@@ -391,7 +409,7 @@
 
     await startGame(
       saved.pieces,
-      saved.order
+      saved.order, saved
     );
   }
 
@@ -405,6 +423,7 @@
   }
 
   function destroyGame() {
+    pauseClock();
     clearEffects();
 
     if (gameSession) {
@@ -420,7 +439,7 @@
 
   async function startGame(
     pieces,
-    savedOrder = null
+    savedOrder = null, savedStats = null
   ) {
     if (
       gameLoading ||
@@ -440,6 +459,10 @@
 
       activePieces = pieces;
       gameCompleted = false;
+      moves = Math.max(0, Number(savedStats?.moves) || 0);
+      hints = savedStats?.hints == null ? 3 : Math.max(0, Math.min(3, Number(savedStats.hints) || 0));
+      elapsed = Math.max(0, Number(savedStats?.elapsed) || 0);
+      clockStart = null; refreshStats();
 
       $("game-location").textContent =
         activePhoto.location ||
@@ -463,8 +486,17 @@
         pieces: activePieces,
         order: savedOrder,
 
-        onChange(order) {
-          saveGame(order);
+        onChange(order, kind) {
+          if (kind === "move") moves++;
+          if (kind === "hint") hints--;
+          refreshStats();
+          if (order.every((id, slot) => id === slot)) {
+            pauseClock();
+            const index = activeCountry.photos.indexOf(activePhoto);
+            if (index >= 0 && unlocked(activeCountry, index)) { progress[activeCountry.id] = Math.max(Number(progress[activeCountry.id]) || 0, index + 1); writeStorage(progressKey, progress); }
+            removeStorage(SAVE_KEY);
+            $("game-back").disabled = true;
+          } else saveGame(order);
         },
 
         onSound(name) {
@@ -476,6 +508,7 @@
         }
       });
 
+      resumeClock();
       saveGame(gameSession.getOrder());
 
     } catch (error) {
@@ -495,7 +528,7 @@
 
       $("game-back").disabled = false;
       $("preview-button").disabled = false;
-      $("shuffle-button").disabled = false;
+      refreshStats();
     }
   }
 
@@ -605,28 +638,8 @@
   /* SHUFFLE */
 
   function requestShuffle() {
-    if (
-      !gameSession ||
-      gameCompleted ||
-      gameLoading
-    ) return;
-
-    showConfirmation(
-      "Tekrar karıştırılsın mı?",
-      "Parçaları yeniden karıştırmak istediğinizden emin misiniz? Mevcut ilerlemeniz sıfırlanacak.",
-      "Evet, karıştır",
-      () => {
-        if (!gameSession || gameCompleted) {
-          return;
-        }
-
-        gameSession.shuffle();
-
-        saveGame(gameSession.getOrder());
-
-        playSound("shuffle");
-      }
-    );
+    if (!gameSession || gameCompleted || gameLoading || hints <= 0) return;
+    gameSession.hint();
   }
 
   /* NEW GAME */
@@ -653,7 +666,10 @@
   function completeGame() {
     if (gameCompleted) return;
 
+    pauseClock();
     gameCompleted = true;
+    refreshStats();
+    result.textContent = `Süre: ${formatTime(elapsed)} · Hamle: ${moves} · İpucu: ${3-hints}/3`;
     const index = activeCountry.photos.indexOf(activePhoto);
     if (index >= 0 && unlocked(activeCountry, index)) {
       progress[activeCountry.id] = Math.max(Number(progress[activeCountry.id]) || 0, index + 1);
@@ -662,6 +678,7 @@
 
     removeStorage(SAVE_KEY);
 
+    $("game-back").disabled = false;
     $("game-actions").hidden = true;
 
     $("puzzle-board").classList.add(
@@ -846,18 +863,24 @@
     "visibilitychange",
     () => {
       if (document.hidden) {
+        pauseClock();
         persistCurrentGame();
-        window.BloomAudio?.pause();
+
       } else {
+        resumeClock();
         applyAudioSettings();
+        window.BloomAudio?.recover();
       }
     }
   );
 
   window.addEventListener(
     "pagehide",
-    persistCurrentGame
+    () => { pauseClock(); persistCurrentGame(); }
   );
+  window.addEventListener("pageshow", resumeClock);
+
+  setInterval(persistCurrentGame, 5000);
 
   /* INITIALIZATION */
 

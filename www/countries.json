@@ -766,6 +766,73 @@
           "image": "assets/photos/art/venedik-buyuk-kanal.png"
         }
       ]
+    },
+    {
+      "id": "architecture",
+      "name": "Mimari",
+      "cover": "assets/photos/architecture/01-dolmabahce.png",
+      "photos": [
+        {
+          "id": "architecture-01",
+          "title": "Dolmabahçe Sarayı",
+          "location": "İstanbul, Türkiye",
+          "image": "assets/photos/architecture/01-dolmabahce.png"
+        },
+        {
+          "id": "architecture-02",
+          "title": "Tac Mahal",
+          "location": "Agra, Hindistan",
+          "image": "assets/photos/architecture/02-tac-mahal.png"
+        },
+        {
+          "id": "architecture-03",
+          "title": "Sagrada Familia",
+          "location": "Barselona, İspanya",
+          "image": "assets/photos/architecture/03-sagrada-familia.png"
+        },
+        {
+          "id": "architecture-04",
+          "title": "Elhamra Sarayı",
+          "location": "Granada, İspanya",
+          "image": "assets/photos/architecture/04-elhamra.png"
+        },
+        {
+          "id": "architecture-05",
+          "title": "Neuschwanstein Şatosu",
+          "location": "Bavyera, Almanya",
+          "image": "assets/photos/architecture/05-neuschwanstein.png"
+        },
+        {
+          "id": "architecture-06",
+          "title": "Aziz Vasil Katedrali",
+          "location": "Moskova, Rusya",
+          "image": "assets/photos/architecture/06-aziz-vasil.png"
+        },
+        {
+          "id": "architecture-07",
+          "title": "Petra Antik Kenti",
+          "location": "Petra, Ürdün",
+          "image": "assets/photos/architecture/07-petra.png"
+        },
+        {
+          "id": "architecture-08",
+          "title": "Yasak Şehir",
+          "location": "Pekin, Çin",
+          "image": "assets/photos/architecture/08-yasak-sehir.png"
+        },
+        {
+          "id": "architecture-09",
+          "title": "Angkor Wat",
+          "location": "Siem Reap, Kamboçya",
+          "image": "assets/photos/architecture/09-angkor-wat.png"
+        },
+        {
+          "id": "architecture-10",
+          "title": "Westminster Sarayı",
+          "location": "Londra, İngiltere",
+          "image": "assets/photos/architecture/10-westminster.png"
+        }
+      ]
     }
   ]
 }

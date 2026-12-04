@@ -363,6 +363,74 @@
           "image": "assets/photos/cars/vosvos.jpg"
         }
       ]
+    },
+    {
+      "id": "games",
+      "name": "Oyunlar",
+      "flag": "🎮",
+      "cover": "assets/photos/games/sehir.jpg",
+      "photos": [
+        {
+          "id": "game-01",
+          "title": "Şehir Macerası",
+          "location": "Şehir Macerası",
+          "image": "assets/photos/games/sehir.jpg"
+        },
+        {
+          "id": "game-02",
+          "title": "Neon Dünyası",
+          "location": "Neon Dünyası",
+          "image": "assets/photos/games/neon.jpg"
+        },
+        {
+          "id": "game-03",
+          "title": "Taktik Operasyon",
+          "location": "Taktik Operasyon",
+          "image": "assets/photos/games/taktik.jpg"
+        },
+        {
+          "id": "game-04",
+          "title": "Vahşi Batı",
+          "location": "Vahşi Batı",
+          "image": "assets/photos/games/kovboy.jpg"
+        },
+        {
+          "id": "game-05",
+          "title": "Son Dakika Golü",
+          "location": "Son Dakika Golü",
+          "image": "assets/photos/games/futbol.jpg"
+        },
+        {
+          "id": "game-06",
+          "title": "Cephede Mücadele",
+          "location": "Cephede Mücadele",
+          "image": "assets/photos/games/cephe.jpg"
+        },
+        {
+          "id": "game-07",
+          "title": "Küp Dünyası",
+          "location": "Küp Dünyası",
+          "image": "assets/photos/games/kup-dunya.jpg"
+        },
+        {
+          "id": "game-08",
+          "title": "Terk Edilmiş Şehir",
+          "location": "Terk Edilmiş Şehir",
+          "image": "assets/photos/games/terk-edilmis-sehir.jpg"
+        },
+        {
+          "id": "game-09",
+          "title": "Kayıp Hazine",
+          "location": "Kayıp Hazine",
+          "image": "assets/photos/games/hazine.jpg"
+        },
+        {
+          "id": "game-10",
+          "title": "Mitolojik Savaşçı",
+          "location": "Mitolojik Savaşçı",
+          "image": "assets/photos/games/mitoloji.jpg"
+        }
+      ]
     }
   ]
 }

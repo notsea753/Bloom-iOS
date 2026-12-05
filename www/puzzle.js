@@ -126,6 +126,19 @@
     let introducing = !resuming;
     const bondKey = (a,b) => `${Math.min(a,b)}:${Math.max(a,b)}`;
     const bonds = new Set(resuming && Array.isArray(savedBonds) ? savedBonds.filter(v => typeof v === 'string') : []);
+    // Remove only bonds whose pieces no longer share their correct edge.
+    function pruneBonds() {
+      const pos = new Map(order.map((id, slot) => [id, slot]));
+      for (const key of bonds) {
+        const [a,b] = key.split(':').map(Number);
+        const p = pos.get(a), q = pos.get(b);
+        const dx = b % columns - a % columns;
+        const dy = Math.floor(b / columns) - Math.floor(a / columns);
+        if (p === undefined || q === undefined || Math.abs(dx)+Math.abs(dy)!==1 ||
+            q % columns - p % columns !== dx ||
+            Math.floor(q / columns)-Math.floor(p / columns)!==dy) bonds.delete(key);
+      }
+    }
     function joinMoved(ids) {
       const moved = new Set(ids);
       let added = 0;
@@ -408,13 +421,6 @@
         let q=p; while(map.has(q)) q=map.get(q);
         next[p]=order[q];
       }
-      // Reject moves that would tear apart an already joined group.
-      const positions=new Map(next.map((id,p)=>[id,p]));
-      for(const g of groupsFor(order)) {
-        const first=g[0], dest=positions.get(order[first]);
-        const x=dest%columns-first%columns,y=Math.floor(dest/columns)-Math.floor(first/columns);
-        if(g.some(p=>{const q=positions.get(order[p]);return q%columns-p%columns!==x||Math.floor(q/columns)-Math.floor(p/columns)!==y;})) return null;
-      }
       return next;
     }
     function pointerDown(event) {
@@ -439,7 +445,7 @@
       const next=proposal(d.group,Math.round((event.clientX-d.startX)/tileWidth),Math.round((event.clientY-d.startY)/tileHeight));
       releaseDrag();
       if(!next){render(true);return;}
-      const moved=d.group.map(p=>order[p]);order=next;const joined=joinMoved(moved);render(true);notifyChange('move');
+      const moved=d.group.map(p=>order[p]);order=next;pruneBonds();const joined=joinMoved(moved);render(true);notifyChange('move');
       if(order.every((id,p)=>id===p)){finishPuzzle();return;}
       sound(joined?'correct':'swap');
     }
@@ -503,7 +509,7 @@
       for(const id of changed){tiles[id].style.boxShadow='inset 0 0 0 2px #ffbd24';tiles[id].style.zIndex='30';}
       hintTimer=setTimeout(()=>{
         if(destroyed)return;
-        order=best;joinMoved(bestMoved);render(true,1000);
+        order=best;pruneBonds();joinMoved(bestMoved);render(true,1000);
         for(const id of changed){tiles[id].style.boxShadow='inset 0 0 0 2px #ffbd24';tiles[id].style.zIndex='30';}
         notifyChange('hint');sound('correct');
         hintTimer=setTimeout(()=>{if(destroyed)return;hintBusy=false;render(false);if(order.every((id,p)=>id===p))finishPuzzle();},reducedMotion?0:1050);
@@ -542,6 +548,7 @@
 
     /* INITIALIZE */
 
+    pruneBonds();
     resizeBoard();
 
     window.addEventListener(

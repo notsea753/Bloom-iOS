@@ -42,7 +42,9 @@
     try {
 
       context = new AudioContext();
+      const created = context;
       context.addEventListener("statechange", () => {
+        if (context !== created) return;
         unlocked = context.state === "running";
         if (unlocked && !document.hidden) { everUnlocked = true; startMusic(); }
         else stopMusic();
@@ -80,7 +82,9 @@
     try {
 
       if (context.state !== "running") {
-        await context.resume();
+        const current = context;
+        await current.resume();
+        if (context !== current) return;
       }
 
       unlocked =
@@ -475,24 +479,23 @@
 
   /* BACKGROUND PAUSE */
 
+  let recoveryTimer = null;
   function pause() {
-
+    clearTimeout(recoveryTimer);
     stopMusic();
-
-    if (
-      context &&
-      context.state === "running"
-    ) {
-
-      context.suspend().then(() => { if (!document.hidden) recover(); }).catch(() => {});
-
-    }
+    unlocked = false;
+    const old = context;
+    context = null; effectsGain = null; musicGain = null;
+    if (old && old.state !== 'closed') old.close().catch(()=>{});
   }
-
   function recover() {
     if (document.hidden || !everUnlocked) return;
-    if (context?.state !== "running") stopMusic();
     unlock();
+    clearTimeout(recoveryTimer);
+    recoveryTimer = setTimeout(() => {
+      if (document.hidden || context?.state === 'running') return;
+      pause(); unlock();
+    }, 700);
   }
   window.addEventListener("focus", recover);
   document.addEventListener("touchend", unlock, {passive:true, capture:true});

@@ -296,7 +296,7 @@
     modeDialog.append(button);
   }
   document.body.append(modeDialog);
-  function selectMode(classic) {
+  function configureMode(classic) {
     classicMode = classic;
     const suffix = classicMode ? ".classic" : "";
     SAVE_KEY = "bloom.v2.game" + suffix;
@@ -304,6 +304,9 @@
     recordsKey = "bloom.v3.records" + suffix; records = readStorage(recordsKey,{}) || {};
     advancedKey = "bloom.v2.advancedUnlocked" + suffix; advanced = readStorage(advancedKey,{}) || {};
     tutorialKey = "bloom.v3.tutorialSeen" + suffix;
+  }
+  function selectMode(classic) {
+    configureMode(classic);
     if (getSavedGame()) {
       modeTitle.textContent = classic ? word("Klasik Puzzle","Classic Puzzle") : "BLOOM Puzzle";
       modeDialog.showModal();
@@ -317,6 +320,64 @@
     $("resume-button").hidden = true;
     $("new-game-button").hidden = true;
   }
+
+  /* BLOOM 5.5 — Collection */
+  const collectionButton = document.createElement('button');
+  collectionButton.type = 'button'; collectionButton.className = 'button secondary';
+  collectionButton.textContent = word('🏆 KOLEKSİYONUM','🏆 MY COLLECTION');
+  classicToggle.after(collectionButton);
+  const collection = document.createElement('section');
+  collection.id = 'collection'; collection.className = 'screen'; collection.hidden = true;
+  collection.innerHTML = `<header class="topbar"><button type="button" class="icon-button" id="collection-back">‹</button><h1>${word('Koleksiyonum','My collection')}</h1></header><div class="collection-summary" id="collection-summary"></div><div class="collection-filters" id="collection-filters"></div><div class="photo-grid" id="collection-grid"></div>`;
+  $('app').append(collection);
+  const collectionDetail = document.createElement('dialog');
+  collectionDetail.className = 'modal bloom-collection-detail'; document.body.append(collectionDetail);
+  const collectionStyle = document.createElement('style');
+  collectionStyle.textContent = `.collection-summary{background:#fff4de;border:2px solid white;border-radius:16px;padding:12px;margin:10px 0;color:#214364;font-weight:800;text-align:center}.collection-summary progress{display:block;width:100%;height:14px;margin-top:8px;accent-color:#70b52c}.collection-filters{display:flex;gap:6px;margin:12px 0;justify-content:center;flex-wrap:wrap}.collection-filters button{padding:8px;border-radius:12px;border:2px solid white;background:#fff4de;color:#214364;font-weight:800}.collection-filters button[aria-pressed=true]{background:#65b51f;color:white}.bloom-collection-detail{width:min(92vw,520px);max-height:88dvh;overflow:auto;background:#fff4de;color:#214364;border:3px solid white;border-radius:20px;padding:14px;text-align:center;box-sizing:border-box}.bloom-collection-detail img{width:100%;max-height:45dvh;object-fit:contain;border-radius:12px}.bloom-collection-detail button{margin:6px 0;width:100%}.collection-record{background:white;border-radius:12px;padding:8px;margin:8px 0}.collection-full{max-height:80dvh!important;object-fit:contain!important}`;
+  document.head.append(collectionStyle);
+  let collectionFilter = 'all';
+  function collectionEntries(group, photo, index, classic) {
+    const suffix = classic ? '.classic' : '';
+    const rec = readStorage('bloom.v3.records'+suffix,{}) || {};
+    const prog = readStorage('bloom.v2.photoProgress'+suffix,{}) || {};
+    const levels = PIECE_COUNTS.filter(n => !classic || n<=64).flatMap(n => {
+      const r = rec[recordKey(group,photo,n)]; return r ? [{n,r}] : [];
+    });
+    return {classic,levels,done:levels.length>0 || index < (Number(prog[group.id])||0)};
+  }
+  function collectionReplay(group,photo,classic,n) {
+    if (classic && !window.BloomClassic) { showNotice(word('Klasik Puzzle','Classic Puzzle'),word('Oyun henüz hazır değil.','Game is not ready yet.')); return; }
+    configureMode(classic);
+    const launch = () => { removeStorage(SAVE_KEY); activeCountry=group; activePhoto=photo; $('selected-photo').src=photo.image; refreshDifficulty(); showScreen('difficulty'); if(n) startGame(n); };
+    if(getSavedGame()) showConfirmation(t('Yeni oyun başlatılsın mı?'),t('Yarım kalan puzzle silinecek. Yeni bir oyuna başlamak istediğinizden emin misiniz?'),t('Yeni oyun'),launch);
+    else launch();
+  }
+  function showCollectionPhoto(group,photo,entries) {
+    collectionDetail.replaceChildren();
+    const title=document.createElement('h2'); title.textContent=t(photo.title);
+    const image=document.createElement('img'); image.src=photo.image; image.alt=t(photo.title);
+    const full=document.createElement('button'); full.type='button'; full.className='button secondary'; full.textContent=word('Tam ekran fotoğraf','Full screen photo');
+    full.onclick=()=>{ const d=document.createElement('dialog'); d.className='bloom-collection-detail'; d.style.width='96vw'; const im=image.cloneNode(); im.className='collection-full'; const b=document.createElement('button'); b.textContent=t('Kapat'); b.className='button secondary'; b.onclick=()=>d.close(); d.append(im,b); document.body.append(d); d.addEventListener('close',()=>d.remove(),{once:true}); d.showModal(); };
+    collectionDetail.append(title,image,full);
+    for(const entry of entries.filter(e=>e.done)) {
+      const section=document.createElement('div'); section.className='collection-record';
+      const h=document.createElement('h3'); h.textContent=entry.classic?word('Klasik Puzzle','Classic Puzzle'):'BLOOM Puzzle'; section.append(h);
+      for(const {n,r} of entry.levels) { const p=document.createElement('p'); p.textContent=`${n} ${word('parça','pieces')} · ⏱ ${formatTime(r.time)} · ↔ ${r.moves} ${word('hamle','moves')}`; section.append(p); }
+      if(!entry.levels.length){const p=document.createElement('p');p.textContent=word('Tamamlandı · Rekor kaydı yok','Completed · No record available');section.append(p);}
+      const replay=document.createElement('button'); replay.type='button'; replay.className='button primary'; replay.textContent=word('Tekrar oyna','Play again'); replay.onclick=()=>{collectionDetail.close();collectionReplay(group,photo,entry.classic);};section.append(replay);collectionDetail.append(section);
+    }
+    const close=document.createElement('button');close.type='button';close.className='button secondary';close.textContent=t('Kapat');close.onclick=()=>collectionDetail.close();collectionDetail.append(close);collectionDetail.showModal();
+  }
+  function renderCollection(){
+    const grid=$('collection-grid');grid.replaceChildren();const filters=$('collection-filters');filters.replaceChildren();
+    for(const [id,label] of [['all',word('Tümü','All')],['bloom','BLOOM'],['classic',word('Klasik','Classic')]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(collectionFilter===id));b.onclick=()=>{collectionFilter=id;renderCollection();};filters.append(b);}
+    let total=0,done=0;
+    for(const group of countries) group.photos.forEach((photo,index)=>{total++;const entries=[false,true].filter(c=>collectionFilter==='all'||(collectionFilter==='classic')===c).map(c=>collectionEntries(group,photo,index,c));if(!entries.some(e=>e.done))return;done++;grid.append(createCard('photo-card',photo.thumbnail||photo.image,t(photo.title),()=>showCollectionPhoto(group,photo,entries)));});
+    const summary=$('collection-summary');summary.replaceChildren(document.createTextNode(`${done} / ${total} ${word('fotoğraf','photos')} · ${total?Math.floor(done*100/total):0}%`));const bar=document.createElement('progress');bar.max=total||1;bar.value=done;summary.append(bar);
+    if(!done){const p=document.createElement('p');p.style.cssText='grid-column:1/-1;text-align:center;color:#214364;padding:20px';p.textContent=word('İlk puzzle’ını tamamla ve koleksiyonunu oluştur!','Complete your first puzzle to start your collection!');grid.append(p);}
+  }
+  collectionButton.onclick=()=>{renderCollection();showScreen('collection');};
+  $('collection-back').onclick=()=>showScreen('home');
 
   /* COUNTRY DATA */
 
@@ -932,7 +993,7 @@
     [t("Yardım al"), t("Her oyunda 2 ipucu ve 2 orijinal fotoğraf görüntüleme hakkın var."), "help", ["💡","🖼️"]],
     [t("Hamleni geri al"), t("Sağ üstteki geri alma düğmesiyle önceki yerleşime dön. Kullanılan ipucu hakları geri gelmez."), "undo", ["↶"]]
   ];
-  const classicTutorialSteps = [[word("Parçaları yerleştir","Place pieces"),word("Haznedeki parçayı doğru konuma sürükle. Doğru parçalar tahtaya sabitlenir. Oklarla hazneyi kaydır.","Drag a piece from the tray to its correct position. Correct pieces lock in place. Use the arrows to scroll the tray."),"help",["🧩"]], squareTutorialSteps[3],squareTutorialSteps[4]];
+  const classicTutorialSteps = [[word("Parçaları yerleştir","Place pieces"),word("Parçaları tahtaya sürükle veya hazneye geri al. Doğru komşular birleşir; doğru konumdaki parçalar sabitlenir.","Drag pieces onto the board or back to the tray. Matching neighbors join; correctly positioned pieces lock in place."),"help",["🧩"]], squareTutorialSteps[3],squareTutorialSteps[4]];
   let tutorialSteps = squareTutorialSteps;
   let tutorialIndex = 0;
   function renderTutorial() {
@@ -1250,6 +1311,7 @@
 
       $("start-button").disabled = true;
       classicToggle.disabled = true;
+      collectionButton.disabled = true;
 
       showNotice(
         t("Koleksiyon yüklenemedi"),
@@ -1267,4 +1329,3 @@
   initialize();
 
 })();
-

@@ -3,6 +3,8 @@ window.BloomClassic = { async start({board,image,pieces,bonds,onChange,onSound,o
   const n=Math.sqrt(pieces), ids=Array.from({length:pieces},(_,i)=>i);
   const img=new Image(); img.src=image; await img.decode();
   const placed=new Set((Array.isArray(bonds)?bonds:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<pieces));
+  const loose=new Map(); let groups=[];
+  if(bonds && !Array.isArray(bonds)){ for(const id of bonds.fixed||[]) if(ids.includes(id)) placed.add(id); for(const [id,x,y] of bonds.loose||[]) if(ids.includes(id)&&!placed.has(id)&&Number.isFinite(x)&&Number.isFinite(y)) loose.set(id,[x,y]); groups=(bonds.groups||[]).filter(g=>Array.isArray(g)&&g.every(id=>loose.has(id))); }
   const history=[]; let drag=null, dead=false;
   const trayOrder=ids.slice(); for(let i=pieces-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[trayOrder[i],trayOrder[j]]=[trayOrder[j],trayOrder[i]];}
   const W=600,H=800,w=W/n,h=H/n,p=Math.min(w,h)*.25;
@@ -26,16 +28,32 @@ window.BloomClassic = { async start({board,image,pieces,bonds,onChange,onSound,o
   for(const [symbol,dir] of [['‹',-1],['›',1]]){const b=document.createElement('button');b.className='icon-button';b.textContent=symbol;b.setAttribute('aria-label',dir<0?'Previous pieces':'Next pieces');b.onclick=()=>tray.scrollBy({left:dir*tray.clientWidth*.8,behavior:'smooth'});controls.append(b);}
   panel.append(label,tray,controls);board.after(panel);
   const order=()=>placed.size===pieces?ids.slice():ids.map(i=>(i+1)%pieces);
-  function render(){if(dead)return;board.replaceChildren();tray.replaceChildren();label.textContent=`🧩 ${placed.size} / ${pieces}`;
-    for(const id of ids){if(placed.has(id))continue;const cv=tile(id,true);cv.className="classic-guide";cv.dataset.slot=id;cv.style.cssText=`left:${(id%n*w-p)/W*100}%;top:${(Math.floor(id/n)*h-p)/H*100}%;width:${(w+2*p)/W*100}%;height:${(h+2*p)/H*100}%`;board.append(cv);}
-    for(const id of ids){if(!placed.has(id))continue;const cv=tile(id);cv.className='classic-fixed';cv.style.cssText=`left:${(id%n*w-p)/W*100}%;top:${(Math.floor(id/n)*h-p)/H*100}%;width:${(w+2*p)/W*100}%;height:${(h+2*p)/H*100}%`;board.append(cv);}
-    for(const id of trayOrder){if(placed.has(id))continue;const cv=tile(id);cv.className='classic-loose';cv.addEventListener('pointerdown',e=>begin(e,id,cv));tray.append(cv);}
-    panel.hidden=placed.size===pieces;
+  const home=id=>[id%n*w,Math.floor(id/n)*h];
+  const snapshot=()=>({fixed:[...placed],loose:[...loose].map(([id,[x,y]])=>[id,x,y]),groups:groups.map(g=>g.slice())});
+  function restore(s){placed.clear();s.fixed.forEach(id=>placed.add(id));loose.clear();s.loose.forEach(([id,x,y])=>loose.set(id,[x,y]));groups=s.groups.map(g=>g.slice());}
+  const group=id=>groups.find(g=>g.includes(id))||[id];
+  function unlink(g){groups=groups.filter(a=>!a.some(id=>g.includes(id)));}
+  function position(cv,x,y){cv.style.cssText=`left:${(x-p)/W*100}%;top:${(y-p)/H*100}%;width:${(w+2*p)/W*100}%;height:${(h+2*p)/H*100}%`;}
+  function render(){if(dead)return;const scroll=tray.scrollLeft;board.replaceChildren();tray.replaceChildren();label.textContent=`🧩 ${placed.size} / ${pieces}`;
+    for(const id of ids){if(placed.has(id))continue;const cv=tile(id,true);cv.className='classic-guide';position(cv,...home(id));board.append(cv);}
+    for(const id of placed){const cv=tile(id);cv.className='classic-fixed';position(cv,...home(id));board.append(cv);}
+    for(const [id,pos] of loose){const cv=tile(id);cv.className='classic-fixed';position(cv,...pos);cv.style.pointerEvents='auto';cv.style.touchAction='none';cv.addEventListener('pointerdown',e=>begin(e,id,cv));board.append(cv);}
+    for(const id of trayOrder){if(placed.has(id)||loose.has(id))continue;const cv=tile(id);cv.className='classic-loose';cv.addEventListener('pointerdown',e=>begin(e,id,cv));tray.append(cv);}tray.scrollLeft=scroll;panel.hidden=placed.size===pieces;
   }
-  function commit(id,kind){if(dead||placed.has(id))return;history.push([...placed]);placed.add(id);render();onSound?.('correct');onChange?.(order(),kind);if(placed.size===pieces)onComplete?.();}
-  function begin(e,id,cv){if(drag||dead||e.button!==0)return;e.preventDefault();const rect=board.getBoundingClientRect();const ghost=tile(id);ghost.className='classic-ghost';ghost.style.width=`${rect.width*(w+2*p)/W}px`;ghost.style.height=`${rect.height*(h+2*p)/H}px`;document.body.append(ghost);drag={id,ghost,pointer:e.pointerId};move(e);}
-  function move(e){if(!drag||e.pointerId!==drag.pointer)return;drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';}
-  function end(e){if(!drag||e.pointerId!==drag.pointer)return;const {id,ghost}=drag;drag=null;ghost.remove();if(e.type==='pointercancel')return;const r=board.getBoundingClientRect(),x=r.left+(id%n+.5)*r.width/n,y=r.top+(Math.floor(id/n)+.5)*r.height/n;if(Math.abs(e.clientX-x)<r.width/n*.48&&Math.abs(e.clientY-y)<r.height/n*.48)commit(id,'move');}
+  function changed(kind,correct){render();if(correct)onSound?.('correct');onChange?.(order(),kind);if(placed.size===pieces)onComplete?.();}
+  function begin(e,id,cv){if(drag||dead||e.button!==0)return;e.preventDefault();const r=board.getBoundingClientRect(),g=group(id).slice(),base=loose.get(id)||home(id), ghosts=[];for(const k of g){const pos=loose.get(k)||base,ghost=tile(k);ghost.className='classic-ghost';ghost.style.width=`${r.width*(w+2*p)/W}px`;ghost.style.height=`${r.height*(h+2*p)/H}px`;document.body.append(ghost);ghosts.push({ghost,dx:pos[0]-base[0],dy:pos[1]-base[1]});}drag={id,g,ghosts,pointer:e.pointerId};move(e);}
+  function move(e){if(!drag||e.pointerId!==drag.pointer)return;const r=board.getBoundingClientRect();for(const a of drag.ghosts){a.ghost.style.left=e.clientX+a.dx*r.width/W+'px';a.ghost.style.top=e.clientY+a.dy*r.height/H+'px';}}
+  function end(e){if(!drag||e.pointerId!==drag.pointer)return;const {id,g,ghosts}=drag;drag=null;ghosts.forEach(a=>a.ghost.remove());if(e.type==='pointercancel')return;const r=board.getBoundingClientRect(),t=panel.getBoundingClientRect();if(e.clientX>=t.left&&e.clientX<=t.right&&e.clientY>=t.top&&e.clientY<=t.bottom){if(!loose.has(id))return;history.push(snapshot());unlink(g);g.forEach(k=>loose.delete(k));changed('move',false);return;}
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+    let x=(e.clientX-r.left)/r.width*W-w/2,y=(e.clientY-r.top)/r.height*H-h/2;
+    const offsets=g.map((k,i)=>[k,ghosts[i].dx,ghosts[i].dy]);const minX=-Math.min(...offsets.map(a=>a[1])),maxX=W-w-Math.max(...offsets.map(a=>a[1])),minY=-Math.min(...offsets.map(a=>a[2])),maxY=H-h-Math.max(...offsets.map(a=>a[2]));x=Math.max(minX,Math.min(maxX,x));y=Math.max(minY,Math.min(maxY,y));
+    const near=(a,b)=>Math.abs(a[0]-b[0])<w*.23&&Math.abs(a[1]-b[1])<h*.23;
+    const adjacent=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n))===1;
+    let merged=g.slice(),correct=near([x,y],home(id));if(correct){[x,y]=home(id);}else{outer:for(const [k,dx,dy] of offsets){for(const [j,pos] of loose){if(g.includes(j)||!adjacent(k,j))continue;const hk=home(k),hj=home(j),target=[pos[0]+hk[0]-hj[0]-dx,pos[1]+hk[1]-hj[1]-dy];if(near([x,y],target)&&target[0]>=minX&&target[0]<=maxX&&target[1]>=minY&&target[1]<=maxY){[x,y]=target;merged.push(...group(j));break outer;}}}}
+    const candidates=offsets.map(([k,dx,dy])=>[k,x+dx,y+dy]);const overlap=(a,b)=>Math.abs(a[0]-b[0])<w*.90&&Math.abs(a[1]-b[1])<h*.90;
+    for(const [k,px,py] of candidates){for(const j of placed)if(overlap([px,py],home(j)))return;for(const [j,pos] of loose)if(!g.includes(j)&&overlap([px,py],pos))return;}
+    history.push(snapshot());unlink(merged);for(const [k,px,py] of candidates){if(correct){loose.delete(k);placed.add(k);}else loose.set(k,[px,py]);}if(!correct&&merged.length>1)groups.push(merged);changed('move',correct||merged.length>g.length);
+  }
   window.addEventListener('pointermove',move);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);render();
-  return {getOrder:order,getBonds:()=>[...placed],canUndo:()=>history.length>0&&placed.size<pieces,undo(){if(!history.length||placed.size===pieces)return;placed.clear();history.pop().forEach(i=>placed.add(i));render();onChange?.(order(),'undo');},hint(){const id=trayOrder.find(i=>!placed.has(i));if(id!==undefined)commit(id,'hint');},destroy(){dead=true;drag?.ghost.remove();drag=null;window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);panel.remove();board.replaceChildren();board.classList.remove('classic-board');if(oldStyle===null)board.removeAttribute('style');else board.setAttribute('style',oldStyle);}};
+  return {getOrder:order,getBonds:snapshot,canUndo:()=>history.length>0&&placed.size<pieces,undo(){if(!history.length||placed.size===pieces)return;restore(history.pop());changed('undo',false);},hint(){const id=trayOrder.find(i=>!placed.has(i));if(id===undefined)return;history.push(snapshot());const target=home(id);for(const [j,pos] of [...loose])if(j===id||(Math.abs(pos[0]-target[0])<w*.9&&Math.abs(pos[1]-target[1])<h*.9)){const g=group(j);unlink(g);g.forEach(k=>loose.delete(k));}placed.add(id);changed('hint',true);},destroy(){dead=true;drag?.ghosts.forEach(a=>a.ghost.remove());drag=null;window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);panel.remove();board.replaceChildren();board.classList.remove('classic-board');if(oldStyle===null)board.removeAttribute('style');else board.setAttribute('style',oldStyle);}};
 }};

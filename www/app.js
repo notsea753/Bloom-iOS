@@ -326,6 +326,30 @@
   collectionButton.type = 'button'; collectionButton.className = 'button secondary';
   collectionButton.textContent = word('🏆 KOLEKSİYONUM','🏆 MY COLLECTION');
   classicToggle.after(collectionButton);
+  classicToggle.id = "bloom-classic-home";
+  collectionButton.id = "bloom-collection-home";
+  const homeColors = document.createElement("style");
+  homeColors.textContent = `
+    #bloom-classic-home, #bloom-collection-home {
+      color: white !important;
+      text-shadow: 0 2px 3px #0005;
+    }
+    #bloom-classic-home {
+      background: linear-gradient(180deg,#36d9f5,#0874ce) !important;
+      border-color: #b8f3ff !important;
+      box-shadow: 0 5px 0 #075a9d !important;
+    }
+    #bloom-collection-home {
+      background: linear-gradient(180deg,#e18af4,#8735bc) !important;
+      border-color: #f5d0ff !important;
+      box-shadow: 0 5px 0 #64248e !important;
+    }
+    #bloom-classic-home:active:not(:disabled), #bloom-collection-home:active:not(:disabled) {
+      transform: translateY(3px); box-shadow: none !important;
+    }
+  `;
+  document.head.append(homeColors);
+
   const collection = document.createElement('section');
   collection.id = 'collection'; collection.className = 'screen'; collection.hidden = true;
   collection.innerHTML = `<header class="topbar"><button type="button" class="icon-button" id="collection-back">‹</button><h1>${word('Koleksiyonum','My collection')}</h1></header><div class="collection-summary" id="collection-summary"></div><div class="collection-filters" id="collection-filters"></div><div class="photo-grid" id="collection-grid"></div>`;
@@ -1329,3 +1353,4 @@
   initialize();
 
 })();
+

@@ -138,7 +138,7 @@
     $("preview-button").textContent = `Fotoğraf (${previews}/2)`;
   }
   function pauseClock() { elapsed = totalTime(); clockStart = null; }
-  function resumeClock() { if (clockStart === null && !document.hidden && activeScreen === "game" && !gameCompleted && gameSession) clockStart = performance.now(); }
+  function resumeClock() { if (!document.getElementById("bloom-tutorial-title")?.closest("dialog")?.open && clockStart === null && !document.hidden && activeScreen === "game" && !gameCompleted && gameSession) clockStart = performance.now(); }
   setInterval(() => { if (activeScreen === "game") refreshStats(); }, 250);
 
 
@@ -596,7 +596,8 @@
         }
       });
 
-      resumeClock();
+      if (!readStorage(tutorialKey, false)) openTutorial();
+      else resumeClock();
       saveGame(gameSession.getOrder());
 
     } catch (error) {
@@ -852,6 +853,57 @@
   hapticRow.innerHTML = '<span>Titreşim</span><input type="checkbox" id="haptics-toggle" aria-label="Titreşim"><span class="switch" aria-hidden="true"></span>';
   $("music-toggle").closest(".setting-row").after(hapticRow);
   $("haptics-toggle").addEventListener("change", saveSettings);
+
+  /* BLOOM 3.8 — first-game tutorial */
+  const tutorialKey = "bloom.v3.tutorialSeen";
+  const tutorial = document.createElement("dialog");
+  tutorial.setAttribute("aria-label", "Nasıl oynanır?");
+  tutorial.style.cssText = "width:min(88vw,380px);max-height:85dvh;overflow:auto;border:3px solid white;border-radius:24px;background:#fff4de;color:#214364;padding:20px;text-align:center;box-shadow:0 8px 30px #21436455";
+  tutorial.innerHTML = `<style>
+    .bloom-demo{position:relative;height:120px;background:#d6f2ff;border-radius:16px;overflow:hidden;margin:12px 0;display:flex;align-items:center;justify-content:center;gap:5px}
+    .bloom-demo span{display:grid;place-items:center;width:52px;height:52px;border:2px solid white;border-radius:6px;background:#87c95a;font-size:28px;box-shadow:0 3px 5px #21436433}
+    .bloom-demo.swap span:first-child{animation:bloomSwapA 2s infinite alternate ease-in-out}.bloom-demo.swap span:last-child{animation:bloomSwapB 2s infinite alternate ease-in-out}
+    .bloom-demo.join span:first-child{animation:bloomJoinA 1.8s infinite alternate}.bloom-demo.join span:last-child{animation:bloomJoinB 1.8s infinite alternate}
+    .bloom-demo.block span{animation:bloomBlock 2s infinite alternate ease-in-out;border-color:#d9a72b}
+    .bloom-demo.undo span{animation:bloomUndo 2s infinite alternate}
+    @keyframes bloomSwapA{to{transform:translate(57px,-15px)}}@keyframes bloomSwapB{to{transform:translate(-57px,15px)}}
+    @keyframes bloomJoinA{from{transform:translateX(-20px)}to{transform:translateX(2px)}}@keyframes bloomJoinB{from{transform:translateX(20px)}to{transform:translateX(-2px)}}
+    @keyframes bloomBlock{from{transform:translateX(-28px)}to{transform:translateX(28px)}}@keyframes bloomUndo{from{transform:translateX(24px)}to{transform:translateX(-24px)}}
+    @media(prefers-reduced-motion:reduce){.bloom-demo span{animation:none!important}}
+    </style><p id="bloom-tutorial-count" style="font-weight:bold"></p><h2 id="bloom-tutorial-title"></h2><div class="bloom-demo" aria-hidden="true"></div><p id="bloom-tutorial-text" style="line-height:1.5;min-height:75px"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" id="bloom-tutorial-prev">Geri</button><button type="button" id="bloom-tutorial-next">İleri</button></div><button type="button" id="bloom-tutorial-skip" style="margin-top:12px">Atla</button>`;
+  document.body.append(tutorial);
+  const tutorialSteps = [
+    ["Parçaları taşı", "Bir kareyi basılı tut, başka bir karenin üzerine sürükle ve bırak. Parçalar yer değiştirir.", "swap", ["🌸","🌿"]],
+    ["Parçaları birleştir", "Doğru komşu parçaları yan yana bırak. Birleşen parçalar tek blok olur.", "join", ["🌷","🌷"]],
+    ["Blokları taşı", "Birleşmiş bloğu birlikte sürükle. Sınır dışına taşan parçalar gerektiğinde ayrılabilir.", "block", ["🌿","🌸"]],
+    ["Yardım al", "Her oyunda 2 ipucu ve 2 orijinal fotoğraf görüntüleme hakkın var.", "help", ["💡","🖼️"]],
+    ["Hamleni geri al", "Sağ üstteki geri alma düğmesiyle önceki yerleşime dön. Kullanılan ipucu hakları geri gelmez.", "undo", ["↶"]]
+  ];
+  let tutorialIndex = 0;
+  function renderTutorial() {
+    const [title, message, kind, tiles] = tutorialSteps[tutorialIndex];
+    $("bloom-tutorial-count").textContent = `${tutorialIndex + 1} / ${tutorialSteps.length}`;
+    $("bloom-tutorial-title").textContent = title;
+    $("bloom-tutorial-text").textContent = message;
+    const demo = tutorial.querySelector(".bloom-demo");
+    demo.className = `bloom-demo ${kind}`;
+    demo.replaceChildren(...tiles.map(value => { const tile = document.createElement("span"); tile.textContent = value; return tile; }));
+    $("bloom-tutorial-prev").disabled = tutorialIndex === 0;
+    $("bloom-tutorial-next").textContent = tutorialIndex === tutorialSteps.length - 1 ? "Başla" : "İleri";
+  }
+  function openTutorial() {
+    if (tutorial.open) return;
+    tutorialIndex = 0; renderTutorial(); pauseClock(); tutorial.showModal();
+  }
+  $("bloom-tutorial-prev").onclick = () => { if (tutorialIndex > 0) { tutorialIndex--; renderTutorial(); } };
+  $("bloom-tutorial-next").onclick = () => { if (tutorialIndex === tutorialSteps.length - 1) tutorial.close(); else { tutorialIndex++; renderTutorial(); } };
+  $("bloom-tutorial-skip").onclick = () => tutorial.close();
+  tutorial.addEventListener("close", () => { writeStorage(tutorialKey, true); resumeClock(); });
+  const tutorialButton = document.createElement("button");
+  tutorialButton.type = "button"; tutorialButton.textContent = "Nasıl oynanır?";
+  tutorialButton.style.cssText = "display:block;margin:12px auto;padding:10px 16px;border-radius:12px;background:#fff4de;color:#214364;font-weight:bold;border:2px solid #d4b67d";
+  hapticRow.after(tutorialButton);
+  tutorialButton.onclick = () => { $("settings-dialog").close(); openTutorial(); };
 
   function saveSettings() {
     settings.sound = $("sound-toggle").checked;

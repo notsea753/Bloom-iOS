@@ -407,17 +407,20 @@
         }
       }
     }
-    function proposal(group, dx, dy) {
+    function proposal(group, dx, dy, anchor = null) {
       if(!dx&&!dy) return null;
       const map=new Map(), targets=new Set();
       for(const p of group){
         const x=p%columns+dx,y=Math.floor(p/columns)+dy;
-        if(x<0||x>=columns||y<0||y>=rows) return null;
+        if(x<0||x>=columns||y<0||y>=rows) {
+          if(anchor === null || p === anchor) return null;
+          continue;
+        }
         const q=y*columns+x; map.set(p,q);targets.add(q);
       }
       const next=[...order];
       for(const [p,q] of map) next[q]=order[p];
-      for(const p of group) if(!targets.has(p)) {
+      for(const p of map.keys()) if(!targets.has(p)) {
         let q=p; while(map.has(q)) q=map.get(q);
         next[p]=order[q];
       }
@@ -464,10 +467,10 @@
     function pointerUp(event){
       if(!drag||event.pointerId!==drag.pointerId)return;
       const d=drag;event.preventDefault();
-      const next=proposal(d.group,Math.round((event.clientX-d.startX)/tileWidth),Math.round((event.clientY-d.startY)/tileHeight));
+      const next=proposal(d.group,Math.round((event.clientX-d.startX)/tileWidth),Math.round((event.clientY-d.startY)/tileHeight),d.slot);
       releaseDrag();
       if(!next){render(true);return;}
-      const moved=d.group.map(p=>order[p]);order=next;pruneBonds();const joined=joinMoved(moved);render(true);notifyChange('move');
+      const moved=d.group.filter(p=>next.indexOf(order[p])!==p && (p%columns+Math.round((event.clientX-d.startX)/tileWidth))>=0 && (p%columns+Math.round((event.clientX-d.startX)/tileWidth))<columns && (Math.floor(p/columns)+Math.round((event.clientY-d.startY)/tileHeight))>=0 && (Math.floor(p/columns)+Math.round((event.clientY-d.startY)/tileHeight))<rows).map(p=>order[p]);order=next;pruneBonds();const joined=joinMoved(moved);render(true);notifyChange('move');
       const correctPlacement = moved.some(id => order[id] === id);
       sound(joined || correctPlacement ? 'correct' : 'swap');
       if(order.every((id,p)=>id===p)){finishPuzzle();return;}

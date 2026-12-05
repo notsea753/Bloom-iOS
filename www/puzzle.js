@@ -157,6 +157,20 @@
       return added;
     }
 
+    const history = [];
+    function remember() { history.push({order: [...order], bonds: [...bonds]}); }
+    function canUndo() { return !destroyed && !completed && !introducing && !hintBusy && !drag && history.length > 0; }
+    function undo() {
+      if (!canUndo()) return false;
+      const previous = history.pop();
+      order = previous.order;
+      bonds.clear();
+      previous.bonds.forEach(key => bonds.add(key));
+      render(true);
+      notifyChange('undo');
+      sound('swap');
+      return true;
+    }
     let destroyed = false;
     let completed = false;
     let drag = null;
@@ -470,6 +484,7 @@
       const next=proposal(d.group,Math.round((event.clientX-d.startX)/tileWidth),Math.round((event.clientY-d.startY)/tileHeight),d.slot);
       releaseDrag();
       if(!next){render(true);return;}
+      remember();
       const moved=d.group.filter(p=>next.indexOf(order[p])!==p && (p%columns+Math.round((event.clientX-d.startX)/tileWidth))>=0 && (p%columns+Math.round((event.clientX-d.startX)/tileWidth))<columns && (Math.floor(p/columns)+Math.round((event.clientY-d.startY)/tileHeight))>=0 && (Math.floor(p/columns)+Math.round((event.clientY-d.startY)/tileHeight))<rows).map(p=>order[p]);order=next;pruneBonds();const joined=joinMoved(moved);render(true);notifyChange('move');
       const correctPlacement = moved.some(id => order[id] === id);
       sound(joined || correctPlacement ? 'correct' : 'swap');
@@ -535,6 +550,7 @@
       for(const id of changed){tiles[id].style.boxShadow='inset 0 0 0 2px #ffbd24';tiles[id].style.zIndex='30';}
       hintTimer=setTimeout(()=>{
         if(destroyed)return;
+        remember();
         order=best;pruneBonds();joinMoved(bestMoved);render(true,1000);
         for(const id of changed){tiles[id].style.boxShadow='inset 0 0 0 2px #ffbd24';tiles[id].style.zIndex='30';}
         notifyChange('hint');sound('correct');
@@ -611,6 +627,8 @@
       },
       getBonds() { return [...bonds]; },
       hint,
+      undo,
+      canUndo,
       destroy
     };
   }

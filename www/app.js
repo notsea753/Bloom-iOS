@@ -10,7 +10,7 @@
 
   const $ = id => document.getElementById(id);
 
-  const SAVE_KEY = "bloom.v2.game";
+  let SAVE_KEY = "bloom.v2.game";
   const SETTINGS_KEY = "bloom.v2.settings";
 
   const languageKey = "bloom.v3.language";
@@ -37,19 +37,19 @@
 
   let countries = [];
   const categoryNames = [["art",t("Sanat Şaheserleri")],["animals",t("Hayvanlar")],["cars",t("Arabalar")],["games",t("Oyun Dünyası")],["football",t("Futbol")],["space",t("Uzay")],["fantasy",t("Fantastik Dünya")],["architecture",t("Mimari")]];
-  const progressKey = "bloom.v2.photoProgress";
-  const progress = readStorage(progressKey, {}) || {};
+  let progressKey = "bloom.v2.photoProgress";
+  let progress = readStorage(progressKey, {}) || {};
   const unlocked = (group, index) => index <= (Number(progress[group.id]) || 0);
-  const recordsKey = "bloom.v3.records";
-  const records = readStorage(recordsKey, {}) || {};
+  let recordsKey = "bloom.v3.records";
+  let records = readStorage(recordsKey, {}) || {};
   const recordKey = (group, photo, pieces) => JSON.stringify([group.id, photo.id, pieces]);
   function completionPercent(groups) {
     const total = groups.reduce((sum, g) => sum + (g.photos?.length || 0), 0);
     const done = groups.reduce((sum, g) => sum + Math.min(g.photos?.length || 0, Math.max(0, Number(progress[g.id]) || 0)), 0);
     return total ? Math.floor(100 * done / total) : 0;
   }
-  const advancedKey = "bloom.v2.advancedUnlocked";
-  const advanced = readStorage(advancedKey, {}) || {};
+  let advancedKey = "bloom.v2.advancedUnlocked";
+  let advanced = readStorage(advancedKey, {}) || {};
   const photoKey = (country, photo) => `${country.id}/${photo.id}`;
   const advancedOpen = () => !!(activeCountry && activePhoto && advanced[photoKey(activeCountry, activePhoto)]);
   function unlockAdvanced() {
@@ -127,6 +127,7 @@
     const open = advancedOpen();
     difficulty.querySelectorAll("[data-pieces]").forEach(button => {
       const n = Number(button.dataset.pieces);
+      button.hidden = classicMode && n > 64;
       const rec = activeCountry && activePhoto && records[recordKey(activeCountry, activePhoto, n)];
       const locked = n > 64 && !open;
       button.textContent = `${locked ? "🔒 " : ""}${n} ${word("parça","pieces")}`;
@@ -144,7 +145,7 @@
       button.disabled = !open;
       button.setAttribute("aria-label", `${n} ${word("parça","pieces")}${open ? "" : word(", kilitli",", locked")}`);
     });
-    lockNote.hidden = open;
+    lockNote.hidden = classicMode || open;
     lockNote.textContent = t("İleri seviyeler için bu fotoğrafı 64 parçada tamamla.");
   }
   function totalTime() { return elapsed + (clockStart === null ? 0 : performance.now() - clockStart); }
@@ -277,7 +278,23 @@
     }
   }
 
+  let classicMode = false;
+  const classicToggle = document.createElement("button");
+  classicToggle.className = "button secondary";
+  $("new-game-button").after(classicToggle);
+  classicToggle.onclick = () => {
+    classicMode = !classicMode;
+    const suffix = classicMode ? ".classic" : "";
+    SAVE_KEY = "bloom.v2.game" + suffix;
+    progressKey = "bloom.v2.photoProgress" + suffix; progress = readStorage(progressKey,{}) || {};
+    recordsKey = "bloom.v3.records" + suffix; records = readStorage(recordsKey,{}) || {};
+    advancedKey = "bloom.v2.advancedUnlocked" + suffix; advanced = readStorage(advancedKey,{}) || {};
+    tutorialKey = "bloom.v3.tutorialSeen" + suffix;
+    updateHome();
+  };
   function updateHome() {
+    classicToggle.textContent = classicMode ? word("BLOOM Puzzle moduna geç","Switch to BLOOM Puzzle") : word("Klasik Puzzle moduna geç","Switch to Classic Puzzle");
+    $("start-button").textContent = classicMode ? word("KLASİK PUZZLE","CLASSIC PUZZLE") : word("OYUNA BAŞLA","PLAY NOW");
     const saved = getSavedGame();
 
     $("start-button").hidden = Boolean(saved);
@@ -550,7 +567,7 @@
       gameLoading ||
       !activePhoto ||
       !activeCountry ||
-      !PIECE_COUNTS.includes(pieces) ||
+      !PIECE_COUNTS.includes(pieces) || (classicMode && pieces > 64) ||
       (pieces > 64 && !savedOrder && !advancedOpen())
     ) {
       return;
@@ -586,7 +603,7 @@
 
       showScreen("game");
 
-      gameSession = await window.BloomPuzzle.start({
+      gameSession = await (classicMode ? window.BloomClassic : window.BloomPuzzle).start({
         board: $("puzzle-board"),
         image: activePhoto.image,
         pieces: activePieces,
@@ -875,7 +892,7 @@
   $("haptics-toggle").addEventListener("change", saveSettings);
 
   /* BLOOM 3.8 — first-game tutorial */
-  const tutorialKey = "bloom.v3.tutorialSeen";
+  let tutorialKey = "bloom.v3.tutorialSeen";
   const tutorial = document.createElement("dialog");
   tutorial.setAttribute("aria-label", t("Nasıl oynanır?"));
   tutorial.style.cssText = "width:min(88vw,380px);max-height:85dvh;overflow:auto;border:3px solid white;border-radius:24px;background:#fff4de;color:#214364;padding:20px;text-align:center;box-shadow:0 8px 30px #21436455";
@@ -892,13 +909,15 @@
     @media(prefers-reduced-motion:reduce){.bloom-demo span{animation:none!important}}
     </style><p id="bloom-tutorial-count" style="font-weight:bold"></p><h2 id="bloom-tutorial-title"></h2><div class="bloom-demo" aria-hidden="true"></div><p id="bloom-tutorial-text" style="line-height:1.5;min-height:75px"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" id="bloom-tutorial-prev">Geri</button><button type="button" id="bloom-tutorial-next">İleri</button></div><button type="button" id="bloom-tutorial-skip" style="margin-top:12px">Atla</button>`;
   document.body.append(tutorial);
-  const tutorialSteps = [
+  const squareTutorialSteps = [
     [t("Parçaları taşı"), t("Bir kareyi basılı tut, başka bir karenin üzerine sürükle ve bırak. Parçalar yer değiştirir."), "swap", ["🌸","🌿"]],
     [t("Parçaları birleştir"), t("Doğru komşu parçaları yan yana bırak. Birleşen parçalar tek blok olur."), "join", ["🌷","🌷"]],
     [t("Blokları taşı"), t("Birleşmiş bloğu birlikte sürükle. Sınır dışına taşan parçalar gerektiğinde ayrılabilir."), "block", ["🌿","🌸"]],
     [t("Yardım al"), t("Her oyunda 2 ipucu ve 2 orijinal fotoğraf görüntüleme hakkın var."), "help", ["💡","🖼️"]],
     [t("Hamleni geri al"), t("Sağ üstteki geri alma düğmesiyle önceki yerleşime dön. Kullanılan ipucu hakları geri gelmez."), "undo", ["↶"]]
   ];
+  const classicTutorialSteps = [[word("Parçaları yerleştir","Place pieces"),word("Haznedeki parçayı doğru konuma sürükle. Doğru parçalar tahtaya sabitlenir. Oklarla hazneyi kaydır.","Drag a piece from the tray to its correct position. Correct pieces lock in place. Use the arrows to scroll the tray."),"help",["🧩"]], squareTutorialSteps[3],squareTutorialSteps[4]];
+  let tutorialSteps = squareTutorialSteps;
   let tutorialIndex = 0;
   function renderTutorial() {
     const [title, message, kind, tiles] = tutorialSteps[tutorialIndex];
@@ -913,7 +932,7 @@
   }
   function openTutorial() {
     if (tutorial.open) return;
-    tutorialIndex = 0; renderTutorial(); pauseClock(); tutorial.showModal();
+    tutorialSteps = classicMode ? classicTutorialSteps : squareTutorialSteps; tutorialIndex = 0; renderTutorial(); pauseClock(); tutorial.showModal();
   }
   $("bloom-tutorial-prev").onclick = () => { if (tutorialIndex > 0) { tutorialIndex--; renderTutorial(); } };
   $("bloom-tutorial-next").onclick = () => { if (tutorialIndex === tutorialSteps.length - 1) tutorial.close(); else { tutorialIndex++; renderTutorial(); } };
@@ -1222,7 +1241,12 @@
     }
   }
 
+  const classicCSS = document.createElement("link"); classicCSS.rel="stylesheet"; classicCSS.href="classic.css"; document.head.append(classicCSS);
+  const classicScript = document.createElement("script"); classicScript.src="classic.js";
+  classicToggle.disabled = true;
+  classicScript.onload = () => { classicToggle.disabled = !window.BloomClassic; };
+  classicScript.onerror = () => { classicToggle.hidden = true; };
+  document.head.append(classicScript);
   initialize();
 
 })();
-

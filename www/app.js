@@ -20,6 +20,14 @@
   const progressKey = "bloom.v2.photoProgress";
   const progress = readStorage(progressKey, {}) || {};
   const unlocked = (group, index) => index <= (Number(progress[group.id]) || 0);
+  const recordsKey = "bloom.v3.records";
+  const records = readStorage(recordsKey, {}) || {};
+  const recordKey = (group, photo, pieces) => JSON.stringify([group.id, photo.id, pieces]);
+  function completionPercent(groups) {
+    const total = groups.reduce((sum, g) => sum + (g.photos?.length || 0), 0);
+    const done = groups.reduce((sum, g) => sum + Math.min(g.photos?.length || 0, Math.max(0, Number(progress[g.id]) || 0)), 0);
+    return total ? Math.floor(100 * done / total) : 0;
+  }
   const advancedKey = "bloom.v2.advancedUnlocked";
   const advanced = readStorage(advancedKey, {}) || {};
   const photoKey = (country, photo) => `${country.id}/${photo.id}`;
@@ -98,13 +106,21 @@
     const open = advancedOpen();
     difficulty.querySelectorAll("[data-pieces]").forEach(button => {
       const n = Number(button.dataset.pieces);
+      const rec = activeCountry && activePhoto && records[recordKey(activeCountry, activePhoto, n)];
+      const locked = n > 64 && !open;
+      button.textContent = `${locked ? "🔒 " : ""}${n} parça`;
+      if (rec && !locked) {
+        const detail = document.createElement("small");
+        detail.style.cssText = "display:block;font-size:10px;line-height:1.2;white-space:normal";
+        detail.textContent = `⏱ ${formatTime(rec.time)} · ${rec.moves} hamle`;
+        button.append(detail);
+      }
       if (n <= 64) return;
       const [ink, edge] = advancedColors[n];
       button.style.color = ink;
       button.style.borderColor = edge;
       button.style.opacity = "1";
       button.disabled = !open;
-      button.textContent = `${open ? "" : "🔒 "}${n} parça`;
       button.setAttribute("aria-label", `${n} parça${open ? "" : ", kilitli"}`);
     });
     lockNote.hidden = open;
@@ -314,7 +330,7 @@
       const card = createCard(
         "country-card",
         country.cover,
-        `${country.flag || ""} ${country.name}`.trim(),
+        `${country.flag || ""} ${country.name} · %${completionPercent([country])}`.trim(),
         () => selectCountry(country)
       );
 
@@ -326,11 +342,11 @@
     const grid = $("category-grid");
     grid.replaceChildren();
     const first = countries.find(group => !isCategory(group));
-    if (first) grid.appendChild(createCard("country-card", first.cover, "Ülkeler", openCountries));
+    if (first) grid.appendChild(createCard("country-card", first.cover, `Ülkeler · %${completionPercent(countries.filter(g => !isCategory(g)))}`, openCountries));
     for (const [id, name] of categoryNames) {
       const group = countries.find(item => item.id === id);
       if (group?.photos?.length) {
-        grid.appendChild(createCard("country-card", group.cover || group.photos[0].image, name, () => selectCountry(group)));
+        grid.appendChild(createCard("country-card", group.cover || group.photos[0].image, `${name} · %${completionPercent([group])}`, () => selectCountry(group)));
       }
     }
     showScreen("categories");
@@ -353,7 +369,7 @@
     if (!activeCountry) return;
 
     $("country-title").textContent =
-      `${activeCountry.flag || ""} ${activeCountry.name}`.trim();
+      `${activeCountry.flag || ""} ${activeCountry.name} · %${completionPercent([activeCountry])}`.trim();
 
     const grid = $("photo-grid");
     grid.replaceChildren();
@@ -747,6 +763,14 @@
     unlockAdvanced();
     refreshStats();
     result.textContent = `Süre: ${formatTime(elapsed)} · Hamle: ${moves} · İpucu: ${2-hints}/2`;
+    const key = recordKey(activeCountry, activePhoto, activePieces);
+    const old = records[key];
+    const time = Math.floor(elapsed);
+    const bestTime = !old || time < old.time;
+    const bestMoves = !old || moves < old.moves;
+    records[key] = {time: bestTime ? time : old.time, moves: bestMoves ? moves : old.moves};
+    writeStorage(recordsKey, records);
+    result.textContent += ` · ${!old ? "🏆 İlk rekor" : bestTime && bestMoves ? "🏆 İki yeni rekor" : bestTime ? "🏆 Yeni süre rekoru" : bestMoves ? "🏆 Yeni hamle rekoru" : "En iyi: " + formatTime(old.time) + " / " + old.moves + " hamle"}`;
     const index = activeCountry.photos.indexOf(activePhoto);
     if (index >= 0 && unlocked(activeCountry, index)) {
       progress[activeCountry.id] = Math.max(Number(progress[activeCountry.id]) || 0, index + 1);

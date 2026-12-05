@@ -811,3 +811,6 @@ dialog::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* BLOOM 3.0: logo only; buttons remain in place */
+#home .bloom-logo { position: relative; top: calc(-1 * clamp(36px, 7dvh, 65px)); }

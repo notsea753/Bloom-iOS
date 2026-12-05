@@ -280,26 +280,42 @@
 
   let classicMode = false;
   const classicToggle = document.createElement("button");
+  classicToggle.type = "button";
   classicToggle.className = "button secondary";
-  $("new-game-button").after(classicToggle);
-  classicToggle.onclick = () => {
-    classicMode = !classicMode;
+  $("start-button").after(classicToggle);
+  const modeDialog = document.createElement("dialog");
+  modeDialog.className = "modal";
+  modeDialog.style.textAlign = "center";
+  const modeTitle = document.createElement("h2");
+  modeDialog.append(modeTitle);
+  for (const [label, action] of [[word("Devam et","Continue"), resumeGame], [word("Yeni oyun","New game"), requestNewGame], [word("Vazgeç","Cancel"), null]]) {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "button " + (action === resumeGame ? "primary" : "secondary");
+    button.style.marginTop = "14px"; button.textContent = label;
+    button.onclick = () => { modeDialog.close(); if (action) action(); };
+    modeDialog.append(button);
+  }
+  document.body.append(modeDialog);
+  function selectMode(classic) {
+    classicMode = classic;
     const suffix = classicMode ? ".classic" : "";
     SAVE_KEY = "bloom.v2.game" + suffix;
     progressKey = "bloom.v2.photoProgress" + suffix; progress = readStorage(progressKey,{}) || {};
     recordsKey = "bloom.v3.records" + suffix; records = readStorage(recordsKey,{}) || {};
     advancedKey = "bloom.v2.advancedUnlocked" + suffix; advanced = readStorage(advancedKey,{}) || {};
     tutorialKey = "bloom.v3.tutorialSeen" + suffix;
-    updateHome();
-  };
+    if (getSavedGame()) {
+      modeTitle.textContent = classic ? word("Klasik Puzzle","Classic Puzzle") : "BLOOM Puzzle";
+      modeDialog.showModal();
+    } else openCategories();
+  }
+  classicToggle.onclick = () => selectMode(true);
   function updateHome() {
-    classicToggle.textContent = classicMode ? word("BLOOM Puzzle moduna geç","Switch to BLOOM Puzzle") : word("Klasik Puzzle moduna geç","Switch to Classic Puzzle");
-    $("start-button").textContent = classicMode ? word("KLASİK PUZZLE","CLASSIC PUZZLE") : word("OYUNA BAŞLA","PLAY NOW");
-    const saved = getSavedGame();
-
-    $("start-button").hidden = Boolean(saved);
-    $("resume-button").hidden = !saved;
-    $("new-game-button").hidden = !saved;
+    classicToggle.textContent = word("KLASİK PUZZLE","CLASSIC PUZZLE");
+    $("start-button").textContent = "BLOOM PUZZLE";
+    $("start-button").hidden = false;
+    $("resume-button").hidden = true;
+    $("new-game-button").hidden = true;
   }
 
   /* COUNTRY DATA */
@@ -1107,7 +1123,7 @@
 
   $("start-button").addEventListener(
     "click",
-    openCategories
+    () => selectMode(false)
   );
 
   $("resume-button").addEventListener(
@@ -1233,6 +1249,7 @@
       showScreen("home");
 
       $("start-button").disabled = true;
+      classicToggle.disabled = true;
 
       showNotice(
         t("Koleksiyon yüklenemedi"),
@@ -1245,8 +1262,9 @@
   const classicScript = document.createElement("script"); classicScript.src="classic.js";
   classicToggle.disabled = true;
   classicScript.onload = () => { classicToggle.disabled = !window.BloomClassic; };
-  classicScript.onerror = () => { classicToggle.hidden = true; };
+  classicScript.onerror = () => { classicToggle.disabled = true; };
   document.head.append(classicScript);
   initialize();
 
 })();
+

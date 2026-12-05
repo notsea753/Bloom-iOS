@@ -48,7 +48,7 @@
   let completionTimer = null;
   let confettiTimer = null;
   let pendingConfirmation = null;
-  let moves = 0, hints = 3, elapsed = 0, clockStart = null;
+  let moves = 0, hints = 2, previews = 2, elapsed = 0, clockStart = null;
   const stats = document.createElement("div");
   stats.style.cssText = "display:flex;justify-content:center;align-items:center;gap:6px;white-space:nowrap;line-height:20px;margin:1px 0 0;color:#214364;font-variant-numeric:tabular-nums";
   const timeBadge = document.createElement("span");
@@ -101,8 +101,9 @@
   function refreshStats() {
     timeBadge.textContent = `⏱ ${formatTime(totalTime())}`;
     moveBadge.textContent = `↔ ${moves} hamle`;
-    $("shuffle-button").textContent = `İpucu (${hints}/3)`;
-    $("shuffle-button").disabled = !gameSession || gameLoading || gameCompleted || hints <= 0;
+    $("shuffle-button").textContent = `İpucu (${hints}/2)`;
+    $("shuffle-button").disabled = !gameSession || gameLoading || gameCompleted;
+    $("preview-button").textContent = `Fotoğraf (${previews}/2)`;
   }
   function pauseClock() { elapsed = totalTime(); clockStart = null; }
   function resumeClock() { if (clockStart === null && !document.hidden && activeScreen === "game" && !gameCompleted && gameSession) clockStart = performance.now(); }
@@ -418,7 +419,8 @@
       photoId: activePhoto.id,
       pieces: activePieces,
       order: [...order],
-      moves, hints, elapsed: Math.floor(totalTime()),
+      bonds: gameSession?.getBonds() || [],
+      moves, hints, previews, elapsed: Math.floor(totalTime()),
       updatedAt: Date.now()
     });
   }
@@ -495,7 +497,8 @@
       activePieces = pieces;
       gameCompleted = false;
       moves = Math.max(0, Number(savedStats?.moves) || 0);
-      hints = savedStats?.hints == null ? 3 : Math.max(0, Math.min(3, Number(savedStats.hints) || 0));
+      hints = savedStats?.hints == null ? 2 : Math.max(0, Math.min(2, Number(savedStats.hints) || 0));
+      previews = savedStats?.previews == null ? 2 : Math.max(0, Math.min(2, Number(savedStats.previews) || 0));
       elapsed = Math.max(0, Number(savedStats?.elapsed) || 0);
       clockStart = null; refreshStats();
 
@@ -520,6 +523,7 @@
         image: activePhoto.image,
         pieces: activePieces,
         order: savedOrder,
+        bonds: savedStats?.bonds,
 
         onChange(order, kind) {
           if (kind === "move") moves++;
@@ -578,7 +582,8 @@
     }
 
     destroyGame();
-    showScreen(target);
+    if (target === "categories") openCategories();
+    else showScreen(target);
   }
 
   /* ORIGINAL PHOTO */
@@ -596,6 +601,8 @@
     const dialog = $("preview-dialog");
 
     if (!dialog.open) {
+      if (previews <= 0) { showNotice("Fotoğraf hakkı bitti", "Bu puzzle için iki görüntüleme hakkını kullandın."); return; }
+      previews--; refreshStats(); persistCurrentGame();
       dialog.showModal();
     }
   }
@@ -674,7 +681,8 @@
   /* SHUFFLE */
 
   function requestShuffle() {
-    if (!gameSession || gameCompleted || gameLoading || hints <= 0) return;
+    if (!gameSession || gameCompleted || gameLoading) return;
+    if (hints <= 0) { showNotice("İpucu hakkı bitti", "Bu puzzle için iki ipucu kullandın."); return; }
     gameSession.hint();
   }
 
@@ -706,7 +714,7 @@
     gameCompleted = true;
     unlockAdvanced();
     refreshStats();
-    result.textContent = `Süre: ${formatTime(elapsed)} · Hamle: ${moves} · İpucu: ${3-hints}/3`;
+    result.textContent = `Süre: ${formatTime(elapsed)} · Hamle: ${moves} · İpucu: ${2-hints}/2`;
     const index = activeCountry.photos.indexOf(activePhoto);
     if (index >= 0 && unlocked(activeCountry, index)) {
       progress[activeCountry.id] = Math.max(Number(progress[activeCountry.id]) || 0, index + 1);
@@ -838,7 +846,7 @@
 
   $("game-back").addEventListener(
     "click",
-    () => leaveGame("home")
+    () => leaveGame("categories")
   );
 
   $("home-button").addEventListener(
@@ -959,4 +967,3 @@
   initialize();
 
 })();
-

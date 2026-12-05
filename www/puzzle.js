@@ -429,7 +429,28 @@
       const tile=event.currentTarget, slot=order.indexOf(Number(tile.dataset.tile));
       const group=groupsFor(order).find(g=>g.includes(slot));
       drag={tile,slot,group,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY};
-      for(const p of group){const t=tiles[order[p]];t.style.zIndex='30';t.style.transition='none';}
+      const selected = new Set(group);
+      const frame = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      frame.setAttribute("width", String(tileWidth * columns));
+      frame.setAttribute("height", String(tileHeight * rows));
+      frame.style.cssText = "position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:31;filter:drop-shadow(0 2px 2px rgba(20,40,60,.65))";
+      let path = "";
+      for (const p of group) {
+        const {x,y} = positionFor(p), w = tileWidth, h = tileHeight;
+        if (p < columns || !selected.has(p-columns)) path += `M${x},${y}h${w}`;
+        if (p % columns === columns-1 || !selected.has(p+1)) path += `M${x+w},${y}v${h}`;
+        if (p >= pieces-columns || !selected.has(p+columns)) path += `M${x},${y+h}h${w}`;
+        if (p % columns === 0 || !selected.has(p-1)) path += `M${x},${y}v${h}`;
+      }
+      for (const [color,width] of [["#65491c",5],["#ffda70",3]]) {
+        const edge = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        edge.setAttribute("d",path); edge.setAttribute("fill","none");
+        edge.setAttribute("stroke",color); edge.setAttribute("stroke-width",String(width));
+        edge.setAttribute("stroke-linecap","round"); frame.appendChild(edge);
+      }
+      drag.frame = frame;
+      board.appendChild(frame);
+      order.forEach((id,p)=>{const t=tiles[id]; if(selected.has(p)){t.style.zIndex='30';t.style.transition='none';}else{t.style.opacity='0.72';}});
       try{tile.setPointerCapture(event.pointerId);}catch{}
       sound('pickup');
     }
@@ -437,6 +458,7 @@
       if(!drag||event.pointerId!==drag.pointerId)return;
       event.preventDefault();
       const dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;
+      drag.frame.style.transform=`translate3d(${dx}px,${dy}px,0)`;
       for(const p of drag.group){const pos=positionFor(p);tiles[order[p]].style.transform=`translate3d(${pos.x+dx}px,${pos.y+dy}px,0)`;}
     }
     function pointerUp(event){
@@ -446,10 +468,11 @@
       releaseDrag();
       if(!next){render(true);return;}
       const moved=d.group.map(p=>order[p]);order=next;pruneBonds();const joined=joinMoved(moved);render(true);notifyChange('move');
+      const correctPlacement = moved.some(id => order[id] === id);
+      sound(joined || correctPlacement ? 'correct' : 'swap');
       if(order.every((id,p)=>id===p)){finishPuzzle();return;}
-      sound(joined?'correct':'swap');
     }
-    function releaseDrag(){if(!drag)return;const d=drag;drag=null;try{if(d.tile.hasPointerCapture(d.pointerId))d.tile.releasePointerCapture(d.pointerId);}catch{}}
+    function releaseDrag(){if(!drag)return;const d=drag;drag=null;d.frame?.remove();tiles.forEach(t=>{t.style.opacity="";});try{if(d.tile.hasPointerCapture(d.pointerId))d.tile.releasePointerCapture(d.pointerId);}catch{}}
     function cancelDrag(){if(!drag)return;releaseDrag();render(true);}
     function pointerCancel(event){if(drag&&event.pointerId===drag.pointerId)cancelDrag();}
 

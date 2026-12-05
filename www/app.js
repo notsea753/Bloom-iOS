@@ -13,10 +13,30 @@
   const SAVE_KEY = "bloom.v2.game";
   const SETTINGS_KEY = "bloom.v2.settings";
 
+  const languageKey = "bloom.v3.language";
+  const language = readStorage(languageKey, null) || (/^tr(?:-|$)/i.test(navigator.language || "") ? "tr" : "en");
+  const en = language === "en";
+  const dictionary = {"Geri": "Back", "Kategorini seç": "Choose a category", "Son hamleyi geri al": "Undo last move", "İleri seviyeler için bu fotoğrafı 64 parçada tamamla.": "Complete this photo with 64 pieces to unlock advanced levels.", "Fotoğraf hakkı bitti": "No photo views left", "Bu puzzle için iki görüntüleme hakkını kullandın.": "You have used both photo views for this puzzle.", "Tamam": "OK", "İpucu hakkı bitti": "No hints left", "Bu puzzle için iki ipucu kullandın.": "You have used both hints for this puzzle.", "Yeni oyun başlatılsın mı?": "Start a new game?", "Yarım kalan puzzle silinecek. Yeni bir oyuna başlamak istediğinizden emin misiniz?": "Your unfinished puzzle will be deleted. Are you sure you want to start a new game?", "Yeni oyun": "New game", "Fotoğraf yüklenemedi": "Could not load photo", "Lütfen fotoğrafı tekrar seç.": "Please select the photo again.", "Koleksiyon yüklenemedi": "Could not load collection", "Ülke ve fotoğraf dosyaları hazır olduğunda sayfayı yenile.": "Refresh the page when the country and photo files are ready.", "Titreşim": "Haptics", "Nasıl oynanır?": "How to play", "İleri": "Next", "Atla": "Skip", "Başla": "Start", "Parçaları taşı": "Move pieces", "Parçaları birleştir": "Join pieces", "Blokları taşı": "Move blocks", "Yardım al": "Get help", "Hamleni geri al": "Undo a move", "Bir kareyi basılı tut, başka bir karenin üzerine sürükle ve bırak. Parçalar yer değiştirir.": "Hold a tile, drag it onto another tile and release. The tiles swap places.", "Doğru komşu parçaları yan yana bırak. Birleşen parçalar tek blok olur.": "Place matching neighboring pieces next to each other. Joined pieces form one block.", "Birleşmiş bloğu birlikte sürükle. Sınır dışına taşan parçalar gerektiğinde ayrılabilir.": "Drag joined pieces together. Pieces outside the board may detach when needed.", "Her oyunda 2 ipucu ve 2 orijinal fotoğraf görüntüleme hakkın var.": "Each game includes 2 hints and 2 original photo views.", "Sağ üstteki geri alma düğmesiyle önceki yerleşime dön. Kullanılan ipucu hakları geri gelmez.": "Use the undo button at the top right to restore the previous layout. Used hints are not restored.", "Ayarlar": "Settings", "Müzik": "Music", "Ses": "Sound", "Ses efektleri": "Sound effects", "Ses Efektleri": "Sound effects", "Kapat": "Close", "İptal": "Cancel", "Tebrikler!": "Congratulations!", "Ana Menü": "Main menu", "Ana menü": "Main menu", "Oyna": "Play", "Oyuna Başla": "Start game", "Oyuna başla": "Start game", "Devam Et": "Continue", "Devam et": "Continue", "Yeni Oyun": "New game", "Sonraki Fotoğraf": "Next photo", "Sonraki fotoğraf": "Next photo", "Parça sayısını seç": "Choose piece count", "Ülkeni seç": "Choose a country", "Ülke seç": "Choose a country", "Fotoğraf seç": "Choose a photo", "Fotoğrafını seç": "Choose a photo", "Orijinal fotoğraf": "Original photo", "Orijinal Fotoğraf": "Original photo", "Ülkeler": "Countries", "Sanat Şaheserleri": "Art Masterpieces", "Hayvanlar": "Animals", "Arabalar": "Cars", "Oyun Dünyası": "Game Worlds", "Oyunlar": "Games", "Futbol": "Football", "Uzay": "Space", "Fantastik Dünya": "Fantasy Worlds", "Fantastik Dünyalar": "Fantasy Worlds", "Mimari": "Architecture", "Türkiye": "Türkiye", "İtalya": "Italy", "Fransa": "France", "Japonya": "Japan", "İsviçre": "Switzerland", "Yunanistan": "Greece", "🏆 İlk rekor": "🏆 First record", "🏆 İki yeni rekor": "🏆 Two new records", "🏆 Yeni süre rekoru": "🏆 New time record", "🏆 Yeni hamle rekoru": "🏆 New move record", "İstanbul": "Istanbul", "Kapadokya": "Cappadocia", "Pokut Yaylası": "Pokut Plateau", "Alaçatı": "Alacati", "Venedik": "Venice", "Kolezyum": "Colosseum", "Toskana": "Tuscany", "Como Gölü": "Lake Como", "Eyfel Kulesi": "Eiffel Tower", "Lavanta Tarlaları": "Lavender Fields", "Fuji Dağı": "Mount Fuji", "Bambu Ormanı": "Bamboo Forest", "Kiraz Çiçekleri": "Cherry Blossoms", "Brienz Gölü": "Lake Brienz", "Mikonos": "Mykonos", "Akropolis": "Acropolis", "Navagio Plajı": "Navagio Beach", "Roma": "Rome", "Normandiya": "Normandy", "Luzern": "Lucerne", "Atina": "Athens", "Zakintos": "Zakynthos", "Hindistan": "India", "Barselona": "Barcelona", "İspanya": "Spain", "Bavyera": "Bavaria", "Almanya": "Germany", "Moskova": "Moscow", "Rusya": "Russia", "Ürdün": "Jordan", "Pekin": "Beijing", "Çin": "China", "Kamboçya": "Cambodia", "Londra": "London", "İngiltere": "England", "Vahşi kovalamaca": "Wild Chase", "Geceye haykırış": "Cry into the Night", "Buzulların yalnızlığı": "Glacial Solitude", "Su savaşı": "Water Battle", "Yaramaz misafir": "Mischievous Guest", "Sonbahar macerası": "Autumn Adventure", "Kamp hırsızı": "Camp Thief", "Hüzünlü veda": "Sad Farewell", "Yağmurun huzuru": "Peaceful Rain", "Savananın nöbetçisi": "Guardian of the Savanna", "Sahil Yarışı": "Coastal Race", "Vahşi Macera": "Wild Adventure", "Göl Kenarında Kamp": "Lakeside Camping", "Özgürlük Yolu": "Road to Freedom", "Zaman Yolculuğu": "Time Travel", "Tozlu Zafer": "Dusty Victory", "Nostaljik Yolculuk": "Nostalgic Journey", "Neon Gecesi": "Neon Night", "Kuzey Işıkları": "Northern Lights", "Akdeniz Rüyası": "Mediterranean Dream", "Şehir Macerası": "City Adventure", "Neon Dünyası": "Neon World", "Taktik Operasyon": "Tactical Operation", "Vahşi Batı": "Wild West", "Son Dakika Golü": "Last-Minute Goal", "Cephede Mücadele": "Frontline Battle", "Küp Dünyası": "Cube World", "Terk Edilmiş Şehir": "Abandoned City", "Kayıp Hazine": "Lost Treasure", "Mitolojik Savaşçı": "Mythical Warrior", "Yağmur Altında Röveşata": "Bicycle Kick in the Rain", "Şampiyonluk Kutlaması": "Championship Celebration", "Mahalle Futbolu": "Street Football", "Brezilya Sahilinde Futbol": "Brazilian Beach Football", "Son Dakika Penaltısı": "Last-Minute Penalty", "Efsanevi Kaleci Kurtarışı": "Legendary Goalkeeper Save", "Meşalelerle Dolu Tribünler": "Flare-Lit Stands", "Nostaljik Futbol Karşılaşması": "Classic Football Match", "Dünya Şampiyonluğu Sevinci": "World Championship Joy", "Karlar Altında Derbi": "Snowy Derby", "Satürn’ün Halkaları": "Rings of Saturn", "Mars Kolonisi": "Mars Colony", "Kara Deliğe Yolculuk": "Journey to a Black Hole", "Ay’dan Dünya": "Earth from the Moon", "Yıldızların Doğuşu": "Birth of Stars", "Kristal Vadisi": "Crystal Valley", "Uzay İstasyonu": "Space Station", "Meteor Yağmuru": "Meteor Shower", "Buz Gezegeninde Keşif": "Ice Planet Exploration", "Galaksilerin Çarpışması": "Colliding Galaxies", "Ejderhaların Krallığı": "Kingdom of Dragons", "Uçan Adalar": "Floating Islands", "Elf Şehri": "Elven City", "Karanlık Kale": "Dark Castle", "Peri Vadisi": "Fairy Valley", "Kristal Saray": "Crystal Palace", "Kayıp Büyücü Şehri": "Lost City of Wizards", "Deniz Krallığı": "Sea Kingdom", "Büyülü Kütüphane": "Enchanted Library", "Anka Kuşu": "Phoenix", "Fatih’in İstanbul’a Girişi": "Entry of Mehmed II into Constantinople", "Kana Düğünü": "The Wedding at Cana", "Yıldızlı Gece": "The Starry Night", "İnci Küpeli Kız": "Girl with a Pearl Earring", "Kaplumbağa Terbiyecisi": "The Tortoise Trainer", "Karda Avcılar": "Hunters in the Snow", "Gece Devriyesi": "The Night Watch", "Atina Okulu": "The School of Athens", "Venedik Büyük Kanalı": "Grand Canal of Venice", "Dolmabahçe Sarayı": "Dolmabahce Palace", "Tac Mahal": "Taj Mahal", "Elhamra Sarayı": "Alhambra Palace", "Neuschwanstein Şatosu": "Neuschwanstein Castle", "Aziz Vasil Katedrali": "Saint Basil’s Cathedral", "Petra Antik Kenti": "Ancient City of Petra", "Yasak Şehir": "Forbidden City", "Westminster Sarayı": "Palace of Westminster"};
+  const t = value => en && typeof value === "string" ? (dictionary[value] || value.split(", ").map(x => dictionary[x] || x).join(", ")) : value;
+  const word = (tr, english) => en ? english : tr;
+  document.documentElement.lang = language;
+  function translateStatic() {
+    if (!en) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const n = walker.currentNode;
+      if (n.parentElement.closest("script,style")) continue;
+      const value = n.nodeValue.trim();
+      if (dictionary[value]) n.nodeValue = n.nodeValue.replace(value, dictionary[value]);
+    }
+    document.querySelectorAll("[aria-label],[alt],[title]").forEach(el => {
+      for (const attr of ["aria-label","alt","title"]) if (el.hasAttribute(attr)) el.setAttribute(attr,t(el.getAttribute(attr)));
+    });
+  }
   const PIECE_COUNTS = [9, 16, 25, 36, 64, 100, 144, 196, 256];
 
   let countries = [];
-  const categoryNames = [["art","Sanat Şaheserleri"],["animals","Hayvanlar"],["cars","Arabalar"],["games","Oyun Dünyası"],["football","Futbol"],["space","Uzay"],["fantasy","Fantastik Dünya"],["architecture","Mimari"]];
+  const categoryNames = [["art",t("Sanat Şaheserleri")],["animals",t("Hayvanlar")],["cars",t("Arabalar")],["games",t("Oyun Dünyası")],["football",t("Futbol")],["space",t("Uzay")],["fantasy",t("Fantastik Dünya")],["architecture",t("Mimari")]];
   const progressKey = "bloom.v2.photoProgress";
   const progress = readStorage(progressKey, {}) || {};
   const unlocked = (group, index) => index <= (Number(progress[group.id]) || 0);
@@ -43,7 +63,7 @@
   categoryScreen.id = "categories";
   categoryScreen.className = "screen";
   categoryScreen.hidden = true;
-  categoryScreen.innerHTML = '<header class="topbar"><button type="button" class="icon-button" data-back="home" aria-label="Geri">‹</button><h1>Kategorini seç</h1></header><div id="category-grid" class="country-grid"></div>';
+  categoryScreen.innerHTML = '<header class="topbar"><button type="button" class="icon-button" data-back="home" aria-label=t("Geri")>‹</button><h1>Kategorini seç</h1></header><div id="category-grid" class="country-grid"></div>';
   $("app").appendChild(categoryScreen);
 
   let activeCountry = null;
@@ -79,7 +99,7 @@
   undoButton.type = "button";
   undoButton.className = "icon-button";
   undoButton.textContent = "↶";
-  undoButton.setAttribute("aria-label", "Son hamleyi geri al");
+  undoButton.setAttribute("aria-label", t("Son hamleyi geri al"));
   undoButton.style.gridColumn = "3";
   undoButton.disabled = true;
   // Replace the existing empty header spacer if present.
@@ -96,7 +116,7 @@
   for (const n of PIECE_COUNTS.slice(5)) {
     const button = document.createElement("button");
     button.type = "button"; button.dataset.pieces = n;
-    button.textContent = `${n} parça`; difficulty.append(button);
+    button.textContent = `${n} ${word("parça","pieces")}`; difficulty.append(button);
   }
   const advancedColors = {100:["#c34d60","#f2a4b0"],144:["#16877d","#8ddbd0"],196:["#5262bf","#aeb9f4"],256:["#946525","#e5c18b"]};
   const lockNote = document.createElement("p");
@@ -108,11 +128,11 @@
       const n = Number(button.dataset.pieces);
       const rec = activeCountry && activePhoto && records[recordKey(activeCountry, activePhoto, n)];
       const locked = n > 64 && !open;
-      button.textContent = `${locked ? "🔒 " : ""}${n} parça`;
+      button.textContent = `${locked ? "🔒 " : ""}${n} ${word("parça","pieces")}`;
       if (rec && !locked) {
         const detail = document.createElement("small");
         detail.style.cssText = "display:block;font-size:10px;line-height:1.2;white-space:normal";
-        detail.textContent = `⏱ ${formatTime(rec.time)} · ${rec.moves} hamle`;
+        detail.textContent = `⏱ ${formatTime(rec.time)} · ${rec.moves} ${word("hamle","moves")}`;
         button.append(detail);
       }
       if (n <= 64) return;
@@ -121,10 +141,10 @@
       button.style.borderColor = edge;
       button.style.opacity = "1";
       button.disabled = !open;
-      button.setAttribute("aria-label", `${n} parça${open ? "" : ", kilitli"}`);
+      button.setAttribute("aria-label", `${n} ${word("parça","pieces")}${open ? "" : word(", kilitli",", locked")}`);
     });
     lockNote.hidden = open;
-    lockNote.textContent = "İleri seviyeler için bu fotoğrafı 64 parçada tamamla.";
+    lockNote.textContent = t("İleri seviyeler için bu fotoğrafı 64 parçada tamamla.");
   }
   function totalTime() { return elapsed + (clockStart === null ? 0 : performance.now() - clockStart); }
   function formatTime(ms) { const s = Math.floor(ms / 1000); return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
@@ -132,10 +152,10 @@
     undoButton.disabled = gameLoading || gameCompleted || !gameSession?.canUndo?.();
     undoButton.style.opacity = undoButton.disabled ? "0.45" : "1";
     timeBadge.textContent = `⏱ ${formatTime(totalTime())}`;
-    moveBadge.textContent = `↔ ${moves} hamle`;
-    $("shuffle-button").textContent = `İpucu (${hints}/2)`;
+    moveBadge.textContent = `↔ ${moves} ${word("hamle","moves")}`;
+    $("shuffle-button").textContent = `${word("İpucu","Hint")} (${hints}/2)`;
     $("shuffle-button").disabled = !gameSession || gameLoading || gameCompleted;
-    $("preview-button").textContent = `Fotoğraf (${previews}/2)`;
+    $("preview-button").textContent = `${word("Fotoğraf","Photo")} (${previews}/2)`;
   }
   function pauseClock() { elapsed = totalTime(); clockStart = null; }
   function resumeClock() { if (!document.getElementById("bloom-tutorial-title")?.closest("dialog")?.open && clockStart === null && !document.hidden && activeScreen === "game" && !gameCompleted && gameSession) clockStart = performance.now(); }
@@ -330,7 +350,7 @@
       const card = createCard(
         "country-card",
         country.cover,
-        `${country.flag || ""} ${country.name} · %${completionPercent([country])}`.trim(),
+        `${country.flag || ""} ${t(country.name)} · %${completionPercent([country])}`.trim(),
         () => selectCountry(country)
       );
 
@@ -342,7 +362,7 @@
     const grid = $("category-grid");
     grid.replaceChildren();
     const first = countries.find(group => !isCategory(group));
-    if (first) grid.appendChild(createCard("country-card", first.cover, `Ülkeler · %${completionPercent(countries.filter(g => !isCategory(g)))}`, openCountries));
+    if (first) grid.appendChild(createCard("country-card", first.cover, `${t("Ülkeler")} · %${completionPercent(countries.filter(g => !isCategory(g)))}`, openCountries));
     for (const [id, name] of categoryNames) {
       const group = countries.find(item => item.id === id);
       if (group?.photos?.length) {
@@ -369,7 +389,7 @@
     if (!activeCountry) return;
 
     $("country-title").textContent =
-      `${activeCountry.flag || ""} ${activeCountry.name} · %${completionPercent([activeCountry])}`.trim();
+      `${activeCountry.flag || ""} ${t(activeCountry.name)} · %${completionPercent([activeCountry])}`.trim();
 
     const grid = $("photo-grid");
     grid.replaceChildren();
@@ -378,7 +398,7 @@
       const card = createCard(
         "photo-card",
         photo.thumbnail || photo.image,
-        (unlocked(activeCountry, index) ? (index < (Number(progress[activeCountry.id]) || 0) ? "✓ " : "") : "🔒 ") + photo.title,
+        (unlocked(activeCountry, index) ? (index < (Number(progress[activeCountry.id]) || 0) ? "✓ " : "") : "🔒 ") + t(photo.title),
         () => selectPhoto(photo)
       );
 
@@ -392,7 +412,7 @@
     activePhoto = photo;
 
     $("selected-photo").src = photo.image;
-    $("selected-photo").alt = photo.title;
+    $("selected-photo").alt = t(photo.title);
 
     refreshDifficulty();
     showScreen("difficulty");
@@ -551,8 +571,7 @@
       clockStart = null; refreshStats();
 
       $("game-location").textContent =
-        activePhoto.location ||
-        activePhoto.title;
+        t(activePhoto.location || activePhoto.title);
 
       $("original-photo").src =
         activePhoto.image;
@@ -608,8 +627,8 @@
       showScreen(previousScreen);
 
       showNotice(
-        "Fotoğraf yüklenemedi",
-        "Lütfen fotoğrafı tekrar seç."
+        t("Fotoğraf yüklenemedi"),
+        t("Lütfen fotoğrafı tekrar seç.")
       );
 
     } finally {
@@ -650,7 +669,7 @@
     const dialog = $("preview-dialog");
 
     if (!dialog.open) {
-      if (previews <= 0) { showNotice("Fotoğraf hakkı bitti", "Bu puzzle için iki görüntüleme hakkını kullandın."); return; }
+      if (previews <= 0) { showNotice(t("Fotoğraf hakkı bitti"), t("Bu puzzle için iki görüntüleme hakkını kullandın.")); return; }
       previews--; refreshStats(); persistCurrentGame();
       dialog.showModal();
     }
@@ -687,7 +706,7 @@
     $("confirm-title").textContent = title;
     $("confirm-message").textContent = message;
 
-    $("confirm-button").textContent = "Tamam";
+    $("confirm-button").textContent = t("Tamam");
     $("cancel-button").hidden = true;
 
     pendingConfirmation = null;
@@ -731,7 +750,7 @@
 
   function requestShuffle() {
     if (!gameSession || gameCompleted || gameLoading) return;
-    if (hints <= 0) { showNotice("İpucu hakkı bitti", "Bu puzzle için iki ipucu kullandın."); return; }
+    if (hints <= 0) { showNotice(t("İpucu hakkı bitti"), t("Bu puzzle için iki ipucu kullandın.")); return; }
     gameSession.hint();
   }
 
@@ -744,9 +763,9 @@
     }
 
     showConfirmation(
-      "Yeni oyun başlatılsın mı?",
-      "Yarım kalan puzzle silinecek. Yeni bir oyuna başlamak istediğinizden emin misiniz?",
-      "Yeni oyun",
+      t("Yeni oyun başlatılsın mı?"),
+      t("Yarım kalan puzzle silinecek. Yeni bir oyuna başlamak istediğinizden emin misiniz?"),
+      t("Yeni oyun"),
       () => {
         removeStorage(SAVE_KEY);
         openCategories();
@@ -763,7 +782,7 @@
     gameCompleted = true;
     unlockAdvanced();
     refreshStats();
-    result.textContent = `Süre: ${formatTime(elapsed)} · Hamle: ${moves} · İpucu: ${2-hints}/2`;
+    result.textContent = `${word("Süre","Time")}: ${formatTime(elapsed)} · ${word("Hamle","Moves")}: ${moves} · ${word("İpucu","Hints")}: ${2-hints}/2`;
     const key = recordKey(activeCountry, activePhoto, activePieces);
     const old = records[key];
     const time = Math.floor(elapsed);
@@ -771,7 +790,7 @@
     const bestMoves = !old || moves < old.moves;
     records[key] = {time: bestTime ? time : old.time, moves: bestMoves ? moves : old.moves};
     writeStorage(recordsKey, records);
-    result.textContent += ` · ${!old ? "🏆 İlk rekor" : bestTime && bestMoves ? "🏆 İki yeni rekor" : bestTime ? "🏆 Yeni süre rekoru" : bestMoves ? "🏆 Yeni hamle rekoru" : "En iyi: " + formatTime(old.time) + " / " + old.moves + " hamle"}`;
+    result.textContent += ` · ${!old ? t("🏆 İlk rekor") : bestTime && bestMoves ? t("🏆 İki yeni rekor") : bestTime ? t("🏆 Yeni süre rekoru") : bestMoves ? t("🏆 Yeni hamle rekoru") : word("En iyi: ","Best: ") + formatTime(old.time) + " / " + old.moves + word(" hamle"," moves")}`;
     const index = activeCountry.photos.indexOf(activePhoto);
     if (index >= 0 && unlocked(activeCountry, index)) {
       progress[activeCountry.id] = Math.max(Number(progress[activeCountry.id]) || 0, index + 1);
@@ -850,14 +869,14 @@
 
   const hapticRow = document.createElement("label");
   hapticRow.className = "setting-row";
-  hapticRow.innerHTML = '<span>Titreşim</span><input type="checkbox" id="haptics-toggle" aria-label="Titreşim"><span class="switch" aria-hidden="true"></span>';
+  hapticRow.innerHTML = '<span>Titreşim</span><input type="checkbox" id="haptics-toggle" aria-label=t("Titreşim")><span class="switch" aria-hidden="true"></span>';
   $("music-toggle").closest(".setting-row").after(hapticRow);
   $("haptics-toggle").addEventListener("change", saveSettings);
 
   /* BLOOM 3.8 — first-game tutorial */
   const tutorialKey = "bloom.v3.tutorialSeen";
   const tutorial = document.createElement("dialog");
-  tutorial.setAttribute("aria-label", "Nasıl oynanır?");
+  tutorial.setAttribute("aria-label", t("Nasıl oynanır?"));
   tutorial.style.cssText = "width:min(88vw,380px);max-height:85dvh;overflow:auto;border:3px solid white;border-radius:24px;background:#fff4de;color:#214364;padding:20px;text-align:center;box-shadow:0 8px 30px #21436455";
   tutorial.innerHTML = `<style>
     .bloom-demo{position:relative;height:120px;background:#d6f2ff;border-radius:16px;overflow:hidden;margin:12px 0;display:flex;align-items:center;justify-content:center;gap:5px}
@@ -873,11 +892,11 @@
     </style><p id="bloom-tutorial-count" style="font-weight:bold"></p><h2 id="bloom-tutorial-title"></h2><div class="bloom-demo" aria-hidden="true"></div><p id="bloom-tutorial-text" style="line-height:1.5;min-height:75px"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" id="bloom-tutorial-prev">Geri</button><button type="button" id="bloom-tutorial-next">İleri</button></div><button type="button" id="bloom-tutorial-skip" style="margin-top:12px">Atla</button>`;
   document.body.append(tutorial);
   const tutorialSteps = [
-    ["Parçaları taşı", "Bir kareyi basılı tut, başka bir karenin üzerine sürükle ve bırak. Parçalar yer değiştirir.", "swap", ["🌸","🌿"]],
-    ["Parçaları birleştir", "Doğru komşu parçaları yan yana bırak. Birleşen parçalar tek blok olur.", "join", ["🌷","🌷"]],
-    ["Blokları taşı", "Birleşmiş bloğu birlikte sürükle. Sınır dışına taşan parçalar gerektiğinde ayrılabilir.", "block", ["🌿","🌸"]],
-    ["Yardım al", "Her oyunda 2 ipucu ve 2 orijinal fotoğraf görüntüleme hakkın var.", "help", ["💡","🖼️"]],
-    ["Hamleni geri al", "Sağ üstteki geri alma düğmesiyle önceki yerleşime dön. Kullanılan ipucu hakları geri gelmez.", "undo", ["↶"]]
+    [t("Parçaları taşı"), t("Bir kareyi basılı tut, başka bir karenin üzerine sürükle ve bırak. Parçalar yer değiştirir."), "swap", ["🌸","🌿"]],
+    [t("Parçaları birleştir"), t("Doğru komşu parçaları yan yana bırak. Birleşen parçalar tek blok olur."), "join", ["🌷","🌷"]],
+    [t("Blokları taşı"), t("Birleşmiş bloğu birlikte sürükle. Sınır dışına taşan parçalar gerektiğinde ayrılabilir."), "block", ["🌿","🌸"]],
+    [t("Yardım al"), t("Her oyunda 2 ipucu ve 2 orijinal fotoğraf görüntüleme hakkın var."), "help", ["💡","🖼️"]],
+    [t("Hamleni geri al"), t("Sağ üstteki geri alma düğmesiyle önceki yerleşime dön. Kullanılan ipucu hakları geri gelmez."), "undo", ["↶"]]
   ];
   let tutorialIndex = 0;
   function renderTutorial() {
@@ -889,7 +908,7 @@
     demo.className = `bloom-demo ${kind}`;
     demo.replaceChildren(...tiles.map(value => { const tile = document.createElement("span"); tile.textContent = value; return tile; }));
     $("bloom-tutorial-prev").disabled = tutorialIndex === 0;
-    $("bloom-tutorial-next").textContent = tutorialIndex === tutorialSteps.length - 1 ? "Başla" : "İleri";
+    $("bloom-tutorial-next").textContent = tutorialIndex === tutorialSteps.length - 1 ? t("Başla") : t("İleri");
   }
   function openTutorial() {
     if (tutorial.open) return;
@@ -900,11 +919,25 @@
   $("bloom-tutorial-skip").onclick = () => tutorial.close();
   tutorial.addEventListener("close", () => { writeStorage(tutorialKey, true); resumeClock(); });
   const tutorialButton = document.createElement("button");
-  tutorialButton.type = "button"; tutorialButton.textContent = "Nasıl oynanır?";
+  tutorialButton.type = "button"; tutorialButton.textContent = t("Nasıl oynanır?");
   tutorialButton.style.cssText = "display:block;margin:12px auto;padding:10px 16px;border-radius:12px;background:#fff4de;color:#214364;font-weight:bold;border:2px solid #d4b67d";
   hapticRow.after(tutorialButton);
   tutorialButton.onclick = () => { $("settings-dialog").close(); openTutorial(); };
 
+  const languageRow = document.createElement("label");
+  languageRow.className = "setting-row";
+  languageRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px";
+  const languageLabel = document.createElement("span");
+  languageLabel.textContent = word("Dil", "Language");
+  const languageSelect = document.createElement("select");
+  languageSelect.setAttribute("aria-label", languageLabel.textContent);
+  languageSelect.style.cssText = "max-width:55%;padding:8px;border-radius:10px;background:#fff4de;color:#214364;font:inherit";
+  for (const [value,label] of [["tr","Türkçe"],["en","English"]]) {
+    const option = document.createElement("option"); option.value=value; option.textContent=label; languageSelect.append(option);
+  }
+  languageSelect.value = language;
+  languageRow.append(languageLabel,languageSelect); hapticRow.after(languageRow);
+  languageSelect.onchange = () => { persistCurrentGame(); writeStorage(languageKey,languageSelect.value); location.reload(); };
   function saveSettings() {
     settings.sound = $("sound-toggle").checked;
     settings.music = $("music-toggle").checked;
@@ -1046,6 +1079,7 @@
   /* INITIALIZATION */
 
   async function initialize() {
+    translateStatic();
     const startedAt = Date.now();
 
     applyAudioSettings();
@@ -1074,8 +1108,8 @@
       $("start-button").disabled = true;
 
       showNotice(
-        "Koleksiyon yüklenemedi",
-        "Ülke ve fotoğraf dosyaları hazır olduğunda sayfayı yenile."
+        t("Koleksiyon yüklenemedi"),
+        t("Ülke ve fotoğraf dosyaları hazır olduğunda sayfayı yenile.")
       );
     }
   }

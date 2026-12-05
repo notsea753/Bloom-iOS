@@ -35,6 +35,13 @@ window.BloomClassic = { async start({board,image,pieces,bonds,onChange,onSound,o
   function unlink(g){groups=groups.filter(a=>!a.some(id=>g.includes(id)));}
   function position(cv,x,y){cv.style.cssText=`left:${(x-p)/W*100}%;top:${(y-p)/H*100}%;width:${(w+2*p)/W*100}%;height:${(h+2*p)/H*100}%`;}
   function render(){if(dead)return;const scroll=tray.scrollLeft;board.replaceChildren();tray.replaceChildren();label.textContent=`🧩 ${placed.size} / ${pieces}`;
+    if(placed.size===pieces){
+      const final=source.cloneNode();final.getContext('2d').drawImage(source,0,0);
+      final.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;';
+      board.append(final);panel.hidden=true;
+      if(final.animate)final.animate([{opacity:.65},{opacity:1}],{duration:300,easing:'ease-out'});
+      return;
+    }
     for(const id of ids){if(placed.has(id))continue;const cv=tile(id,true);cv.className='classic-guide';position(cv,...home(id));board.append(cv);}
     for(const id of placed){const cv=tile(id);cv.className='classic-fixed';position(cv,...home(id));board.append(cv);}
     for(const [id,pos] of loose){const cv=tile(id);cv.className='classic-fixed';position(cv,...pos);cv.style.pointerEvents='auto';cv.style.touchAction='none';cv.addEventListener('pointerdown',e=>begin(e,id,cv));board.append(cv);}

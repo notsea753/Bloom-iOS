@@ -67,6 +67,20 @@
   heading.style.cssText = "font-size:clamp(15px,4vw,19px);line-height:22px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
   header.style.marginBottom = "0px";
   header.style.gridTemplateColumns = "48px minmax(0,1fr) 48px";
+  const undoButton = document.createElement("button");
+  undoButton.type = "button";
+  undoButton.className = "icon-button";
+  undoButton.textContent = "↶";
+  undoButton.setAttribute("aria-label", "Son hamleyi geri al");
+  undoButton.style.gridColumn = "3";
+  undoButton.disabled = true;
+  // Replace the existing empty header spacer if present.
+  const spacer = [...header.children].find(el => el !== titleWrap && el.id !== "game-back" && !el.textContent.trim() && !el.querySelector("button"));
+  if (spacer) spacer.replaceWith(undoButton); else header.append(undoButton);
+  undoButton.addEventListener("click", () => {
+    if (!gameLoading && !gameCompleted) gameSession?.undo?.();
+    refreshStats();
+  });
   const result = document.createElement("p");
   result.style.cssText = "text-align:center;font-weight:900;color:#214364;background:#fff4de;border:2px solid white;border-radius:12px;box-shadow:0 3px 0 #d4b67d;padding:8px;font-size:clamp(13px,3.7vw,16px);font-variant-numeric:tabular-nums";
   $("complete-actions").querySelector("h2").after(result);
@@ -99,6 +113,8 @@
   function totalTime() { return elapsed + (clockStart === null ? 0 : performance.now() - clockStart); }
   function formatTime(ms) { const s = Math.floor(ms / 1000); return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
   function refreshStats() {
+    undoButton.disabled = gameLoading || gameCompleted || !gameSession?.canUndo?.();
+    undoButton.style.opacity = undoButton.disabled ? "0.45" : "1";
     timeBadge.textContent = `⏱ ${formatTime(totalTime())}`;
     moveBadge.textContent = `↔ ${moves} hamle`;
     $("shuffle-button").textContent = `İpucu (${hints}/2)`;
@@ -526,7 +542,7 @@
         bonds: savedStats?.bonds,
 
         onChange(order, kind) {
-          if (kind === "move") moves++;
+          if (kind === "move" || kind === "undo") moves++;
           if (kind === "hint") hints--;
           refreshStats();
           if (order.every((id, slot) => id === slot)) {

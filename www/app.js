@@ -1,4 +1,3 @@
-
 /* =================================
    BLOOM 2.0
    APPLICATION CONTROLLER
@@ -296,9 +295,9 @@
     modeDialog.append(button);
   }
   document.body.append(modeDialog);
-  function configureMode(classic) {
+  function configureMode(classic, personal = false) {
     classicMode = classic;
-    const suffix = classicMode ? ".classic" : "";
+    const suffix = (classicMode ? ".classic" : "") + (personal ? ".personal" : "");
     SAVE_KEY = "bloom.v2.game" + suffix;
     progressKey = "bloom.v2.photoProgress" + suffix; progress = readStorage(progressKey,{}) || {};
     recordsKey = "bloom.v3.records" + suffix; records = readStorage(recordsKey,{}) || {};
@@ -361,7 +360,7 @@
   document.head.append(collectionStyle);
   let collectionFilter = 'all';
   function collectionEntries(group, photo, index, classic) {
-    const suffix = classic ? '.classic' : '';
+    const suffix = (classic ? '.classic' : '') + (group.personal ? '.personal' : '');
     const rec = readStorage('bloom.v3.records'+suffix,{}) || {};
     const prog = readStorage('bloom.v2.photoProgress'+suffix,{}) || {};
     const levels = PIECE_COUNTS.filter(n => !classic || n<=64).flatMap(n => {
@@ -371,7 +370,7 @@
   }
   function collectionReplay(group,photo,classic,n) {
     if (classic && !window.BloomClassic) { showNotice(word('Klasik Puzzle','Classic Puzzle'),word('Oyun henüz hazır değil.','Game is not ready yet.')); return; }
-    configureMode(classic);
+    configureMode(classic, !!group.personal);
     const launch = () => { removeStorage(SAVE_KEY); activeCountry=group; activePhoto=photo; $('selected-photo').src=photo.image; refreshDifficulty(); showScreen('difficulty'); if(n) startGame(n); };
     if(getSavedGame()) showConfirmation(t('Yeni oyun başlatılsın mı?'),t('Yarım kalan puzzle silinecek. Yeni bir oyuna başlamak istediğinizden emin misiniz?'),t('Yeni oyun'),launch);
     else launch();
@@ -396,12 +395,33 @@
     const grid=$('collection-grid');grid.replaceChildren();const filters=$('collection-filters');filters.replaceChildren();
     for(const [id,label] of [['all',word('Tümü','All')],['bloom','BLOOM'],['classic',word('Klasik','Classic')]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(collectionFilter===id));b.onclick=()=>{collectionFilter=id;renderCollection();};filters.append(b);}
     let total=0,done=0;
-    for(const group of countries) group.photos.forEach((photo,index)=>{total++;const entries=[false,true].filter(c=>collectionFilter==='all'||(collectionFilter==='classic')===c).map(c=>collectionEntries(group,photo,index,c));if(!entries.some(e=>e.done))return;done++;grid.append(createCard('photo-card',photo.thumbnail||photo.image,t(photo.title),()=>showCollectionPhoto(group,photo,entries)));});
+    for(const group of [...countries,...personalGroups]) group.photos.forEach((photo,index)=>{total++;const entries=[false,true].filter(c=>collectionFilter==='all'||(collectionFilter==='classic')===c).map(c=>collectionEntries(group,photo,index,c));if(!entries.some(e=>e.done))return;done++;grid.append(createCard('photo-card',photo.thumbnail||photo.image,t(photo.title),()=>showCollectionPhoto(group,photo,entries)));});
     const summary=$('collection-summary');summary.replaceChildren(document.createTextNode(`${done} / ${total} ${word('fotoğraf','photos')} · ${total?Math.floor(done*100/total):0}%`));const bar=document.createElement('progress');bar.max=total||1;bar.value=done;summary.append(bar);
     if(!done){const p=document.createElement('p');p.style.cssText='grid-column:1/-1;text-align:center;color:#214364;padding:20px';p.textContent=word('İlk puzzle’ını tamamla ve koleksiyonunu oluştur!','Complete your first puzzle to start your collection!');grid.append(p);}
   }
   collectionButton.onclick=()=>{renderCollection();showScreen('collection');};
   $('collection-back').onclick=()=>showScreen('home');
+
+  /* BLOOM 5.6 — personal photos */
+  const personalGroups = [];
+  const personalButton = document.createElement('button');
+  personalButton.type='button'; personalButton.className='button secondary'; personalButton.id='bloom-personal-home'; personalButton.textContent=word('📷 KENDİ FOTOĞRAFIM','📷 MY PHOTO'); collectionButton.after(personalButton);
+  homeColors.textContent += `#bloom-personal-home{background:linear-gradient(#ffb44d,#e66a18)!important;color:white!important;border-color:#ffe0a5!important;box-shadow:0 5px #b84b10!important;text-shadow:0 2px 3px #0005} #home #bloom-personal-home,#home #bloom-collection-home,#home #bloom-classic-home,#home #start-button{min-height:48px;padding-block:10px;font-size:clamp(16px,5vw,24px)}`;
+  const personalScreen=document.createElement('section'); personalScreen.id='personal'; personalScreen.className='screen'; personalScreen.hidden=true;
+  personalScreen.innerHTML=`<header class="topbar"><button type="button" class="icon-button" id="personal-back">‹</button><h1>${word('Kendi fotoğrafım','My photo')}</h1></header><button type="button" class="button primary" id="personal-add">${word('Fotoğraf seç','Choose photo')}</button><input type="file" accept="image/*" id="personal-file" hidden><div id="personal-saves"></div><div class="photo-grid" id="personal-grid"></div>`;
+  $('app').append(personalScreen);
+  const personalDialog=document.createElement('dialog'); personalDialog.className='bloom-collection-detail'; document.body.append(personalDialog);
+  let personalDB;
+  function openPersonalDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('bloom.personal.photos',1);req.onupgradeneeded=()=>req.result.createObjectStore('photos',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+  function personalRequest(mode,action){return new Promise((resolve,reject)=>{const tx=personalDB.transaction('photos',mode);const req=action(tx.objectStore('photos'));tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
+  function addPersonalGroup(row){const image=URL.createObjectURL(row.blob);const title=word('Kişisel fotoğraf','Personal photo');const photo={id:row.id,title,image};personalGroups.push({id:'personal-'+row.id,name:title,photos:[photo],personal:true});}
+  async function loadPersonal(){personalDB=await openPersonalDB();for(const row of await personalRequest('readonly',s=>s.getAll()))addPersonalGroup(row);}
+  function personalMode(classic){configureMode(classic,true);}
+  function personalLaunch(group,classic){if(classic&&!window.BloomClassic)return showNotice(word('Klasik Puzzle','Classic Puzzle'),word('Oyun henüz hazır değil.','Game is not ready yet.'));personalMode(classic);const launch=()=>{activeCountry=group;selectPhoto(group.photos[0]);};if(getSavedGame())showConfirmation(t('Yeni oyun başlatılsın mı?'),t('Yarım kalan puzzle silinecek. Yeni bir oyuna başlamak istediğinizden emin misiniz?'),t('Yeni oyun'),launch);else launch();}
+  function personalChoose(group){personalDialog.replaceChildren();const im=document.createElement('img');im.src=group.photos[0].image;personalDialog.append(im);for(const classic of [false,true]){const b=document.createElement('button');b.className='button primary';b.textContent=classic?word('Klasik Puzzle','Classic Puzzle'):'BLOOM Puzzle';b.onclick=()=>{personalDialog.close();personalLaunch(group,classic);};personalDialog.append(b);}const close=document.createElement('button');close.className='button secondary';close.textContent=t('Kapat');close.onclick=()=>personalDialog.close();personalDialog.append(close);personalDialog.showModal();}
+  function openPersonal(){const grid=$('personal-grid');grid.replaceChildren();const saves=$('personal-saves');saves.replaceChildren();for(const classic of [false,true]){if(readStorage('bloom.v2.game'+(classic?'.classic':'')+'.personal')){const b=document.createElement('button');b.className='button secondary';b.textContent=word('Devam et: ','Continue: ')+(classic?word('Klasik','Classic'):'BLOOM');b.onclick=()=>{personalMode(classic);resumeGame();};saves.append(b);}}for(const group of personalGroups)grid.append(createCard('photo-card',group.photos[0].image,group.name,()=>personalChoose(group)));showScreen('personal');}
+  personalButton.onclick=openPersonal;$('personal-back').onclick=()=>showScreen('home');$('personal-add').onclick=()=>$('personal-file').click();
+  $('personal-file').onchange=async()=>{const input=$('personal-file'),file=input.files[0];input.value='';if(!file)return;const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');const side=Math.min(img.naturalWidth,img.naturalHeight);const slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=100;slider.value=50;slider.style.width='100%';const draw=()=>{const p=Number(slider.value)/100;ctx.fillStyle='white';ctx.fillRect(0,0,1024,1024);ctx.drawImage(img,(img.naturalWidth-side)*p,(img.naturalHeight-side)*p,side,side,0,0,1024,1024);};draw();slider.oninput=draw;canvas.style.cssText='width:100%;max-height:45dvh;object-fit:contain';personalDialog.replaceChildren(canvas,slider);const save=document.createElement('button');save.className='button primary';save.textContent=word('Fotoğrafı kullan','Use photo');save.onclick=async()=>{save.disabled=true;try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.88));if(!blob)throw Error('image');const row={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),blob};await personalRequest('readwrite',s=>s.put(row));addPersonalGroup(row);personalDialog.close();openPersonal();personalChoose(personalGroups[personalGroups.length-1]);}catch(e){save.disabled=false;showNotice(word('Fotoğraf kaydedilemedi','Could not save photo'),word('Cihaz depolamasını kontrol et.','Check device storage.'));}};const cancel=document.createElement('button');cancel.className='button secondary';cancel.textContent=t('Vazgeç');cancel.onclick=()=>personalDialog.close();personalDialog.append(save,cancel);personalDialog.showModal();}catch(e){showNotice(t('Fotoğraf yüklenemedi'),t('Lütfen fotoğrafı tekrar seç.'));}finally{URL.revokeObjectURL(url);}};
 
   /* COUNTRY DATA */
 
@@ -544,7 +564,7 @@
 
     if (!saved) return null;
 
-    const country = countries.find(
+    const country = [...countries,...personalGroups].find(
       item => item.id === saved.countryId
     );
 
@@ -622,7 +642,7 @@
       return;
     }
 
-    activeCountry = countries.find(
+    activeCountry = [...countries,...personalGroups].find(
       country => country.id === saved.countryId
     );
 
@@ -769,7 +789,8 @@
     }
 
     destroyGame();
-    if (target === "categories") openCategories();
+    if (target === "categories" && activeCountry?.personal) openPersonal();
+    else if (target === "categories") openCategories();
     else showScreen(target);
   }
 
@@ -1235,7 +1256,8 @@
     "click",
     () => {
       destroyGame();
-      if (activeCountry) selectCountry(activeCountry);
+      if (activeCountry?.personal) openPersonal();
+      else if (activeCountry) selectCountry(activeCountry);
       else openCategories();
     }
   );
@@ -1258,7 +1280,8 @@
   document.querySelectorAll("[data-back]")
     .forEach(button => {
       button.addEventListener("click", () => {
-        if (activeScreen === "countries") openCategories();
+        if (activeScreen === "difficulty" && activeCountry?.personal) openPersonal();
+        else if (activeScreen === "countries") openCategories();
         else if (activeScreen === "photos" && isCategory(activeCountry)) openCategories();
         else showScreen(button.dataset.back);
       });
@@ -1313,6 +1336,7 @@
     applyAudioSettings();
 
     try {
+      try { await loadPersonal(); } catch(e) { personalButton.disabled=true; console.warn(e); }
       await loadCountries();
 
       const elapsed = Date.now() - startedAt;

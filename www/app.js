@@ -162,12 +162,28 @@
 
   let settings = {
     sound: storedSettings.sound !== false,
-    music: storedSettings.music !== false
+    music: storedSettings.music !== false,
+    haptics: storedSettings.haptics !== false
   };
 
   /* AUDIO */
 
+  function playHaptic(name) {
+    if (!settings.haptics || document.hidden || !["correct", "complete"].includes(name)) return;
+    try {
+      const cap = window.Capacitor;
+      if (!cap?.isNativePlatform?.() || !cap.isPluginAvailable?.("Haptics")) return;
+      const plugin = cap.Plugins?.Haptics;
+      if (!plugin) return;
+      const task = name === "complete"
+        ? plugin.notification({ type: "SUCCESS" })
+        : plugin.impact({ style: "LIGHT" });
+      Promise.resolve(task).catch(() => {});
+    } catch {}
+  }
+
   function playSound(name) {
+    playHaptic(name);
     if (!settings.sound) return;
     try {
       window.BloomAudio?.play(name);
@@ -807,9 +823,16 @@
 
   /* SETTINGS */
 
+  const hapticRow = document.createElement("label");
+  hapticRow.className = "setting-row";
+  hapticRow.innerHTML = '<span>Titreşim</span><input type="checkbox" id="haptics-toggle" aria-label="Titreşim"><span class="switch" aria-hidden="true"></span>';
+  $("music-toggle").closest(".setting-row").after(hapticRow);
+  $("haptics-toggle").addEventListener("change", saveSettings);
+
   function saveSettings() {
     settings.sound = $("sound-toggle").checked;
     settings.music = $("music-toggle").checked;
+    settings.haptics = $("haptics-toggle").checked;
 
     writeStorage(SETTINGS_KEY, settings);
 
@@ -819,6 +842,7 @@
   function openSettings() {
     $("sound-toggle").checked = settings.sound;
     $("music-toggle").checked = settings.music;
+    $("haptics-toggle").checked = settings.haptics;
 
     $("settings-dialog").showModal();
   }
@@ -983,3 +1007,4 @@
   initialize();
 
 })();
+

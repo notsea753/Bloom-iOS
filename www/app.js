@@ -76,6 +76,7 @@
   let completionTimer = null;
   let confettiTimer = null;
   let pendingConfirmation = null;
+  let unlimitedHelp = false;
   let moves = 0, hints = 2, previews = 2, elapsed = 0, clockStart = null;
   const stats = document.createElement("div");
   stats.style.cssText = "display:flex;justify-content:center;align-items:center;gap:6px;white-space:nowrap;line-height:20px;margin:1px 0 0;color:#214364;font-variant-numeric:tabular-nums";
@@ -153,12 +154,12 @@
     undoButton.style.opacity = undoButton.disabled ? "0.45" : "1";
     timeBadge.textContent = `⏱ ${formatTime(totalTime())}`;
     moveBadge.textContent = `↔ ${moves} ${word("hamle","moves")}`;
-    $("shuffle-button").textContent = `${word("İpucu","Hint")} (${hints}/2)`;
+    $("shuffle-button").textContent = `${word("İpucu","Hint")} (${unlimitedHelp ? "∞" : hints + "/2"})`;
     $("shuffle-button").disabled = !gameSession || gameLoading || gameCompleted;
-    $("preview-button").textContent = `${word("Fotoğraf","Photo")} (${previews}/2)`;
+    $("preview-button").textContent = `${word("Fotoğraf","Photo")} (${unlimitedHelp ? "∞" : previews + "/2"})`;
   }
   function pauseClock() { elapsed = totalTime(); clockStart = null; }
-  function resumeClock() { if (!document.getElementById("bloom-tutorial-title")?.closest("dialog")?.open && clockStart === null && !document.hidden && activeScreen === "game" && !gameCompleted && gameSession) clockStart = performance.now(); }
+  function resumeClock() { if (!store.open && !document.getElementById("bloom-tutorial-title")?.closest("dialog")?.open && clockStart === null && !document.hidden && activeScreen === "game" && !gameCompleted && gameSession) clockStart = performance.now(); }
   setInterval(() => { if (activeScreen === "game") refreshStats(); }, 250);
 
 
@@ -594,7 +595,7 @@
 
         onChange(order, kind) {
           if (kind === "move" || kind === "undo") moves++;
-          if (kind === "hint") hints--;
+          if (kind === "hint" && !unlimitedHelp) hints = Math.max(0, hints - 1);
           refreshStats();
           if (order.every((id, slot) => id === slot)) {
             unlockAdvanced();
@@ -669,8 +670,8 @@
     const dialog = $("preview-dialog");
 
     if (!dialog.open) {
-      if (previews <= 0) { showNotice(t("Fotoğraf hakkı bitti"), t("Bu puzzle için iki görüntüleme hakkını kullandın.")); return; }
-      previews--; refreshStats(); persistCurrentGame();
+      if (!unlimitedHelp && previews <= 0) { openStore(); return; }
+      if (!unlimitedHelp) previews--; refreshStats(); persistCurrentGame();
       dialog.showModal();
     }
   }
@@ -750,7 +751,7 @@
 
   function requestShuffle() {
     if (!gameSession || gameCompleted || gameLoading) return;
-    if (hints <= 0) { showNotice(t("İpucu hakkı bitti"), t("Bu puzzle için iki ipucu kullandın.")); return; }
+    if (!unlimitedHelp && hints <= 0) { openStore(); return; }
     gameSession.hint();
   }
 
@@ -782,7 +783,7 @@
     gameCompleted = true;
     unlockAdvanced();
     refreshStats();
-    result.textContent = `${word("Süre","Time")}: ${formatTime(elapsed)} · ${word("Hamle","Moves")}: ${moves} · ${word("İpucu","Hints")}: ${2-hints}/2`;
+    result.textContent = `${word("Süre","Time")}: ${formatTime(elapsed)} · ${word("Hamle","Moves")}: ${moves} · ${word("İpucu","Hints")}: ${unlimitedHelp ? "∞" : (2-hints)+"/2"}`;
     const key = recordKey(activeCountry, activePhoto, activePieces);
     const old = records[key];
     const time = Math.floor(elapsed);
@@ -938,6 +939,76 @@
   languageSelect.value = language;
   languageRow.append(languageLabel,languageSelect); hapticRow.after(languageRow);
   languageSelect.onchange = () => { persistCurrentGame(); writeStorage(languageKey,languageSelect.value); location.reload(); };
+
+  const store = document.createElement("dialog");
+  store.style.cssText = "width:min(85vw,360px);max-height:80vh;overflow:auto;border:3px solid #fff;border-radius:24px;background:#fff4de;color:#214364;padding:22px;text-align:center;box-sizing:border-box";
+  const storeTitle = document.createElement("h2");
+  storeTitle.textContent = word("Sınırsız Yardım", "Unlimited Help");
+  const storeDescription = document.createElement("p");
+  storeDescription.textContent = word("Sınırsız ipucu ve fotoğraf görüntüleme. Tek seferlik satın alma.", "Unlimited hints and photo views. One-time purchase.");
+  const storeMessage = document.createElement("p");
+  storeMessage.setAttribute("role", "status");
+  function storeButton(label) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.style.cssText = "display:block;width:100%;margin:10px 0;padding:12px;border:2px solid #d4b67d;border-radius:12px;background:#fff;color:#214364;font:inherit;font-weight:bold";
+    return b;
+  }
+  const buy = storeButton(word("Satın al", "Buy"));
+  const restore = storeButton(word("Satın alımları geri yükle", "Restore purchases"));
+  const closeStore = storeButton(word("Kapat", "Close"));
+  store.append(storeTitle,storeDescription,storeMessage,buy,restore,closeStore);
+  document.body.append(store);
+  const nativeStore = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.BloomStoreKit : null;
+  let storeBusy = false, storeAvailable = false, storePrice = "";
+  function applyEntitlement(result) { unlimitedHelp = result?.active === true; refreshStats(); }
+  function updateStoreButtons() {
+    buy.disabled = storeBusy || !storeAvailable || unlimitedHelp;
+    restore.disabled = storeBusy || !nativeStore();
+    closeStore.disabled = storeBusy;
+    buy.textContent = unlimitedHelp ? word("Etkin", "Active") : word("Satın al", "Buy") + (storePrice ? " · " + storePrice : "");
+  }
+  async function syncEntitlement() {
+    const plugin = nativeStore(); if (!plugin) return;
+    try { applyEntitlement(await plugin.status()); } catch (e) { console.warn("Store status",e); }
+  }
+  async function openStore() {
+    if (store.open || storeBusy) return;
+    if ($("settings-dialog").open) $("settings-dialog").close();
+    pauseClock(); store.showModal(); storeAvailable = false; storePrice = "";
+    const plugin = nativeStore();
+    storeMessage.textContent = word("Mağaza yükleniyor…", "Loading store…");
+    storeBusy = true; updateStoreButtons();
+    try {
+      if (!plugin) { storeMessage.textContent = word("Satın alma yalnızca iOS uygulamasında kullanılabilir.", "Purchases are available in the iOS app only."); return; }
+      await syncEntitlement();
+      if (unlimitedHelp) { storeMessage.textContent = word("Sınırsız yardım etkin.", "Unlimited help is active."); return; }
+      const product = await plugin.product(); storeAvailable = product.available === true && !!product.price; storePrice = product.price || "";
+      storeMessage.textContent = storeAvailable ? "" : word("Ürün şu anda kullanılamıyor.", "Product currently unavailable.");
+    } catch(e) { storeMessage.textContent = word("Mağazaya ulaşılamadı.", "Could not reach the store."); }
+    finally { storeBusy = false; updateStoreButtons(); }
+  }
+  async function storeAction(method) {
+    const plugin = nativeStore(); if (!plugin || storeBusy) return;
+    storeBusy = true; updateStoreButtons();
+    try {
+      const result = await plugin[method](); applyEntitlement(result);
+      storeMessage.textContent = unlimitedHelp ? word("Sınırsız yardım etkin!", "Unlimited help activated!") : result.state === "pending" ? word("Ödeme onayı bekleniyor.", "Payment pending.") : result.state === "cancelled" ? word("Satın alma iptal edildi.", "Purchase cancelled.") : word("Etkin satın alma bulunamadı.", "No active purchase found.");
+    } catch(e) { storeMessage.textContent = word("İşlem tamamlanamadı. Tekrar dene.", "Could not complete the request. Try again."); }
+    finally { storeBusy = false; updateStoreButtons(); }
+  }
+  buy.onclick = () => storeAction("purchase"); restore.onclick = () => storeAction("restore");
+  closeStore.onclick = () => store.close();
+  store.addEventListener("cancel", e => { if (storeBusy) e.preventDefault(); });
+  store.addEventListener("close", resumeClock);
+  const helpStoreButton = storeButton(word("Sınırsız Yardım", "Unlimited Help"));
+  tutorialButton.after(helpStoreButton); helpStoreButton.onclick = openStore;
+  const plugin = nativeStore();
+  if (plugin) {
+    Promise.resolve(plugin.addListener("entitlementChanged", result => { applyEntitlement(result); updateStoreButtons(); })).catch(console.warn);
+    syncEntitlement();
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) syncEntitlement(); });
+  }
+
   function saveSettings() {
     settings.sound = $("sound-toggle").checked;
     settings.music = $("music-toggle").checked;

@@ -1,5 +1,5 @@
 
-/* BLOOM 2.1 - STANDARD PHOTO PUZZLE ENGINE */
+/* BLOOM 2.1 - MERGE PHOTO PUZZLE ENGINE */
 
 "use strict";
 
@@ -101,6 +101,7 @@
       image: source,
       pieces,
       order: savedOrder,
+      bonds: savedBonds,
       onChange,
       onSound,
       onComplete
@@ -123,6 +124,25 @@
     const resuming = validOrder(savedOrder, pieces);
     let order = resuming ? [...savedOrder] : Array.from({length: pieces}, (_, i) => i);
     let introducing = !resuming;
+    const bondKey = (a,b) => `${Math.min(a,b)}:${Math.max(a,b)}`;
+    const bonds = new Set(resuming && Array.isArray(savedBonds) ? savedBonds.filter(v => typeof v === 'string') : []);
+    function joinMoved(ids) {
+      const moved = new Set(ids);
+      let added = 0;
+      for (let p=0;p<pieces;p++) {
+        const a=order[p];
+        for (const [dx,dy] of [[1,0],[0,1]]) {
+          const x=p%columns+dx,y=Math.floor(p/columns)+dy;
+          if(x>=columns||y>=rows) continue;
+          const b=order[y*columns+x];
+          if(moved.has(a)===moved.has(b)) continue;
+          if(b%columns-a%columns!==dx || Math.floor(b/columns)-Math.floor(a/columns)!==dy) continue;
+          const key=bondKey(a,b);
+          if(!bonds.has(key)){bonds.add(key);added++;}
+        }
+      }
+      return added;
+    }
 
     let destroyed = false;
     let completed = false;
@@ -338,192 +358,94 @@
         tile.dataset.slot = String(slot);
         tile.style.zIndex = "1";
       });
+      seams();
     }
 
-    /* DRAG START */
-
-    function pointerDown(event) {
-      if (
-        destroyed ||
-        completed ||
-        introducing ||
-        hintBusy ||
-        drag ||
-        !event.isPrimary ||
-        event.button !== 0
-      ) return;
-
-      event.preventDefault();
-
-      const tile = event.currentTarget;
-      const id = Number(tile.dataset.tile);
-      const slot = order.indexOf(id);
-
-      if (slot < 0) return;
-
-      const pos = positionFor(slot);
-
-      drag = {
-        id,
-        slot,
-        tile,
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        originX: pos.x,
-        originY: pos.y
-      };
-
-      tile.classList.add("dragging");
-      tile.style.zIndex = "30";
-      tile.style.transition = "none";
-
-      tile.style.transform =
-        `translate3d(${pos.x}px, ${pos.y}px, 0) ` +
-        "scale(1.04)";
-
-      try {
-        tile.setPointerCapture(event.pointerId);
-      } catch {}
-
-      sound("pickup");
-    }
-
-    /* DRAG MOVEMENT */
-
-    function pointerMove(event) {
-      if (
-        !drag ||
-        destroyed ||
-        event.pointerId !== drag.pointerId
-      ) return;
-
-      event.preventDefault();
-
-      const x =
-        drag.originX + event.clientX - drag.startX;
-
-      const y =
-        drag.originY + event.clientY - drag.startY;
-
-      drag.tile.style.transform =
-        `translate3d(${x}px, ${y}px, 0) scale(1.04)`;
-    }
-
-    /* DROP TARGET */
-
-    function targetSlot(event) {
-      const rect = board.getBoundingClientRect();
-
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-
-      if (
-        x < 0 ||
-        y < 0 ||
-        x >= rect.width ||
-        y >= rect.height
-      ) return -1;
-
-      const col = Math.min(
-        columns - 1,
-        Math.floor(x / tileWidth)
-      );
-
-      const row = Math.min(
-        rows - 1,
-        Math.floor(y / tileHeight)
-      );
-
-      return row * columns + col;
-    }
-
-    /* SWAP TILES */
-
-    function pointerUp(event) {
-      if (
-        !drag ||
-        destroyed ||
-        event.pointerId !== drag.pointerId
-      ) return;
-
-      event.preventDefault();
-
-      const current = drag;
-      const target = targetSlot(event);
-      const original = current.slot;
-
-      releaseDrag();
-
-      if (
-        target < 0 ||
-        target === original
-      ) {
-        render(true);
-        return;
-      }
-
-      const displaced = order[target];
-
-      [order[original], order[target]] =
-        [order[target], order[original]];
-
-      render(true);
-      notifyChange("move");
-
-      if (
-        order.every((id, slot) => id === slot)
-      ) {
-        finishPuzzle();
-        return;
-      }
-
-      sound(
-        current.id === target ||
-        displaced === original
-          ? "correct"
-          : "swap"
-      );
-    }
-
-    /* RELEASE AND CANCEL */
-
-    function releaseDrag() {
-      if (!drag) return;
-
-      const current = drag;
-      drag = null;
-
-      current.tile.classList.remove("dragging");
-      current.tile.style.zIndex = "1";
-
-      try {
-        if (
-          current.tile.hasPointerCapture(
-            current.pointerId
-          )
-        ) {
-          current.tile.releasePointerCapture(
-            current.pointerId
-          );
+    /* Connected groups are derived from the saved permutation. */
+    function groupsFor(layout, potential = false) {
+      const seen = new Set(), groups = [];
+      for (let slot=0; slot<pieces; slot++) {
+        if (seen.has(slot)) continue;
+        const group=[slot]; seen.add(slot);
+        for(let k=0;k<group.length;k++) {
+          const p=group[k], id=layout[p];
+          for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+            const x=p%columns+dx,y=Math.floor(p/columns)+dy;
+            const ix=id%columns+dx,iy=Math.floor(id/columns)+dy;
+            if(x<0||x>=columns||y<0||y>=rows||ix<0||ix>=columns||iy<0||iy>=rows) continue;
+            const q=y*columns+x;
+            if(!seen.has(q)&&layout[q]===iy*columns+ix&&(potential||bonds.has(bondKey(id,layout[q])))){seen.add(q);group.push(q);}
+          }
         }
-      } catch {}
+        groups.push(group);
+      }
+      return groups;
     }
-
-    function cancelDrag() {
-      if (!drag) return;
-      releaseDrag();
-      render(true);
-    }
-
-    function pointerCancel(event) {
-      if (
-        drag &&
-        event.pointerId === drag.pointerId
-      ) {
-        cancelDrag();
+    function seams() {
+      for(const g of groupsFor(order)) {
+        const set=new Set(g);
+        for(const p of g) {
+          const edges=[];
+          if(!set.has(p-columns)) edges.push('inset 0 1px 0 #ffffffaa');
+          if(!set.has(p+columns)) edges.push('inset 0 -1px 0 #ffffffaa');
+          if(p%columns===0||!set.has(p-1)) edges.push('inset 1px 0 0 #ffffffaa');
+          if(p%columns===columns-1||!set.has(p+1)) edges.push('inset -1px 0 0 #ffffffaa');
+          tiles[order[p]].style.boxShadow=edges.join(',')||'none';
+        }
       }
     }
+    function proposal(group, dx, dy) {
+      if(!dx&&!dy) return null;
+      const map=new Map(), targets=new Set();
+      for(const p of group){
+        const x=p%columns+dx,y=Math.floor(p/columns)+dy;
+        if(x<0||x>=columns||y<0||y>=rows) return null;
+        const q=y*columns+x; map.set(p,q);targets.add(q);
+      }
+      const next=[...order];
+      for(const [p,q] of map) next[q]=order[p];
+      for(const p of group) if(!targets.has(p)) {
+        let q=p; while(map.has(q)) q=map.get(q);
+        next[p]=order[q];
+      }
+      // Reject moves that would tear apart an already joined group.
+      const positions=new Map(next.map((id,p)=>[id,p]));
+      for(const g of groupsFor(order)) {
+        const first=g[0], dest=positions.get(order[first]);
+        const x=dest%columns-first%columns,y=Math.floor(dest/columns)-Math.floor(first/columns);
+        if(g.some(p=>{const q=positions.get(order[p]);return q%columns-p%columns!==x||Math.floor(q/columns)-Math.floor(p/columns)!==y;})) return null;
+      }
+      return next;
+    }
+    function pointerDown(event) {
+      if(destroyed||completed||introducing||hintBusy||drag||!event.isPrimary||event.button!==0)return;
+      event.preventDefault();
+      const tile=event.currentTarget, slot=order.indexOf(Number(tile.dataset.tile));
+      const group=groupsFor(order).find(g=>g.includes(slot));
+      drag={tile,slot,group,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY};
+      for(const p of group){const t=tiles[order[p]];t.style.zIndex='30';t.style.transition='none';}
+      try{tile.setPointerCapture(event.pointerId);}catch{}
+      sound('pickup');
+    }
+    function pointerMove(event){
+      if(!drag||event.pointerId!==drag.pointerId)return;
+      event.preventDefault();
+      const dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;
+      for(const p of drag.group){const pos=positionFor(p);tiles[order[p]].style.transform=`translate3d(${pos.x+dx}px,${pos.y+dy}px,0)`;}
+    }
+    function pointerUp(event){
+      if(!drag||event.pointerId!==drag.pointerId)return;
+      const d=drag;event.preventDefault();
+      const next=proposal(d.group,Math.round((event.clientX-d.startX)/tileWidth),Math.round((event.clientY-d.startY)/tileHeight));
+      releaseDrag();
+      if(!next){render(true);return;}
+      const moved=d.group.map(p=>order[p]);order=next;const joined=joinMoved(moved);render(true);notifyChange('move');
+      if(order.every((id,p)=>id===p)){finishPuzzle();return;}
+      sound(joined?'correct':'swap');
+    }
+    function releaseDrag(){if(!drag)return;const d=drag;drag=null;try{if(d.tile.hasPointerCapture(d.pointerId))d.tile.releasePointerCapture(d.pointerId);}catch{}}
+    function cancelDrag(){if(!drag)return;releaseDrag();render(true);}
+    function pointerCancel(event){if(drag&&event.pointerId===drag.pointerId)cancelDrag();}
 
     /* COMPLETION */
 
@@ -564,39 +486,28 @@
 
     /* SHUFFLE */
 
-    function hint() {
-      if (destroyed || completed || introducing || hintBusy || drag) return false;
-      const wrong = order.map((id, slot) => id !== slot ? slot : -1).filter(slot => slot >= 0);
-      if (!wrong.length) return false;
-      const target = wrong[Math.floor(Math.random() * wrong.length)];
-      const from = order.indexOf(target);
-      const moving = tiles[order[from]], displaced = tiles[order[target]];
-      const highlighted = [moving, displaced];
-      hintBusy = true;
-      const origin = positionFor(from), destination = positionFor(target);
-      [order[target], order[from]] = [order[from], order[target]];
-      render(false);
-      highlighted.forEach(tile => { tile.style.boxShadow = "inset 0 0 0 3px #ffcf35, 0 0 8px #ffb800"; });
-      moving.style.zIndex = "30";
-      displaced.style.zIndex = "20";
-      if (!reducedMotion && typeof moving.animate === "function") {
-        const at = (p, scale=1) => `translate3d(${p.x}px, ${p.y}px, 0) scale(${scale})`;
-        const glide = (tile, a, z) => tile.animate([
-          {transform:at(a),offset:0},
-          {transform:at(a,1.08),offset:.15},
-          {transform:at(z,1.08),offset:.85},
-          {transform:at(z),offset:1}
-        ], {duration:600,easing:"ease-in-out"});
-        glide(moving,origin,destination);
-        glide(displaced,destination,origin);
+    function hint(){
+      if(destroyed||completed||introducing||hintBusy||drag)return false;
+      const groups=groupsFor(order);let best=null,bestMoved=[],score=0;
+      for(const g of groups){
+        const p=g[0],id=order[p];
+        const next=proposal(g,id%columns-p%columns,Math.floor(id/columns)-Math.floor(p/columns));
+        if(!next)continue;
+        const gain=groupsFor(order,true).length-groupsFor(next,true).length;
+        const correct=next.filter((v,i)=>v===i).length-order.filter((v,i)=>v===i).length;
+        if(gain*pieces+correct>score){score=gain*pieces+correct;best=next;bestMoved=g.map(p=>order[p]);}
       }
-      notifyChange("hint"); sound("correct");
-      hintTimer = setTimeout(() => {
-        if (destroyed) return;
-        highlighted.forEach(tile => { tile.style.boxShadow = ""; tile.style.zIndex = "1"; });
-        hintBusy = false;
-        if (order.every((id, slot) => id === slot)) finishPuzzle();
-      }, reducedMotion ? 0 : 650);
+      if(!best)return false;
+      hintBusy=true;
+      const changed=order.filter((id,p)=>best[p]!==id);
+      for(const id of changed){tiles[id].style.boxShadow='inset 0 0 0 2px #ffbd24';tiles[id].style.zIndex='30';}
+      hintTimer=setTimeout(()=>{
+        if(destroyed)return;
+        order=best;joinMoved(bestMoved);render(true,1000);
+        for(const id of changed){tiles[id].style.boxShadow='inset 0 0 0 2px #ffbd24';tiles[id].style.zIndex='30';}
+        notifyChange('hint');sound('correct');
+        hintTimer=setTimeout(()=>{if(destroyed)return;hintBusy=false;render(false);if(order.every((id,p)=>id===p))finishPuzzle();},reducedMotion?0:1050);
+      },reducedMotion?0:450);
       return true;
     }
 
@@ -665,6 +576,7 @@
       getOrder() {
         return [...order];
       },
+      getBonds() { return [...bonds]; },
       hint,
       destroy
     };

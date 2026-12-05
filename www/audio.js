@@ -1,4 +1,3 @@
-
 /* =================================
    BLOOM 2.0
    RELAXING AUDIO ENGINE
@@ -31,7 +30,8 @@
 
   function createContext() {
 
-    if (context) return true;
+    if (context && context.state !== "closed") return true;
+    context = null;
 
     const AudioContext =
       window.AudioContext ||
@@ -480,26 +480,41 @@
   /* BACKGROUND PAUSE */
 
   let recoveryTimer = null;
-  function pause() {
-    clearTimeout(recoveryTimer);
+  let needsGestureReset = false;
+  function resetContext() {
     stopMusic();
     unlocked = false;
     const old = context;
     context = null; effectsGain = null; musicGain = null;
-    if (old && old.state !== 'closed') old.close().catch(()=>{});
+    if (old && old.state !== "closed") old.close().catch(() => {});
+  }
+  function pause() {
+    clearTimeout(recoveryTimer);
+    needsGestureReset = true;
+    resetContext();
   }
   function recover() {
     if (document.hidden || !everUnlocked) return;
     unlock();
     clearTimeout(recoveryTimer);
     recoveryTimer = setTimeout(() => {
-      if (document.hidden || context?.state === 'running') return;
-      pause(); unlock();
+      if (document.hidden || context?.state === "running") return;
+      needsGestureReset = true;
     }, 700);
   }
+  function gesture() {
+    if (document.hidden) return;
+    if (needsGestureReset || context?.state === "interrupted" || context?.state === "closed") {
+      needsGestureReset = false;
+      clearTimeout(recoveryTimer);
+      resetContext();
+    }
+    unlock();
+  }
   window.addEventListener("focus", recover);
-  document.addEventListener("touchend", unlock, {passive:true, capture:true});
-  document.addEventListener("click", unlock, {capture:true});
+  for (const event of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) {
+    document.addEventListener(event, gesture, {passive:true, capture:true});
+  }
 
   /* RETURN TO GAME */
 

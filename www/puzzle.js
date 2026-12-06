@@ -31,13 +31,15 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function start({board,photos,size,state,onChange,onSound,onComplete,en}){
 const columns=size,rows=size,pieces=size*size,tiles=[],bonds=new Set(state?.bonds||[]);
 let order=state?.order?.slice()||[],queue=state?.queue?.slice()||[],done=state?.done||0;
+let decks;
 let destroyed=false,completed=false,introducing=true,hintBusy=false,drag=null,tileWidth=0,tileHeight=0,timer,celebration;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sound=n=>onSound?.(n), snapshot=()=>({order:[...order],queue:[...queue],bonds:[...bonds],done});
+const sound=n=>onSound?.(n), snapshot=()=>({order:[...order],queue:decks.flat(),decks:decks.map(d=>[...d]),bonds:[...bonds],done});
 const notifyChange=k=>onChange?.(snapshot(),k);
 const bondKey=(a,b)=>`${Math.min(a,b)}:${Math.max(a,b)}`;
 const match=(a,b,dx,dy)=>a!=null&&b!=null&&Math.floor(a/4)===Math.floor(b/4)&&b%2-a%2===dx&&Math.floor(b%4/2)-Math.floor(a%4/2)===dy;
 if(!state){({order,queue}=buildDeal(photos.length,pieces));}
+decks=Array.isArray(state?.decks)&&state.decks.length===4?state.decks.map(d=>[...d]):Array.from({length:4},(_,i)=>queue.filter((_,j)=>j%4===i));
 board.replaceChildren();board.classList.remove('completed');
 function groupsFor(layout,potential=false){const seen=new Set(),groups=[];for(let p=0;p<pieces;p++){if(layout[p]==null||seen.has(p))continue;const g=[p];seen.add(p);for(let k=0;k<g.length;k++){const s=g[k];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=s%columns+dx,y=Math.floor(s/columns)+dy,q=y*columns+x;if(x<0||x>=columns||y<0||y>=rows||seen.has(q))continue;if(match(layout[s],layout[q],dx,dy)&&(potential||bonds.has(bondKey(layout[s],layout[q])))){seen.add(q);g.push(q);}}}groups.push(g);}return groups;}
 function pruneBonds(){for(const key of bonds){const [a,b]=key.split(':').map(Number),p=order.indexOf(a),q=order.indexOf(b);if(p<0||q<0||!match(a,b,q%columns-p%columns,Math.floor(q/columns)-Math.floor(p/columns)))bonds.delete(key);}}
@@ -131,7 +133,7 @@ async function dealAnimation(ids,initial=false){
       sound(joined || correctPlacement ? 'correct' : 'swap');
       joinMoved(order.filter(id=>id!=null));
       if(groupsFor(order).some(g=>g.length===4)){checkComplete();return;}
-      hintBusy=true;timer=setTimeout(async()=>{if(destroyed)return;await animateGravity();if(destroyed)return;notifyChange('gravity');hintBusy=false;checkComplete();},160);
+      hintBusy=true;timer=setTimeout(async()=>{if(destroyed)return;await animateGravity();if(destroyed)return;await refillAnimated();if(destroyed)return;notifyChange('gravity');hintBusy=false;checkComplete();},160);
     }
     function releaseDrag(){if(!drag)return;const d=drag;drag=null;d.frame?.remove();tiles.forEach(t=>{t.style.opacity="";});try{if(d.tile.hasPointerCapture(d.pointerId))d.tile.releasePointerCapture(d.pointerId);}catch{}}
     function cancelDrag(){if(!drag)return;releaseDrag();render(true);}
@@ -184,7 +186,8 @@ async function animateGravity(){
  await Promise.all(motions);
  if(motions.length&&!destroyed)sound('card-land');
 }
-function refill(){const fresh=[];for(let row=rows-1;row>=0;row--)for(let col=0;col<columns;col++){const p=row*columns+col;if(order[p]==null&&queue.length){order[p]=queue.shift();fresh.push(order[p]);}}return fresh;}
+function refill(){const fresh=[];for(let row=rows-1;row>=0;row--)for(let col=0;col<columns;col++){const p=row*columns+col,d=decks[col%4];if(order[p]==null&&d.length){order[p]=d.shift();fresh.push(order[p]);}}return fresh;}
+async function refillAnimated(){const fresh=refill();for(const id of fresh){const t=create(id),pos=positionFor(order.indexOf(id));t.style.width=tileWidth+'px';t.style.height=tileHeight+'px';t.style.transition='none';t.style.transform=`translate3d(${pos.x}px,${pos.y}px,0)`;}if(fresh.length){notifyChange('refill');await dealAnimation(fresh);await wait(650);}if(!destroyed)render(false);}
 function checkComplete(){if(destroyed||hintBusy||completed||introducing)return;pruneBonds();if(joinMoved(order.filter(id=>id!=null))){render(false);notifyChange('auto-join');}const g=groupsFor(order).find(g=>g.length===4);if(!g){if(done===photos.length){completed=true;onComplete?.(snapshot());}return;}hintBusy=true;const ids=g.map(p=>order[p]),x=Math.min(...g.map(p=>p%columns)),y=Math.min(...g.map(p=>Math.floor(p/columns)));const overlay=document.createElement('div');celebration=overlay;overlay.className='bloom-completion78';const rect=board.getBoundingClientRect(),w=2*tileWidth,h=2*tileHeight,left=rect.left+x*tileWidth,top=rect.top+y*tileHeight;const scale=Math.min(1.24,(innerWidth-20)/w,(innerHeight-80)/h);const cx=Math.max(w*scale/2+10,Math.min(innerWidth-w*scale/2-10,left+w/2));const cy=Math.max(h*scale/2+35,Math.min(innerHeight-h*scale/2-20,top+h/2-14));overlay.style.cssText=`left:${left}px;top:${top}px;width:${w}px;height:${h}px;background-image:url(${JSON.stringify(photos[Math.floor(ids[0]/4)])});--lift-x:${cx-left-w/2}px;--lift-y:${cy-top-h/2}px;--lift-scale:${scale}`;const label=document.createElement('span');label.textContent=(en?['Bravo!','Amazing!','Great!']:['Bravo!','Harika!','Muhteşem!'])[Math.floor(Math.random()*3)];overlay.append(label);document.body.append(overlay);ids.forEach(id=>tiles[id].style.opacity='0');sound('photo-complete');timer=setTimeout(()=>{if(destroyed)return;overlay.remove();celebration=null;for(const p of g){const id=order[p];tiles[id].remove();delete tiles[id];order[p]=null;}done++;pruneBonds();const falling=animateGravity();timer=setTimeout(async()=>{if(destroyed)return;await falling;if(destroyed)return;const fresh=refill();for(const id of fresh){const t=create(id),pos=positionFor(order.indexOf(id));t.style.width=tileWidth+'px';t.style.height=tileHeight+'px';t.style.transition='none';t.style.transform=`translate3d(${pos.x}px,${pos.y}px,0)`;}notifyChange('photo');dealAnimation(fresh).then(async()=>{await wait(650);if(destroyed)return;render(false);hintBusy=false;checkComplete();});},120);},1300);}
 function hint(){if(destroyed||completed||introducing||hintBusy||drag)return false;for(let p=0;p<pieces;p++){const a=order[p];if(a==null)continue;for(let q=0;q<pieces;q++){const b=order[q];if(!match(a,b,1,0)&&!match(a,b,0,1))continue;if(bonds.has(bondKey(a,b)))continue;hintBusy=true;for(const id of [a,b])tiles[id].classList.add('bloom-hint');timer=setTimeout(()=>{for(const id of [a,b])tiles[id]?.classList.remove('bloom-hint');hintBusy=false;},1000);return true;}}return false;}
 function merge(){if(destroyed||completed||introducing||hintBusy||drag)return false;for(let f=0;f<photos.length;f++){const ids=[0,1,2,3].map(i=>f*4+i);if(!ids.every(id=>order.includes(id)))continue;const target=[0,1,columns,columns+1];const next=[...order];for(let i=0;i<4;i++){const p=next.indexOf(ids[i]),q=target[i];[next[p],next[q]]=[next[q],next[p]];}order=next;pruneBonds();joinMoved(ids);render(true);notifyChange('merge');checkComplete();return true;}return false;}

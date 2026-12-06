@@ -7,7 +7,7 @@ document.documentElement.lang=language;
 const SETTINGS_KEY='bloom.v2.settings',KEY='bloom.v7.level';let settings={sound:true,music:true,haptics:true,...readStorage(SETTINGS_KEY,{})};let data=readStorage(KEY,{level:1,hints:2,merges:2,round:null}),session=null,loading=false,unlimitedHelp=false,photos=[],finished=false;
 const save=()=>{if(!writeStorage(KEY,data))$('save-warning').hidden=false;};
 function show(name){document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==name);if(name==='home')refreshStats();}
-function refreshStats(){ $('level').textContent=word('Seviye ','Level ')+data.level;$('home-level').textContent=word('Seviye ','Level ')+data.level;$('hint-count').textContent=unlimitedHelp?'∞':data.hints;$('merge-count').textContent=unlimitedHelp?'∞':data.merges;const q=data.round?.state?.queue?.length||0;for(let i=0;i<4;i++){const n=Math.floor(q/4)+(i<q%4?1:0);$('deck-'+i).dataset.count=n;$('deck-'+i).classList.toggle('empty',!n);} }
+function refreshStats(){ $('level').textContent=word('Seviye ','Level ')+data.level;$('home-level').textContent=word('Seviye ','Level ')+data.level;$('hint-count').textContent=unlimitedHelp?'∞':data.hints;$('merge-count').textContent=unlimitedHelp?'∞':data.merges;const q=data.round?.state?.queue?.length||0;for(let i=0;i<4;i++){const n=data.round?.state?.decks?.[i]?.length??(Math.floor(q/4)+(i<q%4?1:0));$('deck-'+i).dataset.count=n;$('deck-'+i).classList.toggle('empty',!n);} }
   function playHaptic(name) {
     if (!settings.haptics || document.hidden || !["correct", "complete"].includes(name)) return;
     try {

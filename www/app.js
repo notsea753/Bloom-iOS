@@ -277,7 +277,14 @@ function sizeFor(l){return l<=10?4:l<=20?5:l<=35?6:l<=50?7:l<=100?8:[6,7,8][(l-1
 // BLOOM 8.6: persist assigned photos, including the current round.
 function rememberRound(){data.usedPhotos=[...new Set([...(Array.isArray(data.usedPhotos)?data.usedPhotos:[]),...(data.round?.photos||[])])];}
 rememberRound();save();
-function makeRound(){const size=sizeFor(data.level),count=Math.min(photos.length,Math.max(Math.ceil(size*size/4),data.level<=3?6:data.level<=5?8:data.level<=10?10:data.level<=15?12:data.level<=20?14:data.level<=25?16:data.level<=35?18:data.level<=50?20:data.level<=75?24:data.level<=100?28:20+((data.level-101)%6)*2));const used=new Set(data.usedPhotos);const pool=photos.filter(p=>!used.has(p));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}const story=pool.filter(p=>{const n=memoryId(p);return n&&!memories.has(n)&&Math.floor((n-1)/50)===activeChapter();}),legacy=pool.filter(p=>!memoryId(p));const chosen=[...story,...legacy].slice(0,count);if(chosen.length<count)return null;return {size,photos:chosen,state:null};}
+function makeRound(){
+ const target=sizeFor(data.level),pool=photos.filter(p=>{const n=memoryId(p);return n&&!memories.has(n)&&Math.floor((n-1)/50)===activeChapter();});
+ if(!pool.length)return null;
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+ const size=Math.min(target,Math.max(2,Math.floor(Math.sqrt(pool.length*4))));
+ const count=Math.min(pool.length,Math.max(Math.ceil(size*size/4),data.level<=3?6:data.level<=5?8:data.level<=10?10:data.level<=20?14:20));
+ return {size,photos:pool.slice(0,count),state:null};
+}
 async function launch(){if(loading)return;if(data.result){renderResult(data.result);return;}loading=true;finished=false;$('next-level').hidden=true;$('game-settings').disabled=true;session?.destroy();session=null;try{if(!data.round){data.round=makeRound();if(!data.round){show('home');alert(word('Yeni seviye için yeterli kullanılmamış fotoğraf kalmadı. Yeni fotoğraflar eklendiğinde devam edebilirsin.','Not enough unused photos for the next level. You can continue when new photos are added.'));return;}rememberRound();save();}show('game');refreshStats();const r=data.round;if(r.state&&r.ms==null)r.partialStats=true;session=await window.BloomPuzzle.start({board:$('puzzle-board'),photos:r.photos,size:r.size,state:r.state,en,onSound:playSound,onChange(state,kind){tickRound();if(kind==='move')r.moves=(r.moves||0)+1;r.state=state;rememberSnapshot(r,state);resumeRound();if(kind==='merge'&&!unlimitedHelp)data.merges=Math.max(0,data.merges-1);save();refreshStats();},onComplete(){if(finished)return;tickRound();finished=true;rememberCompleted(r.photos);const completedLevel=data.level;data.level++;data.round=null;let reward='';if(Math.random()<.15){data.hints++;reward+=' +1 💡';}if(Math.random()<.10){data.merges++;reward+=' +1 🪄';}data.result={level:completedLevel,photos:[...r.photos],ms:r.ms||0,moves:r.moves||0,reward,partialStats:!!r.partialStats};save();playSound('complete');renderResult(data.result);}});r.state=session.snapshot();rememberSnapshot(r,r.state);save();refreshStats();session.checkComplete();}catch(e){console.error(e);show('home');alert(word('Oyun yüklenemedi. Tekrar dene.','Could not load game. Try again.'));}finally{loading=false;$('game-settings').disabled=false;resumeRound();}}
 $('start-button').onclick=()=>data.result?launch():storyAdvance();$('next-level').onclick=storyAdvance;
 $('hint-button').onclick=()=>{if(loading||finished||!session)return;if(!unlimitedHelp&&data.hints<=0)return openStore();if(session.hint()){if(!unlimitedHelp)data.hints--;save();refreshStats();}};
@@ -288,5 +295,12 @@ $('settings-button').onclick=$('game-settings').onclick=openSettings;$('close-se
 for(const k of ['sound','music','haptics'])$(k+'-toggle').onchange=()=>{settings[k]=$(k+'-toggle').checked;writeStorage(SETTINGS_KEY,settings);applyAudioSettings();};$('language-select').value=language;$('language-select').onchange=()=>{writeStorage(languageKey,$('language-select').value);location.reload();};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyAudioSettings();window.BloomAudio?.recover?.();}});
 for(const el of document.querySelectorAll('[data-en]'))if(en)el.textContent=el.dataset.en;
-(async()=>{applyAudioSettings();try{const res=await fetch('countries.json',{cache:'no-cache'});if(!res.ok)throw Error('archive');const archive=await res.json();photos=[...new Set(archive.countries.filter(g=>!['ataturk','games'].includes(g.id)).flatMap(g=>(g.photos||[]).map(p=>p.image)).filter(Boolean))];const story=Array.from({length:41},(_,i)=>'assets/bloom10/bloom_'+String(i+1).padStart(3,'0')+'.webp');photos=[...new Set([...story,...photos])];if(photos.length<4)throw Error('photos');if(data.result)renderResult(data.result);else show('home');}catch(e){show('home');$('start-button').disabled=true;alert(word('Fotoğraf arşivi yüklenemedi.','Photo archive unavailable.'));}})();
+(async()=>{applyAudioSettings();try{
+ photos=Array.from({length:41},(_,i)=>'assets/bloom10/bloom_'+String(i+1).padStart(3,'0')+'.webp');
+ const allowed=new Set(photos);
+ if(data.round && (!Array.isArray(data.round.photos)||!data.round.photos.length||data.round.photos.some(p=>!allowed.has(p))))data.round=null;
+ if(data.result){data.result.photos=(data.result.photos||[]).filter(p=>allowed.has(p));if(!data.result.photos.length)data.result=null;}
+ data.usedPhotos=photos.filter(p=>memories.has(memoryId(p))||data.round?.photos?.includes(p));save();
+ if(data.result)renderResult(data.result);else show('home');
+ }catch(e){console.error(e);show('home');$('start-button').disabled=true;alert(word('Fotoğraf arşivi yüklenemedi.','Photo archive unavailable.'));}})();
 })();

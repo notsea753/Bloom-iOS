@@ -4,7 +4,8 @@
 const $=id=>document.getElementById(id), readStorage=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},writeStorage=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const languageKey='bloom.v3.language',language=readStorage(languageKey,/^tr/i.test(navigator.language)?'tr':'en'),en=language==='en',word=(tr,english)=>en?english:tr;
 document.documentElement.lang=language;
-const SETTINGS_KEY='bloom.v2.settings',KEY='bloom.v7.level';let settings={sound:true,music:true,haptics:true,...readStorage(SETTINGS_KEY,{})};let data=readStorage(KEY,{level:1,hints:2,merges:2,round:null}),session=null,loading=false,unlimitedHelp=false,photos=[],finished=false;
+const DEV_UNLIMITED_HELP = true; // Set false before release.
+const SETTINGS_KEY='bloom.v2.settings',KEY='bloom.v7.level';let settings={sound:true,music:true,haptics:true,...readStorage(SETTINGS_KEY,{})};let data=readStorage(KEY,{level:1,hints:2,merges:2,round:null}),session=null,loading=false,unlimitedHelp=DEV_UNLIMITED_HELP,photos=[],finished=false;
 const save=()=>{if(!writeStorage(KEY,data))$('save-warning').hidden=false;};
 
 // BLOOM 9.3 — story album, separate from level progress.
@@ -134,7 +135,7 @@ const tutorialButton=$('tutorial-button');tutorialButton.onclick=()=>{ $('settin
   document.body.append(store);
   const nativeStore = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.BloomStoreKit : null;
   let storeBusy = false, storeAvailable = false, storePrice = "";
-  function applyEntitlement(result) { unlimitedHelp = result?.active === true; refreshStats(); }
+  function applyEntitlement(result) { unlimitedHelp = DEV_UNLIMITED_HELP || result?.active === true; refreshStats(); }
   function updateStoreButtons() {
     buy.disabled = storeBusy || !storeAvailable || unlimitedHelp;
     restore.disabled = storeBusy || !nativeStore();

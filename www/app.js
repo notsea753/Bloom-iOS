@@ -14,11 +14,20 @@ const memories=new Set(Array.isArray(albumSaved)?albumSaved.filter(n=>Number.isI
 function memoryId(src){
   try{const u=new URL(src,location.href);const m=u.pathname.match(/\/assets\/bloom10\/bloom_(\d{3})\.webp$/i);const n=m?Number(m[1]):0;return n>=1&&n<=300?n:0;}catch{return 0;}
 }
+const chapters=[['Çocukluk','Childhood'],['Gençlik','Youth'],['Genç yetişkinlik','Young adulthood'],['Yetişkinlik','Adulthood'],['Olgunluk','Maturity'],['Yaşlılık','Later life']];
+const chapterCount=c=>Array.from({length:50},(_,i)=>c*50+i+1).filter(n=>memories.has(n)).length;
+const activeChapter=()=>{const c=chapters.findIndex((_,i)=>chapterCount(i)<50);return c<0?6:c;};
+let selectedChapter=Math.min(5,activeChapter());
+function renderChapterNav(){
+ const nav=$('life-chapters');if(!nav)return;nav.replaceChildren();
+ chapters.forEach((names,i)=>{const b=document.createElement('button');b.type='button';b.disabled=i>activeChapter();b.setAttribute('aria-pressed',String(i===selectedChapter));b.textContent=(b.disabled?'🔒 ':'')+names[en?1:0]+' · '+chapterCount(i)+'/50';b.onclick=()=>{selectedChapter=i;renderAlbum();};nav.append(b);});
+ $('life-chapter-title').textContent=chapters[selectedChapter][en?1:0]+' · '+chapterCount(selectedChapter)+' / 50';
+}
 function renderAlbum(){
   const album=$('life-album'),grid=$('life-album-grid');if(!album||!grid)return;
-  const counter=album.querySelectorAll('p')[1];if(counter)counter.textContent=memories.size+' / 300';
+  renderChapterNav();const counter=album.querySelectorAll('p')[1];if(counter)counter.textContent=memories.size+' / 300';
   for(let i=0;i<grid.children.length;i++){
-    const cell=grid.children[i],n=i+1;cell.replaceChildren();
+    const cell=grid.children[i],n=selectedChapter*50+i+1;cell.replaceChildren();cell.style.placeContent='';
     if(!memories.has(n)){cell.textContent='🔒 '+String(n).padStart(3,'0');continue;}
     const b=document.createElement('button');b.type='button';b.style.cssText='width:100%;height:100%;padding:0;border:0;background:transparent;overflow:hidden;border-radius:8px';
     const img=document.createElement('img');img.src='assets/bloom10/bloom_'+String(n).padStart(3,'0')+'.webp';img.alt=word('Hatıra ','Memory ')+n;img.loading='lazy';img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
@@ -35,7 +44,7 @@ function rememberSnapshot(round,state){
   const complete=round.photos.filter((_,i)=>!remaining.has(i));
   if(complete.length===state.done)rememberCompleted(complete);
 }
-$('life-album-button')?.addEventListener('click',renderAlbum);
+$('life-album-button')?.addEventListener('click',()=>{selectedChapter=Math.min(5,activeChapter());renderAlbum();});
 if(data.round)rememberSnapshot(data.round,data.round.state);
 if(data.result)rememberCompleted(data.result.photos);
 renderAlbum();
@@ -233,7 +242,7 @@ function sizeFor(l){return l<=10?4:l<=20?5:l<=35?6:l<=50?7:l<=100?8:[6,7,8][(l-1
 // BLOOM 8.6: persist assigned photos, including the current round.
 function rememberRound(){data.usedPhotos=[...new Set([...(Array.isArray(data.usedPhotos)?data.usedPhotos:[]),...(data.round?.photos||[])])];}
 rememberRound();save();
-function makeRound(){const size=sizeFor(data.level),count=Math.min(photos.length,Math.max(Math.ceil(size*size/4),data.level<=3?6:data.level<=5?8:data.level<=10?10:data.level<=15?12:data.level<=20?14:data.level<=25?16:data.level<=35?18:data.level<=50?20:data.level<=75?24:data.level<=100?28:20+((data.level-101)%6)*2));const used=new Set(data.usedPhotos);const pool=photos.filter(p=>!used.has(p));if(pool.length<count)return null;for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}const story=pool.filter(memoryId),legacy=pool.filter(p=>!memoryId(p));return {size,photos:[...story,...legacy].slice(0,count),state:null};}
+function makeRound(){const size=sizeFor(data.level),count=Math.min(photos.length,Math.max(Math.ceil(size*size/4),data.level<=3?6:data.level<=5?8:data.level<=10?10:data.level<=15?12:data.level<=20?14:data.level<=25?16:data.level<=35?18:data.level<=50?20:data.level<=75?24:data.level<=100?28:20+((data.level-101)%6)*2));const used=new Set(data.usedPhotos);const pool=photos.filter(p=>!used.has(p));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}const story=pool.filter(p=>{const n=memoryId(p);return n&&!memories.has(n)&&Math.floor((n-1)/50)===activeChapter();}),legacy=pool.filter(p=>!memoryId(p));const chosen=[...story,...legacy].slice(0,count);if(chosen.length<count)return null;return {size,photos:chosen,state:null};}
 async function launch(){if(loading)return;if(data.result){renderResult(data.result);return;}loading=true;finished=false;$('next-level').hidden=true;$('game-settings').disabled=true;session?.destroy();session=null;try{if(!data.round){data.round=makeRound();if(!data.round){show('home');alert(word('Yeni seviye için yeterli kullanılmamış fotoğraf kalmadı. Yeni fotoğraflar eklendiğinde devam edebilirsin.','Not enough unused photos for the next level. You can continue when new photos are added.'));return;}rememberRound();save();}show('game');refreshStats();const r=data.round;if(r.state&&r.ms==null)r.partialStats=true;session=await window.BloomPuzzle.start({board:$('puzzle-board'),photos:r.photos,size:r.size,state:r.state,en,onSound:playSound,onChange(state,kind){tickRound();if(kind==='move')r.moves=(r.moves||0)+1;r.state=state;rememberSnapshot(r,state);resumeRound();if(kind==='merge'&&!unlimitedHelp)data.merges=Math.max(0,data.merges-1);save();refreshStats();},onComplete(){if(finished)return;tickRound();finished=true;rememberCompleted(r.photos);const completedLevel=data.level;data.level++;data.round=null;let reward='';if(Math.random()<.15){data.hints++;reward+=' +1 💡';}if(Math.random()<.10){data.merges++;reward+=' +1 🪄';}data.result={level:completedLevel,photos:[...r.photos],ms:r.ms||0,moves:r.moves||0,reward,partialStats:!!r.partialStats};save();playSound('complete');renderResult(data.result);}});r.state=session.snapshot();rememberSnapshot(r,r.state);save();refreshStats();session.checkComplete();}catch(e){console.error(e);show('home');alert(word('Oyun yüklenemedi. Tekrar dene.','Could not load game. Try again.'));}finally{loading=false;$('game-settings').disabled=false;resumeRound();}}
 $('start-button').onclick=launch;$('next-level').onclick=launch;
 $('hint-button').onclick=()=>{if(loading||finished||!session)return;if(!unlimitedHelp&&data.hints<=0)return openStore();if(session.hint()){if(!unlimitedHelp)data.hints--;save();refreshStats();}};

@@ -826,3 +826,18 @@ dialog::backdrop {
 @keyframes bloom-flight{0%{translate:var(--deal-x) var(--deal-y);opacity:0}10%{opacity:1}85%{translate:0 2px;opacity:1}100%{translate:0 0;opacity:1}}
 @keyframes bloom-turn{0%,62%{transform:perspective(400px) rotateY(0deg);opacity:1}82%{transform:perspective(400px) rotateY(90deg);opacity:1}83%,100%{transform:perspective(400px) rotateY(90deg);opacity:0}}
 @keyframes bloom-win{0%{transform:translateY(0) scale(1);opacity:1}40%,65%{transform:translateY(-14px) scale(1.09);opacity:1}100%{transform:translateY(-30px) scale(1.13);opacity:0}}
+
+/* BLOOM 7.3 — slower visible flight */
+.puzzle-tile.bloom-deal{animation:bloom-flight .85s cubic-bezier(.22,.55,.35,1) var(--deal-delay,0ms) both}
+.puzzle-tile.bloom-deal::after{animation:bloom-turn 1.20s linear var(--deal-delay,0ms) both}
+@keyframes bloom-flight{0%{translate:var(--deal-x) var(--deal-y);opacity:1}100%{translate:0 0;opacity:1}}
+@keyframes bloom-turn{0%,70.83%{transform:perspective(400px) rotateY(0deg);opacity:1}99%{transform:perspective(400px) rotateY(90deg);opacity:1}100%{transform:perspective(400px) rotateY(90deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.puzzle-tile.bloom-deal,.puzzle-tile.bloom-deal::after{animation:none!important}.puzzle-tile.bloom-deal::after{display:none}}
+
+/* BLOOM 7.4 — overlapping gravity and deck flight */
+.bloom-decks{height:clamp(34px,6dvh,52px);margin:6px 0 9px;gap:5px;padding:4px 2px 0}
+.bloom-deck{font-size:20px}
+.puzzle-tile.bloom-deal{animation:bloom-flight .60s cubic-bezier(.35,.08,.65,1) var(--deal-delay,0ms) both}
+.puzzle-tile.bloom-deal::after{animation:bloom-turn .90s linear var(--deal-delay,0ms) both}
+@keyframes bloom-turn{0%,66.66%{transform:perspective(400px) rotateY(0deg);opacity:1}99%{transform:perspective(400px) rotateY(90deg);opacity:1}100%{transform:perspective(400px) rotateY(90deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.puzzle-tile.bloom-deal,.puzzle-tile.bloom-deal::after{animation:none!important}}

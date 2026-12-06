@@ -235,8 +235,42 @@ function renderResult(result){
   }
   track.style.transform='translate3d(0,0,0)';resultFrame=requestAnimationFrame(slide);
 }
+
+// BLOOM 9.6 — persistent story milestones, shown between rounds.
+const storyKey='bloom.v9.storyScenes';
+const seenRaw=readStorage(storyKey,[]);
+const seenScenes=new Set(Array.isArray(seenRaw)?seenRaw:[]);
+const storyTexts=[
+ ['Her şey büyükannesinin bahçesinde başladı. Sofia için dünya, keşfedilmeyi bekleyen küçük mucizelerle doluydu.','It all began in her grandmother’s garden. Sofia’s world was full of little wonders waiting to be discovered.'],
+ ['Çocukluğun sıcak hatıraları geride kalırken Sofia yeni dostluklara, hayallere ve keşiflere yelken açtı.','With warm childhood memories behind her, Sofia set out toward new friendships, dreams and discoveries.'],
+ ['Kendi yolunu çizmenin zamanı gelmişti. Her yeni adım, Sofia’ya hayatın başka bir rengini gösterdi.','It was time to find her own path. Every new step revealed another color of life.'],
+ ['Hayat büyüdükçe küçük anların değeri de büyüdü. Sofia sevgiyi, emeği ve birlikte geçirilen zamanı biriktirdi.','As life grew, so did the value of little moments. Sofia gathered love, effort and time spent together.'],
+ ['Yıllar Sofia’ya değişimin güzelliğini ve hatıraların sessiz gücünü öğretti.','The years taught Sofia the beauty of change and the quiet strength of memories.'],
+ ['Sofia şimdi geçmişe şükranla bakıyor, yeni neslin küçük mucizelerine tanıklık ediyordu.','Sofia now looked back with gratitude and witnessed the little wonders of a new generation.']
+];
+const storyDialog=$('story-dialog');
+let storyBusy=false;
+async function storyScene(id,title,body,label){
+ if(seenScenes.has(id))return;
+ $('story-title').textContent=title;$('story-body').textContent=body;$('story-continue').textContent=label;
+ await new Promise(resolve=>{const close=()=>{storyDialog.removeEventListener('close',close);resolve();};storyDialog.addEventListener('close',close);storyDialog.showModal();});
+ seenScenes.add(id);if(!writeStorage(storyKey,[...seenScenes]))$('save-warning').hidden=false;
+}
+storyDialog.addEventListener('cancel',e=>e.preventDefault());
+$('story-continue').onclick=()=>storyDialog.close();
+async function storyAdvance(){
+ if(storyBusy||loading)return;storyBusy=true;
+ try{
+ const c=activeChapter();
+ for(let i=0;i<c;i++)await storyScene('end-'+i,chapters[i][en?1:0]+word(' tamamlandı',' completed'),word('50 hatıra artık Hayat Albümü’nde. Sofia’nın yolculuğunda bir dönemi daha tamamladın.','50 memories are now in the Life Album. Another chapter of Sofia’s journey is complete.'),word('Devam et','Continue'));
+ if(c===6){await storyScene('final',word('Bir ömür, 300 hatıra','A lifetime, 300 memories'),word('Bir zamanlar büyükannesinin bahçesinde oynayan Sofia, şimdi torunuyla aynı mutluluğu paylaşıyor. Hikâye tamamlandı; hatıralar seninle kalacak.','Once a child playing in her grandmother’s garden, Sofia now shares that same joy with her grandchild. The story is complete; the memories remain with you.'),word('Hayat Albümü','Life Album'));data.result=null;save();show('home');$('life-album-button').click();return;}
+ await storyScene('start-'+c,chapters[c][en?1:0],storyTexts[c][en?1:0],word('Hikâyeye devam et','Continue the story'));
+ await launch();
+ }finally{storyBusy=false;}
+}
+
 $('result-close').onclick=()=>$('result-preview').close();
-$('result-next').onclick=()=>{if(loading)return;cancelAnimationFrame(resultFrame);data.result=null;save();launch();};
+$('result-next').onclick=()=>{if(loading)return;cancelAnimationFrame(resultFrame);data.result=null;save();storyAdvance();};
 
 function sizeFor(l){return l<=10?4:l<=20?5:l<=35?6:l<=50?7:l<=100?8:[6,7,8][(l-101)%3];}
 // BLOOM 8.6: persist assigned photos, including the current round.
@@ -244,7 +278,7 @@ function rememberRound(){data.usedPhotos=[...new Set([...(Array.isArray(data.use
 rememberRound();save();
 function makeRound(){const size=sizeFor(data.level),count=Math.min(photos.length,Math.max(Math.ceil(size*size/4),data.level<=3?6:data.level<=5?8:data.level<=10?10:data.level<=15?12:data.level<=20?14:data.level<=25?16:data.level<=35?18:data.level<=50?20:data.level<=75?24:data.level<=100?28:20+((data.level-101)%6)*2));const used=new Set(data.usedPhotos);const pool=photos.filter(p=>!used.has(p));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}const story=pool.filter(p=>{const n=memoryId(p);return n&&!memories.has(n)&&Math.floor((n-1)/50)===activeChapter();}),legacy=pool.filter(p=>!memoryId(p));const chosen=[...story,...legacy].slice(0,count);if(chosen.length<count)return null;return {size,photos:chosen,state:null};}
 async function launch(){if(loading)return;if(data.result){renderResult(data.result);return;}loading=true;finished=false;$('next-level').hidden=true;$('game-settings').disabled=true;session?.destroy();session=null;try{if(!data.round){data.round=makeRound();if(!data.round){show('home');alert(word('Yeni seviye için yeterli kullanılmamış fotoğraf kalmadı. Yeni fotoğraflar eklendiğinde devam edebilirsin.','Not enough unused photos for the next level. You can continue when new photos are added.'));return;}rememberRound();save();}show('game');refreshStats();const r=data.round;if(r.state&&r.ms==null)r.partialStats=true;session=await window.BloomPuzzle.start({board:$('puzzle-board'),photos:r.photos,size:r.size,state:r.state,en,onSound:playSound,onChange(state,kind){tickRound();if(kind==='move')r.moves=(r.moves||0)+1;r.state=state;rememberSnapshot(r,state);resumeRound();if(kind==='merge'&&!unlimitedHelp)data.merges=Math.max(0,data.merges-1);save();refreshStats();},onComplete(){if(finished)return;tickRound();finished=true;rememberCompleted(r.photos);const completedLevel=data.level;data.level++;data.round=null;let reward='';if(Math.random()<.15){data.hints++;reward+=' +1 💡';}if(Math.random()<.10){data.merges++;reward+=' +1 🪄';}data.result={level:completedLevel,photos:[...r.photos],ms:r.ms||0,moves:r.moves||0,reward,partialStats:!!r.partialStats};save();playSound('complete');renderResult(data.result);}});r.state=session.snapshot();rememberSnapshot(r,r.state);save();refreshStats();session.checkComplete();}catch(e){console.error(e);show('home');alert(word('Oyun yüklenemedi. Tekrar dene.','Could not load game. Try again.'));}finally{loading=false;$('game-settings').disabled=false;resumeRound();}}
-$('start-button').onclick=launch;$('next-level').onclick=launch;
+$('start-button').onclick=()=>data.result?launch():storyAdvance();$('next-level').onclick=storyAdvance;
 $('hint-button').onclick=()=>{if(loading||finished||!session)return;if(!unlimitedHelp&&data.hints<=0)return openStore();if(session.hint()){if(!unlimitedHelp)data.hints--;save();refreshStats();}};
 $('merge-button').onclick=()=>{if(loading||finished||!session)return;if(!unlimitedHelp&&data.merges<=0)return openStore();session.merge();};
 function openSettings(){tickRound();save();for(const k of ['sound','music','haptics'])$(k+'-toggle').checked=settings[k];$('settings-dialog').showModal();}
@@ -253,5 +287,5 @@ $('settings-button').onclick=$('game-settings').onclick=openSettings;$('close-se
 for(const k of ['sound','music','haptics'])$(k+'-toggle').onchange=()=>{settings[k]=$(k+'-toggle').checked;writeStorage(SETTINGS_KEY,settings);applyAudioSettings();};$('language-select').value=language;$('language-select').onchange=()=>{writeStorage(languageKey,$('language-select').value);location.reload();};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyAudioSettings();window.BloomAudio?.recover?.();}});
 for(const el of document.querySelectorAll('[data-en]'))if(en)el.textContent=el.dataset.en;
-(async()=>{applyAudioSettings();try{const res=await fetch('countries.json',{cache:'no-cache'});if(!res.ok)throw Error('archive');const archive=await res.json();photos=[...new Set(archive.countries.filter(g=>!['ataturk','games'].includes(g.id)).flatMap(g=>(g.photos||[]).map(p=>p.image)).filter(Boolean))];const story=Array.from({length:11},(_,i)=>'assets/bloom10/bloom_'+String(i+1).padStart(3,'0')+'.webp');photos=[...new Set([...story,...photos])];if(photos.length<4)throw Error('photos');if(data.result)renderResult(data.result);else show('home');}catch(e){show('home');$('start-button').disabled=true;alert(word('Fotoğraf arşivi yüklenemedi.','Photo archive unavailable.'));}})();
+(async()=>{applyAudioSettings();try{const res=await fetch('countries.json',{cache:'no-cache'});if(!res.ok)throw Error('archive');const archive=await res.json();photos=[...new Set(archive.countries.filter(g=>!['ataturk','games'].includes(g.id)).flatMap(g=>(g.photos||[]).map(p=>p.image)).filter(Boolean))];const story=Array.from({length:28},(_,i)=>'assets/bloom10/bloom_'+String(i+1).padStart(3,'0')+'.webp');photos=[...new Set([...story,...photos])];if(photos.length<4)throw Error('photos');if(data.result)renderResult(data.result);else show('home');}catch(e){show('home');$('start-button').disabled=true;alert(word('Fotoğraf arşivi yüklenemedi.','Photo archive unavailable.'));}})();
 })();

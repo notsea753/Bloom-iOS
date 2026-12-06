@@ -296,7 +296,7 @@ for(const k of ['sound','music','haptics'])$(k+'-toggle').onchange=()=>{settings
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyAudioSettings();window.BloomAudio?.recover?.();}});
 for(const el of document.querySelectorAll('[data-en]'))if(en)el.textContent=el.dataset.en;
 (async()=>{applyAudioSettings();try{
- photos=Array.from({length:41},(_,i)=>'assets/bloom10/bloom_'+String(i+1).padStart(3,'0')+'.webp');
+ photos=Array.from({length:50},(_,i)=>'assets/bloom10/bloom_'+String(i+1).padStart(3,'0')+'.webp');
  const allowed=new Set(photos);
  if(data.round && (!Array.isArray(data.round.photos)||!data.round.photos.length||data.round.photos.some(p=>!allowed.has(p))))data.round=null;
  if(data.result){data.result.photos=(data.result.photos||[]).filter(p=>allowed.has(p));if(!data.result.photos.length)data.result=null;}

@@ -1,7 +1,32 @@
-/* BLOOM 8.2 — original BLOOM movement, multi-photo cards */
+/* BLOOM 8.4 — original BLOOM movement, multi-photo cards */
 "use strict";
 (()=>{
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function buildDeal(photoCount,capacity){
+ const total=photoCount*4,initial=Math.min(capacity,total);
+ const groups=shuffle(Array.from({length:photoCount},(_,p)=>shuffle([p*4,p*4+1,p*4+2,p*4+3])));
+ const visible=[];
+ const minimum=Math.max(1,initial-3*photoCount);
+ const full=Math.min(photoCount,Math.floor(initial/4),Math.max(minimum,Math.random()<.5?1:2));
+ for(let i=0;i<full;i++)visible.push(...groups[i].splice(0,4));
+ while(visible.length<initial){
+  const eligible=groups.filter(g=>g.length>1);
+  if(!eligible.length)throw new Error('Invalid deal capacity');
+  const g=eligible[Math.floor(Math.random()*eligible.length)];visible.push(g.shift());
+ }
+ const queue=[];
+ while(groups.some(g=>g.length)){
+  const available=groups.filter(g=>g.length);
+  const partial=available.filter(g=>g.length<4);
+  const candidates=partial.length?partial:available;
+  const target=candidates[Math.floor(Math.random()*candidates.length)];
+  const batch=target.splice(0);
+  while(batch.length<4){const rest=groups.filter(g=>g.length);if(!rest.length)break;batch.push(rest[Math.floor(Math.random()*rest.length)].shift());}
+  queue.push(...shuffle(batch));
+ }
+ shuffle(visible);while(visible.length<capacity)visible.push(null);
+ return {order:visible,queue};
+}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function start({board,photos,size,state,onChange,onSound,onComplete,en}){
 const columns=size,rows=size,pieces=size*size,tiles=[],bonds=new Set(state?.bonds||[]);
@@ -12,7 +37,7 @@ const sound=n=>onSound?.(n), snapshot=()=>({order:[...order],queue:[...queue],bo
 const notifyChange=k=>onChange?.(snapshot(),k);
 const bondKey=(a,b)=>`${Math.min(a,b)}:${Math.max(a,b)}`;
 const match=(a,b,dx,dy)=>a!=null&&b!=null&&Math.floor(a/4)===Math.floor(b/4)&&b%2-a%2===dx&&Math.floor(b%4/2)-Math.floor(a%4/2)===dy;
-if(!state){const ids=Array.from({length:photos.length*4},(_,i)=>i);const initial=Math.min(pieces,ids.length);order=shuffle(ids.slice(0,initial));while(order.length<pieces)order.push(null);queue=ids.slice(initial);}
+if(!state){({order,queue}=buildDeal(photos.length,pieces));}
 board.replaceChildren();board.classList.remove('completed');
 function groupsFor(layout,potential=false){const seen=new Set(),groups=[];for(let p=0;p<pieces;p++){if(layout[p]==null||seen.has(p))continue;const g=[p];seen.add(p);for(let k=0;k<g.length;k++){const s=g[k];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=s%columns+dx,y=Math.floor(s/columns)+dy,q=y*columns+x;if(x<0||x>=columns||y<0||y>=rows||seen.has(q))continue;if(match(layout[s],layout[q],dx,dy)&&(potential||bonds.has(bondKey(layout[s],layout[q])))){seen.add(q);g.push(q);}}}groups.push(g);}return groups;}
 function pruneBonds(){for(const key of bonds){const [a,b]=key.split(':').map(Number),p=order.indexOf(a),q=order.indexOf(b);if(p<0||q<0||!match(a,b,q%columns-p%columns,Math.floor(q/columns)-Math.floor(p/columns)))bonds.delete(key);}}

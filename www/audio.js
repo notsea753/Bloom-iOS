@@ -1,3 +1,4 @@
+
 /* =================================
    BLOOM 2.0
    RELAXING AUDIO ENGINE
@@ -283,6 +284,18 @@
           0.065
         );
 
+        break;
+
+      case "photo-complete":
+        // Original bright major-key celebration, separate from ordinary joins.
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+          const delay = i * 0.095;
+          tone(f, i === 3 ? 0.48 : 0.28, 0.42, "sine", delay);
+          tone(f * 2, 0.19, 0.10, "triangle", delay);
+        });
+        tone(523.25, 0.48, 0.16, "triangle", 0.285);
+        tone(1318.51, 0.31, 0.13, "sine", 0.39);
+        tone(1567.98, 0.27, 0.09, "sine", 0.49);
         break;
 
       case "shuffle":

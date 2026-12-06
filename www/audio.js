@@ -203,6 +203,30 @@
 
   /* GAME SOUND EFFECTS */
 
+  // Short filtered noise bursts, synthesized locally (no audio downloads).
+  const lastCardSound = new Map();
+  function cardRustle(name) {
+    if (!context || context.state !== 'running' || !effectsGain) return;
+    const now = context.currentTime;
+    if (now - (lastCardSound.get(name) ?? -Infinity) < 0.075 && now >= lastCardSound.get(name)) return;
+    lastCardSound.set(name, now);
+    const [duration, frequency, volume] = ({
+      'card-deal':[.105,2100,.23], 'card-fall':[.24,1250,.19],
+      'card-flip':[.075,3200,.17], 'card-land':[.045,750,.19]
+    })[name];
+    const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate);
+    const samples=buffer.getChannelData(0);
+    for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+    const source=context.createBufferSource(), filter=context.createBiquadFilter(), gain=context.createGain();
+    source.buffer=buffer;filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=.65;
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.linearRampToValueAtTime(volume,now+.009);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    source.connect(filter);filter.connect(gain);gain.connect(effectsGain);
+    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};
+    source.start(now);
+  }
+
   function play(name) {
 
     if (
@@ -213,6 +237,12 @@
     ) return;
 
     switch (name) {
+      case "card-deal":
+      case "card-fall":
+      case "card-flip":
+      case "card-land":
+        cardRustle(name);
+        break;
 
       case "button":
 

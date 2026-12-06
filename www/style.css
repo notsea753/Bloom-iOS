@@ -854,3 +854,9 @@ dialog::backdrop {
 @keyframes bloom-win{0%{transform:translateY(0) scale(1);opacity:1;filter:brightness(1)}25%,55%{transform:translateY(-9px) scale(1.06);opacity:1;filter:brightness(1.08)}75%{transform:translateY(-12px) scale(1.04);opacity:1}100%{transform:translateY(-18px) scale(.12);opacity:0}}
 .bloom-win-label{position:absolute;z-index:45;pointer-events:none;color:#fff;font-size:clamp(16px,5vw,28px);font-weight:900;white-space:nowrap;text-shadow:0 2px 2px #285e18,1px 0 #285e18,-1px 0 #285e18;animation:bloom-win-text .8s both;}
 @keyframes bloom-win-text{0%{transform:translate(-50%,0) scale(.6);opacity:0}25%,65%{transform:translate(-50%,-12px) scale(1);opacity:1}100%{transform:translate(-50%,-25px);opacity:0}}
+
+/* BLOOM 7.7 — foreground completion, hold, shrink */
+.bloom-celebrate{z-index:40;box-shadow:inset 0 0 0 2px #fff9e9,0 9px 24px #102b5899,0 0 12px #ffe58b99;animation:bloom-win 1.6s linear both;transform-origin:center;will-change:transform,opacity;}
+@keyframes bloom-win{0%{transform:translateY(0) scale(1);opacity:1}25%{transform:translateY(-10px) scale(1.2);opacity:1}68.75%{transform:translateY(-10px) scale(1.2);opacity:1}90%{transform:translateY(-5px) scale(.25);opacity:1}100%{transform:translateY(0) scale(.02);opacity:0}}
+.bloom-win-label{color:#fff;font-style:italic;-webkit-text-stroke:1px #398b22;paint-order:stroke fill;text-shadow:0 2px 2px #235c16,0 0 3px #235c16;animation:bloom-win-text 1.6s both;}
+@keyframes bloom-win-text{0%{transform:translate(-50%,-8px) scale(.6);opacity:0}25%,75%{transform:translate(-50%,-24px) scale(1.1);opacity:1}100%{transform:translate(-50%,-30px) scale(.9);opacity:0}}

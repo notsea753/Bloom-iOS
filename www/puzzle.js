@@ -31,10 +31,11 @@ async function dealAnimation(ids,initial=false){
  Object.assign(card.style,{left:x+'px',top:y+'px',width:target.width+'px',height:target.height+'px',visibility:'hidden'});
  const back=document.createElement('div');back.className='bloom-flight-back';back.textContent='✿';
  const face=document.createElement('div');face.className='bloom-flight-face';face.style.backgroundImage=t.style.backgroundImage;face.style.backgroundSize=t.style.backgroundSize;face.style.backgroundPosition=t.style.backgroundPosition;card.append(back,face);document.body.append(card);
- return (async()=>{try{await wait(i*(initial?105:120));if(destroyed)return;card.style.visibility='visible';
+ return (async()=>{try{await wait(i*(initial?105:120));if(destroyed)return;card.style.visibility='visible';sound('card-deal');
  const motion=card.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(${target.left-x}px,${target.top-y}px,0)`}],{duration:850,easing:'cubic-bezier(.25,.12,.35,1)',fill:'forwards'});await motion.finished;
- if(destroyed)return;await back.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:170,fill:'forwards'}).finished;back.style.visibility='hidden';face.style.visibility='visible';await face.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:180,fill:'forwards'}).finished;
- }finally{card.remove();t.style.visibility='';}})();});sound('shuffle');await Promise.all(flights);
+ if(destroyed)return;sound('card-flip');await back.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:170,fill:'forwards'}).finished;back.style.visibility='hidden';face.style.visibility='visible';await face.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:180,fill:'forwards'}).finished;
+ if(!destroyed)sound('card-land');
+ }finally{card.remove();t.style.visibility='';}})();});await Promise.all(flights);
 }
     function proposal(group, dx, dy, anchor = null) {
       if(!dx&&!dy) return null;
@@ -154,7 +155,9 @@ async function animateGravity(){
   ],{duration,easing:'cubic-bezier(.32,.08,.55,1)',fill:'none'});
   motions.push(animation.finished.catch(()=>{}));
  });
+ if(motions.length)sound('card-fall');
  await Promise.all(motions);
+ if(motions.length&&!destroyed)sound('card-land');
 }
 function refill(){const fresh=[];for(let row=rows-1;row>=0;row--)for(let col=0;col<columns;col++){const p=row*columns+col;if(order[p]==null&&queue.length){order[p]=queue.shift();fresh.push(order[p]);}}return fresh;}
 function checkComplete(){if(destroyed||hintBusy||completed||introducing)return;pruneBonds();if(joinMoved(order.filter(id=>id!=null))){render(false);notifyChange('auto-join');}const g=groupsFor(order).find(g=>g.length===4);if(!g){if(done===photos.length){completed=true;onComplete?.(snapshot());}return;}hintBusy=true;const ids=g.map(p=>order[p]),x=Math.min(...g.map(p=>p%columns)),y=Math.min(...g.map(p=>Math.floor(p/columns)));const overlay=document.createElement('div');celebration=overlay;overlay.className='bloom-completion78';const rect=board.getBoundingClientRect(),w=2*tileWidth,h=2*tileHeight,left=rect.left+x*tileWidth,top=rect.top+y*tileHeight;const scale=Math.min(1.24,(innerWidth-20)/w,(innerHeight-80)/h);const cx=Math.max(w*scale/2+10,Math.min(innerWidth-w*scale/2-10,left+w/2));const cy=Math.max(h*scale/2+35,Math.min(innerHeight-h*scale/2-20,top+h/2-14));overlay.style.cssText=`left:${left}px;top:${top}px;width:${w}px;height:${h}px;background-image:url(${JSON.stringify(photos[Math.floor(ids[0]/4)])});--lift-x:${cx-left-w/2}px;--lift-y:${cy-top-h/2}px;--lift-scale:${scale}`;const label=document.createElement('span');label.textContent=(en?['Bravo!','Amazing!','Great!']:['Bravo!','Harika!','Muhteşem!'])[Math.floor(Math.random()*3)];overlay.append(label);document.body.append(overlay);ids.forEach(id=>tiles[id].style.opacity='0');sound('correct');timer=setTimeout(()=>{if(destroyed)return;overlay.remove();celebration=null;for(const p of g){const id=order[p];tiles[id].remove();delete tiles[id];order[p]=null;}done++;pruneBonds();const falling=animateGravity();timer=setTimeout(async()=>{if(destroyed)return;await falling;if(destroyed)return;const fresh=refill();for(const id of fresh){const t=create(id),pos=positionFor(order.indexOf(id));t.style.width=tileWidth+'px';t.style.height=tileHeight+'px';t.style.transition='none';t.style.transform=`translate3d(${pos.x}px,${pos.y}px,0)`;}notifyChange('photo');dealAnimation(fresh).then(async()=>{await wait(650);if(destroyed)return;render(false);hintBusy=false;checkComplete();});},120);},1300);}

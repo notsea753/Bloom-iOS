@@ -1375,7 +1375,15 @@
   classicScript.onload = () => { classicToggle.disabled = !window.BloomClassic; };
   classicScript.onerror = () => { classicToggle.disabled = true; };
   document.head.append(classicScript);
+  const solitaireScreen = document.createElement("section");
+  solitaireScreen.id = "solitaire"; solitaireScreen.className = "screen"; solitaireScreen.hidden = true; $("app").append(solitaireScreen);
+  const solitaireButton = document.createElement("button"); solitaireButton.type = "button"; solitaireButton.id = "bloom-solitaire-home"; solitaireButton.className = "button secondary"; solitaireButton.textContent = "BLOOM SOLITAIRE"; classicToggle.after(solitaireButton); solitaireButton.disabled = true;
+  const solitaireCSS = document.createElement("link"); solitaireCSS.rel = "stylesheet"; solitaireCSS.href = "solitaire.css"; document.head.append(solitaireCSS);
+  const solitaireScript = document.createElement("script"); solitaireScript.src = "solitaire.js"; solitaireScript.onload = () => { solitaireButton.disabled = !window.BloomSolitaire; }; document.head.append(solitaireScript);
+  let solitaireSession = null;
+  solitaireButton.onclick = () => { const photos = countries.flatMap(g => g.photos.map(p => p.image)).filter(Boolean); if (photos.length < 3) return showNotice(word("Fotoğraflar hazır değil","Photos unavailable"),word("Tekrar dene","Try again")); if (!solitaireSession) solitaireSession = window.BloomSolitaire.start({screen:solitaireScreen,photos,en,back:()=>showScreen("home"),store:openStore,premium:()=>unlimitedHelp,sound:playSound}); solitaireSession.refresh(); showScreen("solitaire"); };
+  const mergeBenefit = document.createElement("div"); mergeBenefit.innerHTML = `<span>🪄</span><span>${word("Sınırsız Solitaire birleştirme","Unlimited Solitaire merges")}</span>`; benefits.append(mergeBenefit);
+  store.addEventListener("close",()=>solitaireSession?.refresh());
   initialize();
 
 })();
-

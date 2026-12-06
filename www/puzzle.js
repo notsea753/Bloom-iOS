@@ -1,4 +1,4 @@
-/* BLOOM 8.1 — original BLOOM movement, multi-photo cards */
+/* BLOOM 8.2 — original BLOOM movement, multi-photo cards */
 "use strict";
 (()=>{
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -103,6 +103,8 @@ async function dealAnimation(ids,initial=false){
       const moved=d.group.filter(p=>next.indexOf(order[p])!==p && (p%columns+Math.round((event.clientX-d.startX)/tileWidth))>=0 && (p%columns+Math.round((event.clientX-d.startX)/tileWidth))<columns && (Math.floor(p/columns)+Math.round((event.clientY-d.startY)/tileHeight))>=0 && (Math.floor(p/columns)+Math.round((event.clientY-d.startY)/tileHeight))<rows).map(p=>order[p]);order=next;pruneBonds();const joined=joinMoved(moved);render(true);notifyChange('move');
       const correctPlacement = false;
       sound(joined || correctPlacement ? 'correct' : 'swap');
+      joinMoved(order.filter(id=>id!=null));
+      if(groupsFor(order).some(g=>g.length===4)){checkComplete();return;}
       hintBusy=true;timer=setTimeout(async()=>{if(destroyed)return;await animateGravity();if(destroyed)return;notifyChange('gravity');hintBusy=false;checkComplete();},160);
     }
     function releaseDrag(){if(!drag)return;const d=drag;drag=null;d.frame?.remove();tiles.forEach(t=>{t.style.opacity="";});try{if(d.tile.hasPointerCapture(d.pointerId))d.tile.releasePointerCapture(d.pointerId);}catch{}}
@@ -111,13 +113,26 @@ async function dealAnimation(ids,initial=false){
 
 
 function settleGravity(){
- let changed=true;
- while(changed){changed=false;
- const groups=groupsFor(order).sort((a,b)=>Math.max(...b)-Math.max(...a));
- for(const group of groups){const own=new Set(group);
- if(!group.every(p=>p+columns<pieces&&(order[p+columns]==null||own.has(p+columns))))continue;
- const ids=group.map(p=>order[p]);group.forEach(p=>order[p]=null);group.forEach((p,i)=>order[p+columns]=ids[i]);changed=true;
- }
+ // Preserve whole blocks whenever possible; release unsupported pieces only
+ // when no whole block can move. Recompute groups after every movement.
+ while(true){
+  let moved=false;
+  const groups=groupsFor(order).sort((a,b)=>Math.max(...b)-Math.max(...a));
+  for(const group of groups){
+   const own=new Set(group);
+   if(!group.every(p=>p+columns<pieces&&(order[p+columns]==null||own.has(p+columns))))continue;
+   const ids=group.map(p=>order[p]);
+   group.forEach(p=>order[p]=null);
+   group.forEach((p,i)=>order[p+columns]=ids[i]);
+   pruneBonds();moved=true;break;
+  }
+  if(moved)continue;
+  for(let p=pieces-columns-1;p>=0;p--){
+   if(order[p]==null||order[p+columns]!=null)continue;
+   order[p+columns]=order[p];order[p]=null;
+   pruneBonds();moved=true;break;
+  }
+  if(!moved)break;
  }
  pruneBonds();
 }
@@ -146,6 +161,6 @@ function checkComplete(){if(destroyed||hintBusy||completed||introducing)return;p
 function hint(){if(destroyed||completed||introducing||hintBusy||drag)return false;for(let p=0;p<pieces;p++){const a=order[p];if(a==null)continue;for(let q=0;q<pieces;q++){const b=order[q];if(!match(a,b,1,0)&&!match(a,b,0,1))continue;if(bonds.has(bondKey(a,b)))continue;hintBusy=true;for(const id of [a,b])tiles[id].classList.add('bloom-hint');timer=setTimeout(()=>{for(const id of [a,b])tiles[id]?.classList.remove('bloom-hint');hintBusy=false;},1000);return true;}}return false;}
 function merge(){if(destroyed||completed||introducing||hintBusy||drag)return false;for(let f=0;f<photos.length;f++){const ids=[0,1,2,3].map(i=>f*4+i);if(!ids.every(id=>order.includes(id)))continue;const target=[0,1,columns,columns+1];const next=[...order];for(let i=0;i<4;i++){const p=next.indexOf(ids[i]),q=target[i];[next[p],next[q]]=[next[q],next[p]];}order=next;pruneBonds();joinMoved(ids);render(true);notifyChange('merge');checkComplete();return true;}return false;}
 function destroy(){if(destroyed)return;cancelDrag();destroyed=true;clearTimeout(timer);celebration?.remove();removeEventListener('resize',resize);window.visualViewport?.removeEventListener('resize',resize);board.replaceChildren();}
-pruneBonds();settleGravity();refill();resize();addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);if(!state){await dealAnimation(order.filter(id=>id!=null),true);}introducing=false;timer=setTimeout(checkComplete,0);return {snapshot,hint,merge,destroy,checkComplete};
+pruneBonds();if(!state || !groupsFor(order,true).some(g=>g.length===4)){settleGravity();refill();}resize();addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);if(!state){await dealAnimation(order.filter(id=>id!=null),true);}introducing=false;timer=setTimeout(checkComplete,0);return {snapshot,hint,merge,destroy,checkComplete};
 }
 window.BloomPuzzle={start};})();

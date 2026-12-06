@@ -173,17 +173,27 @@ const tutorialButton=$('tutorial-button');tutorialButton.onclick=()=>{ $('settin
 let clock=null;
 function tickRound(){if(clock!==null&&data.round){data.round.ms=(data.round.ms||0)+Math.max(0,performance.now()-clock);}clock=null;}
 function resumeRound(){if(!document.hidden&&!$('game').hidden&&data.round&&!finished&&!loading&&clock===null)clock=performance.now();}
+let resultFrame=0;
 function renderResult(result){
-  $('result-level').textContent=word('Seviye ','Level ')+result.level;
+  $('result-level').textContent=word('Seviye ','Level ')+result.level+word(' Tamamlandı',' Completed');
   const seconds=Math.floor(result.ms/1000);$('result-time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
   $('result-moves').textContent=result.moves;$('result-photos').textContent=result.photos.length;
   $('result-reward').textContent=result.reward||'';$('result-note').hidden=!result.partialStats;
   const track=$('result-track');track.replaceChildren();
   for(let copy=0;copy<2;copy++){const group=document.createElement('div');group.className='result-group';if(copy)group.setAttribute('aria-hidden','true');for(const src of result.photos){const b=document.createElement('button');b.type='button';if(copy)b.tabIndex=-1;b.setAttribute('aria-label',word('Fotoğrafı büyüt','Enlarge photo'));const img=document.createElement('img');img.src=src;img.alt='';b.append(img);b.onclick=()=>{$('result-image').src=src;$('result-preview').showModal();};group.append(b);}track.append(group);}
-  track.style.animationDuration=Math.max(12,result.photos.length*2.2)+'s';show('result');
+  show('result');
+  cancelAnimationFrame(resultFrame);
+  let offset=0,last=0;
+  function slide(now){
+    if($('result').hidden)return;
+    const width=track.firstElementChild?.getBoundingClientRect().width||0;
+    if(last && width && !$('result-preview').open && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches){offset=(offset+Math.min(now-last,100)*0.032)%width;track.style.transform=`translate3d(${-offset}px,0,0)`;}
+    last=now;resultFrame=requestAnimationFrame(slide);
+  }
+  track.style.transform='translate3d(0,0,0)';resultFrame=requestAnimationFrame(slide);
 }
 $('result-close').onclick=()=>$('result-preview').close();
-$('result-next').onclick=()=>{if(loading)return;data.result=null;save();launch();};
+$('result-next').onclick=()=>{if(loading)return;cancelAnimationFrame(resultFrame);data.result=null;save();launch();};
 
 function sizeFor(l){return l<=10?4:l<=20?5:l<=35?6:l<=50?7:l<=100?8:[6,7,8][(l-101)%3];}
 // BLOOM 8.6: persist assigned photos, including the current round.

@@ -1,0 +1,1570 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>BLOOM 12 Alpha 12 Royal Settings</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+:root{
+  --gold:#e6c783;
+  --navy:#101e35;
+  --light:#fff0c8;
+}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 50% 0%,#344f72,transparent 55%),
+    linear-gradient(160deg,#142842,#080f20);
+  color:var(--gold);
+  font-family:system-ui,sans-serif;
+  text-align:center;
+  min-height:100dvh;
+  padding:0 0 24px;
+  overscroll-behavior:none;
+}
+
+/* ROYAL HEADER */
+
+#royalHeader{
+  position:relative;
+  z-index:150;
+  padding-top:env(safe-area-inset-top);
+  background:linear-gradient(#344f72,#203653);
+  border-bottom:2px solid #d5b477;
+  box-shadow:0 4px 10px #0005;
+}
+.toolbar{
+  width:min(94vw,430px,51dvh);
+  height:66px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  align-items:center;
+}
+.toolbar-left{
+  display:flex;
+  justify-content:flex-start;
+}
+.toolbar-right{
+  display:flex;
+  justify-content:flex-end;
+  gap:4px;
+}
+.toolbar-icon{
+  width:42px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  color:#ffe4a4;
+}
+.toolbar-icon svg{
+  width:28px;
+  height:28px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.toolbar-right .toolbar-icon{
+  opacity:.5;
+}
+.level-label{
+  font-size:11px;
+  letter-spacing:2px;
+}
+.level-number{
+  font-family:Georgia,serif;
+  font-size:31px;
+  line-height:35px;
+  color:#fff0c8;
+}
+
+/* ORIGINAL GAME DIMENSIONS */
+
+#game{
+  width:min(94vw,430px,51dvh);
+  margin:-30px auto 0;
+}
+#decks{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:7px;
+  margin-bottom:15px;
+}
+.deck,.back{
+  background:
+    repeating-linear-gradient(45deg,transparent 0 8px,#d5b4770c 8px 9px),
+    repeating-linear-gradient(-45deg,transparent 0 8px,#d5b4770c 8px 9px),
+    radial-gradient(ellipse at 50% 25%,#385478,#142741 65%,#0d192c);
+  border:2px solid #d5b477;
+  border-radius:7px;
+  color:#ffe4a4;
+  position:relative;
+  text-shadow:0 2px 4px #0008,0 0 12px #e8c77f44;
+}
+.deck:before,.back:before{
+  content:'';
+  position:absolute;
+  inset:5px;
+  border:1px solid #d5b47799;
+  border-radius:4px;
+  pointer-events:none;
+}
+.deck:after,.back:after{
+  content:'';
+  position:absolute;
+  width:48%;
+  aspect-ratio:1;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) rotate(45deg);
+  border:1px solid #d5b47766;
+  pointer-events:none;
+}
+.deck{
+  aspect-ratio:3/3.6;
+  display:grid;
+  place-items:center;
+  position:relative;
+  font-size:30px;
+  box-shadow:
+    inset 0 0 14px #0005,
+    0 3px 0 #14273f,
+    0 4px 0 #c5a46a,
+    0 6px 0 #14273f,
+    0 7px 0 #927344,
+    0 10px 12px #0005;
+}
+.deck.empty{
+  opacity:.22;
+  box-shadow:none;
+}
+.count{
+  position:absolute;
+  bottom:5px;
+  right:5px;
+  z-index:2;
+  font-size:11px;
+  font-weight:700;
+  background:#101d31;
+  border:1px solid #c5a46a88;
+  color:#ffe7b0;
+  padding:2px 6px;
+  border-radius:8px;
+}
+#board{
+  position:relative;
+  width:100%;
+  aspect-ratio:3/4;
+  border:2px solid #d5b477;
+  border-radius:8px;
+  background-color:#0d192c;
+  background-image:
+    linear-gradient(to right,#c7a66b20 1px,transparent 1px),
+    linear-gradient(to bottom,#c7a66b20 1px,transparent 1px);
+  background-size:25% 25%;
+  box-shadow:
+    0 0 0 3px #101c30,
+    0 0 0 4px #b2946055,
+    0 12px 35px #0007,
+    inset 0 0 30px #0004;
+  touch-action:none;
+}
+.tile{
+  position:absolute;
+  left:0;
+  top:0;
+  width:25%;
+  height:25%;
+  background-size:200% 200%;
+  background-repeat:no-repeat;
+  background-origin:border-box;
+  background-clip:border-box;
+  border:1px solid #ffffff55;
+  border-radius:4px;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  transition:transform 180ms ease;
+  will-change:transform;
+}
+.tile.join-glow{
+  animation:joinGlow 420ms ease-out;
+}
+@keyframes joinGlow{
+  0%{filter:brightness(1);}
+  35%{filter:brightness(1.25);}
+  100%{filter:brightness(1);}
+}
+.flight{
+  position:fixed;
+  z-index:100;
+  pointer-events:none;
+  perspective:700px;
+}
+.flight-inner{
+  position:absolute;
+  inset:0;
+  transform-style:preserve-3d;
+  -webkit-transform-style:preserve-3d;
+}
+.flight .back,.flight .face{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.back{
+  display:grid;
+  place-items:center;
+  font-size:30px;
+}
+.face{
+  background-size:200% 200%;
+  transform:rotateY(180deg);
+  border-radius:4px;
+}
+.progress{
+  display:flex;
+  justify-content:center;
+  gap:7px;
+  margin:14px auto 0;
+}
+.progress-dot{
+  width:17px;
+  height:5px;
+  border-radius:5px;
+  background:#c5a46a25;
+  border:1px solid #c5a46a44;
+}
+.progress-dot.filled{
+  background:linear-gradient(90deg,#b58b43,#ffe4a4);
+  box-shadow:0 0 7px #e6c78366;
+}
+#status{
+  min-height:30px;
+  margin:8px 0 5px;
+  font-size:13px;
+  letter-spacing:.5px;
+  color:#e8d4a7;
+}
+button{
+  border:1px solid #ffe2a0;
+  background:linear-gradient(#ffe7af,#d3af69 55%,#b58b43);
+  color:#18304d;
+  border-radius:12px;
+  padding:10px 24px;
+  font-weight:800;
+  box-shadow:0 4px 12px #0004;
+}
+button:disabled{
+  opacity:.4;
+}
+.completion{
+  position:fixed;
+  z-index:200;
+  background-size:100% 100%;
+  border-radius:8px;
+  pointer-events:none;
+  animation:celebrate 1300ms ease-in-out both;
+}
+@keyframes celebrate{
+  0%{
+    transform:scale(1);
+  }
+  25%,65%{
+    transform:translate(var(--dx),var(--dy)) scale(1.18);
+    box-shadow:
+      0 0 15px #fff1b9,
+      0 0 40px #e6c78399,
+      0 0 70px #e6c78344;
+    outline:3px solid #ffe4a4;
+  }
+  100%{
+    transform:translate(var(--dx),var(--dy)) scale(.04);
+    opacity:0;
+  }
+}
+.spark{
+  position:fixed;
+  z-index:210;
+  pointer-events:none;
+  color:#ffe68a;
+  font-size:22px;
+  text-shadow:0 0 8px #ffda76,0 0 16px #ffbf47;
+  animation:sparkle 900ms ease-out both;
+}
+@keyframes sparkle{
+  from{
+    transform:scale(.2);
+    opacity:1;
+  }
+  to{
+    transform:translate(var(--sx),var(--sy)) scale(1.3);
+    opacity:0;
+  }
+}
+.combo{
+  position:fixed;
+  z-index:220;
+  pointer-events:none;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  color:#fff0bb;
+  font-family:Georgia,serif;
+  font-size:clamp(20px,6vw,32px);
+  font-weight:bold;
+  text-shadow:
+    0 2px 4px #000,
+    0 0 12px #d9a84b,
+    0 0 25px #e6c78388;
+  animation:comboShow 1200ms ease-out both;
+}
+.combo small{
+  display:block;
+  font-family:system-ui,sans-serif;
+  font-size:11px;
+  letter-spacing:4px;
+  margin-top:4px;
+}
+@keyframes comboShow{
+  0%{
+    opacity:0;
+    transform:translate(-50%,12px) scale(.8);
+  }
+  20%,70%{
+    opacity:1;
+    transform:translate(-50%,0) scale(1);
+  }
+  100%{
+    opacity:0;
+    transform:translate(-50%,-16px) scale(1);
+  }
+}
+
+/* TEMPORARY TEST CONTROLS */
+
+#progress,#restart{
+  display:none;
+}
+#status{
+  font-size:11px;
+  opacity:.8;
+}
+
+#royal12Open{padding:0;background:none;border:0;box-shadow:none;touch-action:manipulation}
+#royal12Modal[hidden]{display:none}
+#royal12Modal{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:20px;background:#050b16bb}
+#royal12Panel{position:relative;width:min(100%,340px);max-height:90dvh;overflow:auto;padding:28px 20px 20px;border:2px solid #d5b477;border-radius:18px;background:radial-gradient(ellipse at top,#344f72,transparent 70%),linear-gradient(#203653,#101e35);box-shadow:0 15px 50px #0009}
+#royal12Panel h2{font:26px Georgia,serif;letter-spacing:3px;color:#ffe4a4;margin:0 0 24px}
+#royal12Close{position:absolute;right:8px;top:5px;padding:4px 10px;font-size:25px;background:none;border:0;box-shadow:none;color:#ffe4a4}
+.royal12Options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.royal12Options button{padding:12px 3px;background:#203653;color:#ffe4a4;border:1px solid #b99b65;font-size:12px}
+.royal12Options span{display:block;font-size:24px;margin-bottom:6px}
+.royal12Action{display:block;width:100%;margin-top:10px;padding:13px}
+.royal12Version{font-size:10px;letter-spacing:2px;margin-top:20px}
+.royal12Note{font-size:11px;opacity:.8}
+
+</style>
+</head>
+
+<body>
+
+<header id="royalHeader">
+  <div class="toolbar">
+
+    <div class="toolbar-left">
+      <button type="button" id="royal12Open" class="toolbar-icon" aria-label="Ayarlar">
+        <svg viewBox="0 0 24 24">
+          <path d="M10 2h4l1 3 3 1 3 3-1 3 1 3-3 3-3 1-1 3h-4l-1-3-3-1-3-3 1-3-1-3 3-3 3-1z"/>
+          <circle cx="12" cy="12" r="3.5"/>
+        </svg>
+      </button>
+    </div>
+
+    <div>
+      <div class="level-label">SEVİYE</div>
+      <div class="level-number">1</div>
+    </div>
+
+    <div class="toolbar-right">
+      <div class="toolbar-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>
+        </svg>
+      </div>
+
+      <div class="toolbar-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 18h6 M10 22h4 M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7z"/>
+        </svg>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<div id="game">
+  <div id="decks"></div>
+  <div id="board"></div>
+  <div class="progress" id="progress"></div>
+  <div id="status">Hazırlanıyor...</div>
+  <button id="restart" disabled>Yeni deneme</button>
+</div>
+
+<script>
+'use strict';
+
+/*
+ BLOOM 12.0 ALPHA 7
+
+ Royal Edition visual upgrade
+ Alpha 6 gameplay preserved
+ Independent column gravity
+ Fixed deck queues
+ Original animation timings
+*/
+
+const DEAL_MS=300;
+const FLIP_MS=200;
+const FALL_MS=180;
+const COMPLETE_MS=1300;
+const CARD_GAP=65;
+const COLUMN_GAP=35;
+const INITIAL_GAP=95;
+
+const N=16;
+const TOTAL=6;
+
+const board=document.querySelector('#board');
+const decks=document.querySelector('#decks');
+const status=document.querySelector('#status');
+const restart=document.querySelector('#restart');
+const progress=document.querySelector('#progress');
+
+const wait=ms=>new Promise(
+  r=>setTimeout(r,ms)
+);
+
+const frame=()=>new Promise(
+  r=>requestAnimationFrame(r)
+);
+
+const photos=Array.from({length:TOTAL},(_,i)=>
+  'assets/bloom10/bloom_'+
+  String(i+1).padStart(3,'0')+
+  '.webp'
+);
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* INITIAL DISTRIBUTION */
+
+let a=Array(N).fill(null);
+
+const initial=shuffle(
+  Array.from({length:16},(_,i)=>i)
+);
+
+const remaining=shuffle(
+  Array.from({length:8},(_,i)=>i+16)
+);
+
+const queues=Array.from(
+  {length:4},()=>[]
+);
+
+for(let p=0;p<N;p++){
+  queues[p%4].push(initial[p]);
+}
+
+remaining.forEach((id,i)=>{
+  queues[i%4].push(id);
+});
+
+let nodes=new Map();
+let hidden=new Set();
+let moving=new Set();
+
+let busy=true;
+let drag=null;
+let done=0;
+
+/* VISUAL STATE ONLY */
+
+let combo=0;
+let previousConnections=new Set();
+
+restart.onclick=()=>location.reload();
+
+for(let i=0;i<4;i++){
+  const d=document.createElement('div');
+
+  d.className='deck';
+  d.innerHTML='✿<span class="count"></span>';
+
+  decks.append(d);
+}
+
+for(let i=0;i<TOTAL;i++){
+  const dot=document.createElement('span');
+
+  dot.className='progress-dot';
+
+  progress.append(dot);
+}
+
+function setBusy(value){
+  busy=value;
+  restart.disabled=value;
+}
+
+function image(id){
+  return 'url("'+photos[id>>2]+'")';
+}
+
+function position(id){
+  return `${id%2*100}% ${((id%4)>>1)*100}%`;
+}
+
+function transform(p){
+  return `translate(${p%4*100}%,${(p>>2)*100}%)`;
+}
+
+/* MATCHING */
+
+function match(x,y,dx,dy){
+  return x!=null&&y!=null&&
+    (x>>2)===(y>>2)&&
+    y%2-x%2===dx&&
+    ((y%4)>>1)-((x%4)>>1)===dy;
+}
+
+function groups(layout=a){
+  const seen=new Set();
+  const out=[];
+
+  for(let p=0;p<N;p++){
+    if(layout[p]==null||seen.has(p))continue;
+
+    const g=[p];
+
+    seen.add(p);
+
+    for(const s of g){
+      for(const [dx,dy] of [
+        [1,0],[-1,0],[0,1],[0,-1]
+      ]){
+        const x=s%4+dx;
+        const y=(s>>2)+dy;
+        const t=y*4+x;
+
+        if(
+          x>=0&&x<4&&
+          y>=0&&y<4&&
+          !seen.has(t)&&
+          match(layout[s],layout[t],dx,dy)
+        ){
+          seen.add(t);
+          g.push(t);
+        }
+      }
+    }
+
+    out.push(g);
+  }
+
+  return out;
+}
+
+/* RENDERING */
+
+function updateDecks(){
+  [...decks.children].forEach((d,i)=>{
+    const count=queues[i].length;
+
+    d.querySelector('.count').textContent=count;
+
+    d.classList.toggle(
+      'empty',count===0
+    );
+  });
+}
+
+function updateStatus(){
+  status.textContent=`Tamamlanan: ${done}/${TOTAL}`;
+
+  [...progress.children].forEach((dot,i)=>{
+    dot.classList.toggle('filled',i<done);
+  });
+}
+
+function createTile(id,p){
+  const n=document.createElement('div');
+
+  n.className='tile';
+  n.dataset.id=id;
+
+  n.style.backgroundImage=image(id);
+  n.style.backgroundPosition=position(id);
+  n.style.transition='none';
+  n.style.transform=transform(p);
+
+  board.append(n);
+  nodes.set(id,n);
+
+  return n;
+}
+
+/* VISUAL JOIN EFFECT */
+
+function glowTile(id){
+  const n=nodes.get(id);
+
+  if(!n)return;
+
+  n.classList.remove('join-glow');
+
+  void n.offsetWidth;
+
+  n.classList.add('join-glow');
+
+  n.addEventListener('animationend',()=>{
+    n.classList.remove('join-glow');
+  },{once:true});
+}
+
+function updateBorders(){
+  const currentConnections=new Set();
+  const glowIds=new Set();
+
+  for(const [id,n] of nodes){
+    n.style.border='1px solid #ffffff55';
+    n.style.borderRadius='4px';
+  }
+
+  for(const g of groups()){
+    if(g.length<2)continue;
+
+    for(const p of g){
+      const id=a[p];
+      const n=nodes.get(id);
+
+      if(
+        !n||
+        moving.has(id)||
+        hidden.has(id)
+      )continue;
+
+      const connected=t=>
+        g.includes(t)&&
+        !moving.has(a[t])&&
+        !hidden.has(a[t]);
+
+      const t=connected(p-4);
+      const b=connected(p+4);
+      const l=p%4>0&&connected(p-1);
+      const r=p%4<3&&connected(p+1);
+
+      if(t)n.style.borderTop='0';
+      if(b)n.style.borderBottom='0';
+      if(l)n.style.borderLeft='0';
+      if(r)n.style.borderRight='0';
+
+      n.style.borderRadius=
+        `${t||l?0:4}px ${t||r?0:4}px `+
+        `${b||r?0:4}px ${b||l?0:4}px`;
+
+      const neighbors=[];
+
+      if(r)neighbors.push(p+1);
+      if(b)neighbors.push(p+4);
+
+      for(const q of neighbors){
+        const other=a[q];
+
+        const key=
+          Math.min(id,other)+':'+
+          Math.max(id,other);
+
+        currentConnections.add(key);
+
+        if(!previousConnections.has(key)){
+          glowIds.add(id);
+          glowIds.add(other);
+        }
+      }
+    }
+  }
+
+  previousConnections=currentConnections;
+
+  glowIds.forEach(glowTile);
+}
+
+function render(duration=180){
+  for(const [id,n] of nodes){
+    if(!a.includes(id)){
+      n.remove();
+      nodes.delete(id);
+    }
+  }
+
+  for(let p=0;p<N;p++){
+    const id=a[p];
+
+    if(id==null)continue;
+
+    let n=nodes.get(id);
+
+    if(!n)n=createTile(id,p);
+
+    if(!moving.has(id)){
+      n.style.transition=
+        `transform ${duration}ms ease-in-out`;
+
+      n.style.transform=transform(p);
+      n.style.zIndex=1;
+    }
+
+    n.style.visibility=
+      hidden.has(id)?'hidden':'visible';
+  }
+
+  updateBorders();
+  updateDecks();
+  updateStatus();
+}
+
+/* ANIMATION ENGINE */
+
+function animate(el,styles,duration,easing){
+  return new Promise(resolve=>{
+    let finished=false;
+    let timer;
+
+    function finish(){
+      if(finished)return;
+
+      finished=true;
+
+      clearTimeout(timer);
+
+      el.removeEventListener(
+        'transitionend',end
+      );
+
+      resolve();
+    }
+
+    function end(e){
+      if(
+        e.target===el&&
+        e.propertyName==='transform'
+      ){
+        finish();
+      }
+    }
+
+    el.addEventListener(
+      'transitionend',end
+    );
+
+    el.style.transition=
+      `transform ${duration}ms ${easing}`;
+
+    void el.offsetWidth;
+
+    timer=setTimeout(
+      finish,duration+60
+    );
+
+    Object.assign(el.style,styles);
+  });
+}
+
+/* INDEPENDENT CARD GRAVITY */
+
+async function fallCard(from,to){
+  const id=a[from];
+
+  if(id==null||a[to]!=null)return;
+
+  const n=nodes.get(id);
+
+  if(!n)return;
+
+  const distance=(to-from)/4;
+
+  moving.add(id);
+
+  n.style.transition='none';
+  n.style.transform=transform(from);
+  n.style.zIndex=15;
+
+  a[from]=null;
+  a[to]=id;
+
+  updateBorders();
+
+  const duration=Math.round(
+    FALL_MS*Math.sqrt(distance)
+  );
+
+  await animate(
+    n,
+    {transform:transform(to)},
+    duration,
+    'cubic-bezier(.45,.05,.85,1)'
+  );
+
+  n.style.transition='none';
+  n.style.transform=transform(to);
+  n.style.zIndex=1;
+
+  moving.delete(id);
+
+  updateBorders();
+}
+
+async function settleColumn(col){
+  for(let row=2;row>=0;row--){
+    const from=row*4+col;
+
+    if(a[from]==null)continue;
+
+    let to=from;
+
+    while(
+      to<12&&
+      a[to+4]==null
+    ){
+      to+=4;
+    }
+
+    if(to===from)continue;
+
+    await fallCard(from,to);
+
+    await wait(CARD_GAP);
+  }
+}
+
+/* CLOSED CARD FLIGHT */
+
+function createFlight(id,col){
+  const tile=nodes.get(id);
+
+  const from=decks.children[col]
+    .getBoundingClientRect();
+
+  const to=tile.getBoundingClientRect();
+
+  const el=document.createElement('div');
+
+  el.className='flight';
+
+  Object.assign(el.style,{
+    left:from.left+'px',
+    top:from.top+'px',
+    width:to.width+'px',
+    height:to.height+'px'
+  });
+
+  const inner=document.createElement('div');
+  inner.className='flight-inner';
+
+  const back=document.createElement('div');
+  back.className='back';
+  back.textContent='✿';
+
+  const face=document.createElement('div');
+  face.className='face';
+
+  face.style.backgroundImage=image(id);
+  face.style.backgroundPosition=position(id);
+
+  inner.append(back,face);
+  el.append(inner);
+
+  document.body.append(el);
+
+  return {
+    el,inner,tile,id,from,to
+  };
+}
+
+async function landFlight(f){
+  await animate(
+    f.el,
+    {
+      transform:
+        `translate(${f.to.left-f.from.left}px,`+
+        `${f.to.top-f.from.top}px)`
+    },
+    DEAL_MS,
+    'cubic-bezier(.45,.05,.85,1)'
+  );
+}
+
+async function flipFlight(f){
+  try{
+    await animate(
+      f.inner,
+      {transform:'rotateY(180deg)'},
+      FLIP_MS,
+      'ease-in-out'
+    );
+
+    hidden.delete(f.id);
+
+    f.tile.style.visibility='visible';
+
+    updateBorders();
+
+  }finally{
+    f.el.remove();
+  }
+}
+
+/* STRICT COLUMN DELIVERY */
+
+function reserveCard(col){
+
+  if(a[col]!=null)return null;
+
+  if(!queues[col].length)return null;
+
+  let p=col;
+
+  while(
+    p<12&&
+    a[p+4]==null
+  ){
+    p+=4;
+  }
+
+  if(a[p]!=null)return null;
+
+  const id=queues[col].shift();
+
+  a[p]=id;
+
+  hidden.add(id);
+
+  const n=createTile(id,p);
+
+  n.style.visibility='hidden';
+
+  updateDecks();
+
+  return {id,p,col};
+}
+
+/* INITIAL FAST DEAL */
+
+async function initialDeal(){
+  const flights=[];
+
+  for(let row=3;row>=0;row--){
+    for(let col=0;col<4;col++){
+      const card=reserveCard(col);
+
+      if(!card)continue;
+
+      const f=createFlight(
+        card.id,col
+      );
+
+      flights.push({
+        flight:f,
+        row:card.p>>2,
+        col
+      });
+
+      f.landing=landFlight(f);
+
+      await wait(35);
+    }
+
+    await wait(INITIAL_GAP);
+  }
+
+  await Promise.all(
+    flights.map(x=>x.flight.landing)
+  );
+
+  const flips=[];
+
+  flights.sort((x,y)=>
+    y.row-x.row||x.col-y.col
+  );
+
+  for(const item of flights){
+    flips.push(
+      flipFlight(item.flight)
+    );
+
+    await wait(25);
+  }
+
+  await Promise.all(flips);
+
+  render(0);
+}
+
+/* INDEPENDENT COLUMN PROCESS */
+
+async function processColumn(col,delay=0){
+  await wait(delay);
+
+  await settleColumn(col);
+
+  const flips=[];
+
+  while(
+    a[col]==null&&
+    queues[col].length
+  ){
+    const card=reserveCard(col);
+
+    if(!card)break;
+
+    const f=createFlight(
+      card.id,col
+    );
+
+    await landFlight(f);
+
+    flips.push(flipFlight(f));
+
+    await wait(CARD_GAP);
+  }
+
+  await Promise.all(flips);
+}
+
+async function processBoard(){
+  await Promise.all(
+    [0,1,2,3].map(col=>
+      processColumn(
+        col,col*COLUMN_GAP
+      )
+    )
+  );
+
+  render(0);
+}
+
+/* BOARD VALIDATION */
+
+function hasFloatingCards(){
+  for(let p=0;p<12;p++){
+    if(
+      a[p]!=null&&
+      a[p+4]==null
+    ){
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function hasAvailableDelivery(){
+  for(let col=0;col<4;col++){
+    if(
+      a[col]==null&&
+      queues[col].length
+    ){
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function needsGravity(){
+  return (
+    hasFloatingCards()||
+    hasAvailableDelivery()
+  );
+}
+
+function hasFullSet(){
+  for(let f=0;f<TOTAL;f++){
+    const ids=[
+      f*4,
+      f*4+1,
+      f*4+2,
+      f*4+3
+    ];
+
+    if(ids.every(id=>a.includes(id))){
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/* GROUP MOVEMENT */
+
+function proposal(g,dx,dy){
+  const m=new Map();
+  const targets=new Set();
+
+  for(const p of g){
+    const x=p%4+dx;
+    const y=(p>>2)+dy;
+
+    if(
+      x<0||x>3||
+      y<0||y>3
+    )return null;
+
+    const t=y*4+x;
+
+    m.set(p,t);
+    targets.add(t);
+  }
+
+  const b=a.slice();
+
+  for(const [p,t] of m){
+    b[t]=a[p];
+  }
+
+  for(const p of m.keys()){
+    if(!targets.has(p)){
+      let t=p;
+
+      while(m.has(t)){
+        t=m.get(t);
+      }
+
+      b[p]=a[t];
+    }
+  }
+
+  return b;
+}
+
+/* ROYAL COMBO MESSAGE */
+
+function comboMessage(){
+  if(combo===1)return 'Güzel!';
+  if(combo===2)return 'Harika!';
+  if(combo===3)return 'Muhteşem!';
+
+  return 'İnanılmaz!';
+}
+
+function showCombo(cx,cy,height){
+  const el=document.createElement('div');
+
+  el.className='combo';
+
+  el.style.left=cx+'px';
+
+  el.style.top=
+    Math.max(15,cy-height*.68-30)+'px';
+
+  el.textContent=comboMessage();
+
+  if(combo>1){
+    const small=document.createElement('small');
+
+    small.textContent='COMBO ×'+combo;
+
+    el.append(small);
+  }
+
+  document.body.append(el);
+
+  return el;
+}
+
+/* PHOTO COMPLETION */
+
+async function celebrate(g){
+  combo++;
+
+  const p=Math.min(...g);
+  const tile=nodes.get(a[p]);
+
+  const r=tile.getBoundingClientRect();
+  const br=board.getBoundingClientRect();
+
+  const width=r.width*2;
+  const height=r.height*2;
+
+  const cx=br.left+br.width/2;
+  const cy=br.top+br.height/2;
+
+  const el=document.createElement('div');
+
+  el.className='completion';
+
+  Object.assign(el.style,{
+    left:r.left+'px',
+    top:r.top+'px',
+    width:width+'px',
+    height:height+'px',
+    backgroundImage:image(a[p])
+  });
+
+  el.style.setProperty(
+    '--dx',
+    (cx-r.left-width/2)+'px'
+  );
+
+  el.style.setProperty(
+    '--dy',
+    (cy-r.top-height/2)+'px'
+  );
+
+  for(const s of g){
+    nodes.get(a[s]).style.visibility='hidden';
+  }
+
+  document.body.append(el);
+
+  const message=showCombo(
+    cx,cy,height
+  );
+
+  const stars=[];
+
+  for(let i=0;i<18;i++){
+    const s=document.createElement('div');
+
+    const angle=i*Math.PI*2/18;
+
+    const radius=i%2?.8:.65;
+
+    s.className='spark';
+    s.textContent=i%3?'✦':'✧';
+
+    s.style.left=cx+'px';
+    s.style.top=cy+'px';
+
+    s.style.fontSize=
+      (i%3===0?14:22)+'px';
+
+    s.style.setProperty(
+      '--sx',
+      Math.cos(angle)*width*radius+'px'
+    );
+
+    s.style.setProperty(
+      '--sy',
+      Math.sin(angle)*height*radius+'px'
+    );
+
+    s.style.animationDelay=
+      (150+(i%3)*50)+'ms';
+
+    document.body.append(s);
+
+    stars.push(s);
+  }
+
+  status.textContent=comboMessage();
+
+  await wait(COMPLETE_MS);
+
+  el.remove();
+  message.remove();
+
+  stars.forEach(s=>s.remove());
+}
+
+/* REMOVE COMPLETED PHOTO */
+
+async function removeCompleted(g){
+  await celebrate(g);
+
+  for(const p of g){
+    const id=a[p];
+    const n=nodes.get(id);
+
+    if(n)n.remove();
+
+    nodes.delete(id);
+    hidden.delete(id);
+    moving.delete(id);
+
+    a[p]=null;
+  }
+
+  done++;
+
+  updateStatus();
+  updateBorders();
+
+  await frame();
+}
+
+/* GAME LOOP */
+
+async function resolve(){
+  setBusy(true);
+
+  combo=0;
+
+  try{
+    while(true){
+
+      const complete=groups().find(
+        g=>g.length===4
+      );
+
+      if(complete){
+        await removeCompleted(complete);
+
+        await processBoard();
+
+        continue;
+      }
+
+      if(needsGravity()){
+        await processBoard();
+
+        continue;
+      }
+
+      break;
+    }
+
+    if(done===TOTAL){
+      status.textContent=
+        'Tebrikler! Tüm fotoğraflar tamamlandı.';
+
+    }else if(!hasFullSet()){
+      status.textContent=
+        'Tamamlanan: '+done+'/'+TOTAL+
+        ' · Desteler için yer aç';
+    }
+
+  }catch(error){
+    status.textContent=
+      'Motor hatası: '+error.message;
+
+  }finally{
+    setBusy(false);
+  }
+}
+
+/* TOUCH DRAG */
+
+board.addEventListener('pointerdown',e=>{
+  if(
+    busy||
+    drag||
+    e.target.dataset.id===undefined
+  )return;
+
+  const p=a.indexOf(
+    Number(e.target.dataset.id)
+  );
+
+  const g=groups().find(
+    g=>g.includes(p)
+  );
+
+  if(!g)return;
+
+  drag={
+    g,
+    x:e.clientX,
+    y:e.clientY,
+    id:e.pointerId
+  };
+
+  board.setPointerCapture(
+    e.pointerId
+  );
+
+  for(const p of g){
+    const n=nodes.get(a[p]);
+
+    n.style.transition='none';
+    n.style.zIndex=20;
+  }
+});
+
+board.addEventListener('pointermove',e=>{
+  if(
+    !drag||
+    drag.id!==e.pointerId
+  )return;
+
+  const dx=e.clientX-drag.x;
+  const dy=e.clientY-drag.y;
+
+  for(const p of drag.g){
+    nodes.get(a[p]).style.transform=
+      `translate(calc(${p%4*100}% + ${dx}px),`+
+      `calc(${(p>>2)*100}% + ${dy}px))`;
+  }
+});
+
+board.addEventListener('pointerup',async e=>{
+  if(
+    !drag||
+    drag.id!==e.pointerId
+  )return;
+
+  const r=board.getBoundingClientRect();
+
+  const dx=Math.round(
+    (e.clientX-drag.x)/(r.width/4)
+  );
+
+  const dy=Math.round(
+    (e.clientY-drag.y)/(r.height/4)
+  );
+
+  const b=proposal(
+    drag.g,dx,dy
+  );
+
+  drag=null;
+
+  if(!b||(dx===0&&dy===0)){
+    render(180);
+    return;
+  }
+
+  a=b;
+
+  setBusy(true);
+
+  render(180);
+
+  await wait(210);
+
+  await resolve();
+});
+
+function cancelDrag(){
+  if(!drag)return;
+
+  drag=null;
+
+  render();
+}
+
+board.addEventListener(
+  'pointercancel',cancelDrag
+);
+
+board.addEventListener(
+  'lostpointercapture',cancelDrag
+);
+
+/* PRELOAD */
+
+async function preload(){
+  await Promise.all(
+    photos.map(src=>
+      new Promise((resolve,reject)=>{
+        const img=new Image();
+
+        img.onload=resolve;
+
+        img.onerror=()=>
+          reject(new Error(src));
+
+        img.src=src;
+      })
+    )
+  );
+}
+
+/* START */
+
+async function start(){
+  setBusy(true);
+
+  updateDecks();
+
+  try{
+    await preload();
+
+    await initialDeal();
+
+    await resolve();
+
+  }catch(error){
+    status.textContent=
+      'Görsel veya motor hatası: '+
+      error.message;
+
+    setBusy(false);
+  }
+}
+
+start();
+</script>
+
+
+<div id="royal12Modal" hidden>
+  <section id="royal12Panel" role="dialog" aria-modal="true" aria-labelledby="royal12Title">
+    <button type="button" id="royal12Close" aria-label="Kapat">×</button>
+    <h2 id="royal12Title">AYARLAR</h2>
+    <div class="royal12Options">
+      <button disabled><span>♫</span>Müzik</button>
+      <button disabled><span>◖))</span>Ses</button>
+      <button disabled><span>▯</span>Titreşim</button>
+    </div>
+    <p class="royal12Note">Ses ve ana menü sonraki sürümlerde etkinleşecek.</p>
+    <button type="button" class="royal12Action" id="royal12Restart">Yeniden Başlat</button>
+    <button type="button" class="royal12Action" disabled>Ana Menü</button>
+    <button type="button" class="royal12Action" id="royal12Continue">Oyuna Dön</button>
+    <div class="royal12Version">BLOOM 12.0 · ALPHA 12</div>
+  </section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const modal=document.getElementById('royal12Modal');
+  const opener=document.getElementById('royal12Open');
+  const originalRestart=document.getElementById('restart');
+  const restartAction=document.getElementById('royal12Restart');
+  const closeButton=document.getElementById('royal12Close');
+  function sync(){opener.disabled=originalRestart.disabled;restartAction.disabled=originalRestart.disabled;}
+  function close(){modal.hidden=true;opener.focus();}
+  opener.addEventListener('click',function(){
+    if(originalRestart.disabled)return;
+    modal.hidden=false;
+    closeButton.focus();
+  });
+  closeButton.addEventListener('click',close);
+  document.getElementById('royal12Continue').addEventListener('click',close);
+  restartAction.addEventListener('click',function(){
+    if(!originalRestart.disabled)originalRestart.click();
+  });
+  modal.addEventListener('click',function(e){if(e.target===modal)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)close();});
+  new MutationObserver(sync).observe(originalRestart,{attributes:true,attributeFilter:['disabled']});
+  sync();
+})();
+</script>
+
+</body>
+</html>

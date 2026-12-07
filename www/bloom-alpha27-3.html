@@ -1,0 +1,2672 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>BLOOM 12 Alpha 24.3</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+:root{
+  --gold:#e6c783;
+  --navy:#101e35;
+  --light:#fff0c8;
+}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 50% 0%,#344f72,transparent 55%),
+    linear-gradient(160deg,#142842,#080f20);
+  color:var(--gold);
+  font-family:system-ui,sans-serif;
+  text-align:center;
+  min-height:100dvh;
+  padding:0 0 24px;
+  overscroll-behavior:none;
+}
+
+/* ROYAL HEADER */
+
+#royalHeader{
+  position:relative;
+  z-index:150;
+  padding-top:env(safe-area-inset-top);
+  background:linear-gradient(#344f72,#203653);
+  border-bottom:2px solid #d5b477;
+  box-shadow:0 4px 10px #0005;
+}
+.toolbar{
+  width:min(94vw,430px,51dvh);
+  height:66px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  align-items:center;
+}
+.toolbar-left{
+  display:flex;
+  justify-content:flex-start;
+}
+.toolbar-right{
+  display:flex;
+  justify-content:flex-end;
+  gap:4px;
+}
+.toolbar-icon{
+  width:42px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  color:#ffe4a4;
+}
+.toolbar-icon svg{
+  width:28px;
+  height:28px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.toolbar-right .toolbar-icon{
+  opacity:.5;
+}
+.level-label{
+  font-size:11px;
+  letter-spacing:2px;
+}
+.level-number{
+  font-family:Georgia,serif;
+  font-size:31px;
+  line-height:35px;
+  color:#fff0c8;
+}
+
+/* ORIGINAL GAME DIMENSIONS */
+
+#game{
+  width:min(94vw,430px,51dvh);
+  margin:-30px auto 0;
+}
+#decks{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:7px;
+  margin-bottom:15px;
+}
+.deck,.back{
+  background:
+    repeating-linear-gradient(45deg,transparent 0 8px,#d5b4770c 8px 9px),
+    repeating-linear-gradient(-45deg,transparent 0 8px,#d5b4770c 8px 9px),
+    radial-gradient(ellipse at 50% 25%,#385478,#142741 65%,#0d192c);
+  border:2px solid #d5b477;
+  border-radius:7px;
+  color:#ffe4a4;
+  position:relative;
+  text-shadow:0 2px 4px #0008,0 0 12px #e8c77f44;
+}
+.deck:before,.back:before{
+  content:'';
+  position:absolute;
+  inset:5px;
+  border:1px solid #d5b47799;
+  border-radius:4px;
+  pointer-events:none;
+}
+.deck:after,.back:after{
+  content:'';
+  position:absolute;
+  width:48%;
+  aspect-ratio:1;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) rotate(45deg);
+  border:1px solid #d5b47766;
+  pointer-events:none;
+}
+.deck{
+  aspect-ratio:3/3.6;
+  display:grid;
+  place-items:center;
+  position:relative;
+  font-size:30px;
+  box-shadow:
+    inset 0 0 14px #0005,
+    0 3px 0 #14273f,
+    0 4px 0 #c5a46a,
+    0 6px 0 #14273f,
+    0 7px 0 #927344,
+    0 10px 12px #0005;
+}
+.deck.empty{
+  opacity:.22;
+  box-shadow:none;
+}
+.count{
+  position:absolute;
+  bottom:5px;
+  right:5px;
+  z-index:2;
+  font-size:11px;
+  font-weight:700;
+  background:#101d31;
+  border:1px solid #c5a46a88;
+  color:#ffe7b0;
+  padding:2px 6px;
+  border-radius:8px;
+}
+#board{
+  position:relative;
+  width:100%;
+  aspect-ratio:3/4;
+  border:2px solid #d5b477;
+  border-radius:8px;
+  background-color:#0d192c;
+  background-image:
+    linear-gradient(to right,#c7a66b20 1px,transparent 1px),
+    linear-gradient(to bottom,#c7a66b20 1px,transparent 1px);
+  background-size:25% 25%;
+  box-shadow:
+    0 0 0 3px #101c30,
+    0 0 0 4px #b2946055,
+    0 12px 35px #0007,
+    inset 0 0 30px #0004;
+  touch-action:none;
+}
+.tile{
+  position:absolute;
+  left:0;
+  top:0;
+  width:25%;
+  height:25%;
+  background-size:200% 200%;
+  background-repeat:no-repeat;
+  background-origin:border-box;
+  background-clip:border-box;
+  border:1px solid #ffffff55;
+  border-radius:4px;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  transition:transform 180ms ease;
+  will-change:transform;
+}
+.tile.join-glow{
+  animation:joinGlow 420ms ease-out;
+}
+@keyframes joinGlow{
+  0%{filter:brightness(1);}
+  35%{filter:brightness(1.25);}
+  100%{filter:brightness(1);}
+}
+.flight{
+  position:fixed;
+  z-index:100;
+  pointer-events:none;
+  perspective:700px;
+}
+.flight-inner{
+  position:absolute;
+  inset:0;
+  transform-style:preserve-3d;
+  -webkit-transform-style:preserve-3d;
+}
+.flight .back,.flight .face{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.back{
+  display:grid;
+  place-items:center;
+  font-size:30px;
+}
+.face{
+  background-size:200% 200%;
+  transform:rotateY(180deg);
+  border-radius:4px;
+}
+.progress{
+  display:flex;
+  justify-content:center;
+  gap:7px;
+  margin:14px auto 0;
+}
+.progress-dot{
+  width:17px;
+  height:5px;
+  border-radius:5px;
+  background:#c5a46a25;
+  border:1px solid #c5a46a44;
+}
+.progress-dot.filled{
+  background:linear-gradient(90deg,#b58b43,#ffe4a4);
+  box-shadow:0 0 7px #e6c78366;
+}
+#status{
+  min-height:30px;
+  margin:8px 0 5px;
+  font-size:13px;
+  letter-spacing:.5px;
+  color:#e8d4a7;
+}
+button{
+  border:1px solid #ffe2a0;
+  background:linear-gradient(#ffe7af,#d3af69 55%,#b58b43);
+  color:#18304d;
+  border-radius:12px;
+  padding:10px 24px;
+  font-weight:800;
+  box-shadow:0 4px 12px #0004;
+}
+button:disabled{
+  opacity:.4;
+}
+.completion{
+  position:fixed;
+  z-index:200;
+  background-size:100% 100%;
+  border-radius:8px;
+  pointer-events:none;
+  animation:celebrate 1300ms ease-in-out both;
+}
+@keyframes celebrate{
+  0%{
+    transform:scale(1);
+  }
+  25%,65%{
+    transform:translate(var(--dx),var(--dy)) scale(1.18);
+    box-shadow:
+      0 0 15px #fff1b9,
+      0 0 40px #e6c78399,
+      0 0 70px #e6c78344;
+    outline:3px solid #ffe4a4;
+  }
+  100%{
+    transform:translate(var(--dx),var(--dy)) scale(.04);
+    opacity:0;
+  }
+}
+.spark{
+  position:fixed;
+  z-index:210;
+  pointer-events:none;
+  color:#ffe68a;
+  font-size:22px;
+  text-shadow:0 0 8px #ffda76,0 0 16px #ffbf47;
+  animation:sparkle 900ms ease-out both;
+}
+@keyframes sparkle{
+  from{
+    transform:scale(.2);
+    opacity:1;
+  }
+  to{
+    transform:translate(var(--sx),var(--sy)) scale(1.3);
+    opacity:0;
+  }
+}
+.combo{
+  position:fixed;
+  z-index:220;
+  pointer-events:none;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  color:#fff0bb;
+  font-family:Georgia,serif;
+  font-size:clamp(20px,6vw,32px);
+  font-weight:bold;
+  text-shadow:
+    0 2px 4px #000,
+    0 0 12px #d9a84b,
+    0 0 25px #e6c78388;
+  animation:comboShow 1200ms ease-out both;
+}
+.combo small{
+  display:block;
+  font-family:system-ui,sans-serif;
+  font-size:11px;
+  letter-spacing:4px;
+  margin-top:4px;
+}
+@keyframes comboShow{
+  0%{
+    opacity:0;
+    transform:translate(-50%,12px) scale(.8);
+  }
+  20%,70%{
+    opacity:1;
+    transform:translate(-50%,0) scale(1);
+  }
+  100%{
+    opacity:0;
+    transform:translate(-50%,-16px) scale(1);
+  }
+}
+
+/* TEMPORARY TEST CONTROLS */
+
+#progress,#restart{
+  display:none;
+}
+#status{
+  font-size:11px;
+  opacity:.8;
+}
+
+#royal12Open{padding:0;background:none;border:0;box-shadow:none;touch-action:manipulation}
+#royal12Modal[hidden]{display:none}
+#royal12Modal{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:20px;background:#050b16bb}
+#royal12Panel{position:relative;width:min(100%,340px);max-height:90dvh;overflow:auto;padding:28px 20px 20px;border:2px solid #d5b477;border-radius:18px;background:radial-gradient(ellipse at top,#344f72,transparent 70%),linear-gradient(#203653,#101e35);box-shadow:0 15px 50px #0009}
+#royal12Panel h2{font:26px Georgia,serif;letter-spacing:3px;color:#ffe4a4;margin:0 0 24px}
+#royal12Close{position:absolute;right:8px;top:5px;padding:4px 10px;font-size:25px;background:none;border:0;box-shadow:none;color:#ffe4a4}
+.royal12Options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.royal12Options button{padding:12px 3px;background:#203653;color:#ffe4a4;border:1px solid #b99b65;font-size:12px}
+.royal12Options span{display:block;font-size:24px;margin-bottom:6px}
+.royal12Action{display:block;width:100%;margin-top:10px;padding:13px}
+.royal12Version{font-size:10px;letter-spacing:2px;margin-top:20px}
+.royal12Note{font-size:11px;opacity:.8}
+
+
+#royal13Hint{padding:0;background:none;border:0;box-shadow:none;opacity:1;touch-action:manipulation}
+#royal13Hint:disabled{opacity:.35}
+.tile.royal13Glow{animation:royal13Pulse .55s ease-in-out 4 alternate;z-index:8!important}
+@keyframes royal13Pulse{from{box-shadow:inset 0 0 0 2px #e6c783;filter:brightness(1)}to{box-shadow:inset 0 0 0 4px #fff0ad,0 0 14px #ffd36a;filter:brightness(1.35)}}
+#royal15Complete{padding:0;background:none;border:0;box-shadow:none;opacity:1;touch-action:manipulation}
+#royal15Complete:disabled{opacity:.35}
+
+#victory16[hidden],#photo16[hidden]{display:none}
+#victory16{position:fixed;inset:0;z-index:400;background:radial-gradient(ellipse at top,#344f72,#101e35 65%,#080f20);overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px 55px;animation:v16fade .6s both}
+#victory16 main{width:min(100%,430px);margin:auto}
+.v16fan{height:190px;position:relative;margin:12px auto 0;width:280px}
+.v16card{position:absolute;left:104px;top:8px;width:72px;height:120px;transform-origin:50% 95%;border:2px solid #d5b477;border-radius:7px;background:linear-gradient(145deg,#344f72,#101e35);box-shadow:0 3px 8px #0008;display:grid;place-items:center;font-size:32px;animation:v16fan .7s both}
+.v16card:before{content:'';position:absolute;inset:6px;border:1px solid #b99b65;border-radius:4px}
+.v16ribbon{position:absolute;top:116px;left:5px;right:5px;background:linear-gradient(#ffe4a4,#b58b43);color:#142842;font:bold 29px Georgia;padding:14px 0;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);animation:v16fade .7s .4s both}
+.v16stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:24px 0 30px}
+.v16stats div{border:1px solid #b99b65;border-radius:12px;background:#203653;padding:12px 4px;font-size:13px}
+.v16stats strong{display:block;font: bold 24px Georgia;color:#ffe4a4;margin-top:8px;font-variant-numeric:tabular-nums}
+#v16next{width:100%;padding:15px;font-size:18px}
+#v16gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:12px}
+#v16gallery button{padding:0;border:1px solid #d5b477;border-radius:5px;overflow:hidden;background:#203653}
+#v16gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+#photo16{position:fixed;inset:0;z-index:600;background:#050b16ed;display:grid;place-items:center;padding:24px}
+#photo16 img{max-width:100%;max-height:82dvh;object-fit:contain;border:2px solid #d5b477;border-radius:8px}
+#photo16 button{position:absolute;right:15px;top:max(15px,env(safe-area-inset-top))}
+.v16confetti{position:fixed;z-index:410;pointer-events:none;color:#e6c783;animation:v16fall 2s ease-out both}
+@keyframes v16fade{from{opacity:0}to{opacity:1}}
+@keyframes v16fan{from{opacity:0;transform:translateY(35px) rotate(0)}to{opacity:1;transform:rotate(var(--angle))}}
+@keyframes v16fall{from{opacity:1;transform:translateY(-30px) rotate(0)}to{opacity:0;transform:translateY(85dvh) rotate(500deg)}}
+
+#home17[hidden]{display:none}
+#home17{position:fixed;inset:0;z-index:450;overflow:auto;background:radial-gradient(ellipse at 50% 15%,#344f72,#142842 45%,#080f20);padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center}
+#home17 main{width:min(100%,360px);margin:auto}
+#home17 h1{font:400 42px Georgia;letter-spacing:8px;color:#ffe4a4;margin:15px 0 8px}
+.home17ornament{color:#d5b477;letter-spacing:4px}
+.home17fan{position:relative;width:250px;height:195px;margin:20px auto}
+.home17card{position:absolute;left:77px;top:12px;width:96px;height:142px;border:2px solid #d5b477;border-radius:8px;background:linear-gradient(145deg,#344f72,#101e35);box-shadow:0 6px 18px #0008;display:grid;place-items:center;font-size:36px;transform:rotate(var(--angle));transform-origin:50% 90%}
+.home17card:before{content:'';position:absolute;inset:7px;border:1px solid #b99b65;border-radius:4px}
+.home17card:after{content:'';position:absolute;width:43px;height:43px;border:1px solid #b99b65;transform:rotate(45deg)}
+#home17Play{width:100%;padding:16px;font-size:24px}
+#home17Play small{display:block;font-size:12px;margin-top:4px}
+#home17Album{width:100%;margin-top:14px;background:#203653;color:#ffe4a4;border:1px solid #b99b65;padding:16px}
+#home17Album small{display:block;font-size:11px;margin-top:6px}
+#home17Settings{background:none;color:#e6c783;border:0;box-shadow:none;margin:18px 0;font-size:16px}
+.home17version{font-size:10px;letter-spacing:2px;opacity:.7}
+#decks{grid-template-columns:repeat(var(--grid,4),1fr)}#board{background-size:calc(100% / var(--grid,4)) calc(100% / var(--grid,4))}.tile{width:calc(100% / var(--grid,4));height:calc(100% / var(--grid,4))}#v16gallery{grid-template-columns:repeat(6,1fr)}</style>
+<style>.royal12Options small{display:block;margin-top:6px;font-size:10px}.royal12Options button[aria-pressed="true"]{border-color:#ffe4a4;background:#344f72}.royal12Options button[aria-pressed="false"]{opacity:.65}</style></head>
+
+<body>
+<section id="home17" hidden aria-label="Ana menü"><div class="royal263frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main><div class="home17ornament">✦ ─── ✿ ─── ✦</div><h1>BLOOM</h1><div class="home17fan"><div class="home17card" style="--angle:-22deg">✿</div><div class="home17card" style="--angle:22deg">✿</div><div class="home17card" style="--angle:0deg">✿</div></div><button id="home17Play" aria-label="Oyna">OYNA<small>Seviye 1</small></button><button id="home17Album" aria-label="Sophia’nın Hayatı">Sophia’nın Hayatı<small>0 / 150 fotoğraf</small></button><button id="home17Settings" aria-label="Ayarlar">⚙ Ayarlar</button><div class="home17version">BLOOM 12.0 · ALPHA 27.3</div></main></section>
+
+<header id="royalHeader">
+  <div class="toolbar">
+
+    <div class="toolbar-left">
+      <button type="button" id="royal12Open" class="toolbar-icon" aria-label="Ayarlar">
+        <svg viewBox="0 0 24 24">
+          <path d="M10 2h4l1 3 3 1 3 3-1 3 1 3-3 3-3 1-1 3h-4l-1-3-3-1-3-3 1-3-1-3 3-3 3-1z"/>
+          <circle cx="12" cy="12" r="3.5"/>
+        </svg>
+      </button>
+    </div>
+
+    <div>
+      <div class="level-label">SEVİYE</div>
+      <div class="level-number">1</div>
+    </div>
+
+    <div class="toolbar-right">
+      <button type="button" class="toolbar-icon" id="royal15Complete" aria-label="Fotoğrafı tamamla">
+        <svg viewBox="0 0 24 24">
+          <path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>
+        </svg>
+      </button>
+
+      <button type="button" class="toolbar-icon" id="royal13Hint" aria-label="İpucu">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 18h6 M10 22h4 M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7z"/>
+        </svg>
+      </button>
+    </div>
+
+  </div>
+</header>
+
+<div id="game">
+  <div id="decks"></div>
+  <div id="board"></div>
+  <div class="progress" id="progress"></div>
+  <div id="status">Hazırlanıyor...</div>
+  <button id="restart" disabled>Yeni deneme</button>
+<div id="ad24Banner" hidden>TEST BANNER · Gerçek reklam değil</div>
+</div>
+
+<script>
+'use strict';
+
+/*
+ BLOOM 12.0 ALPHA 7
+
+ Royal Edition visual upgrade
+ Alpha 6 gameplay preserved
+ Independent column gravity
+ Fixed deck queues
+ Original animation timings
+*/
+
+const DEAL_MS=300;
+const FLIP_MS=200;
+const FALL_MS=180;
+const COMPLETE_MS=1300;
+const CARD_GAP=65;
+const COLUMN_GAP=35;
+const INITIAL_GAP=95;
+
+const PROGRESS19='bloom.alpha19.level';
+let savedLevel=1;
+try{const v=Number(localStorage.getItem(PROGRESS19));if(Number.isSafeInteger(v)&&v>=1&&v<100000000)savedLevel=v;}catch(e){}
+const LEVEL=savedLevel;
+// Alpha 23.1: deterministic level lengths, with migration from earlier saves.
+const LEVEL_PLAN=[[4,5],[4,7],[4,6],[4,8],[5,10],[4,6],[4,9],[5,12],[4,8],[5,15]];
+const PLAN_SUM=LEVEL_PLAN.reduce((n,p)=>n+p[1],0);
+const PLAN_KEY='bloom.alpha231.origin';
+let origin={level:LEVEL,offset:(LEVEL-1)*6+Math.floor((LEVEL-1)/5)*3};
+try{
+  const saved=JSON.parse(localStorage.getItem(PLAN_KEY)||'null');
+  if(saved&&Number.isSafeInteger(saved.level)&&saved.level>=1&&saved.level<=LEVEL&&Number.isSafeInteger(saved.offset)&&saved.offset>=0)origin=saved;
+  else localStorage.setItem(PLAN_KEY,JSON.stringify(origin));
+}catch(e){}
+function planPrefix(n){return Math.floor(n/10)*PLAN_SUM+LEVEL_PLAN.slice(0,n%10).reduce((v,p)=>v+p[1],0);}
+const plan=LEVEL_PLAN[(LEVEL-1)%10];
+const SIZE=plan[0];
+const PHOTO_CURSOR=origin.offset+planPrefix(LEVEL-1)-planPrefix(origin.level-1);
+const PHOTO_OFFSET=PHOTO_CURSOR%150;
+document.querySelector('.level-number').textContent=LEVEL;
+document.querySelector('#home17Play small').textContent='Seviye '+LEVEL;
+const N=SIZE*SIZE;
+const TOTAL=plan[1];
+document.documentElement.style.setProperty('--grid',SIZE);
+
+const board=document.querySelector('#board');
+const decks=document.querySelector('#decks');
+const status=document.querySelector('#status');
+const restart=document.querySelector('#restart');
+const progress=document.querySelector('#progress');
+
+const wait=ms=>new Promise(
+  r=>setTimeout(r,ms)
+);
+
+const frame=()=>new Promise(
+  r=>requestAnimationFrame(r)
+);
+
+const photos=Array.from({length:TOTAL},(_,i)=>
+  'assets/bloom10/bloom_'+
+  String((PHOTO_OFFSET+i)%150+1).padStart(3,'0')+
+  '.webp'
+);
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* INITIAL DISTRIBUTION */
+
+let a=Array(N).fill(null);
+
+// Alpha 23: preserve the original photo sequence and deck membership.
+const DIFFICULTY=LEVEL<=5?'Kolay':LEVEL<=15?'Normal':LEVEL<=30?'Orta':LEVEL<=50?'Zor':'İleri';
+document.querySelector('.level-label').textContent='SEVİYE';
+function initialDistribution(){
+  const ids=Array.from({length:N},(_,i)=>i);
+  if(LEVEL>30)return shuffle(ids);
+  // Place complete photo sets in neighboring 2x2 regions before scrambling.
+  const layout=Array(N).fill(null);
+  let id=0;
+  for(let y=0;y+1<SIZE;y+=2)for(let x=0;x+1<SIZE;x+=2){
+    const p=y*SIZE+x;
+    for(const q of [p,p+1,p+SIZE,p+SIZE+1])layout[q]=id++;
+  }
+  for(let p=0;p<N;p++)if(layout[p]===null)layout[p]=id++;
+  // Deal order is bottom to top. Scramble by swaps, not by changing IDs.
+  const deal=[];
+  for(let y=SIZE-1;y>=0;y--)for(let x=0;x<SIZE;x++)deal.push(layout[y*SIZE+x]);
+  const swaps=LEVEL<=5?Math.ceil(N*.65):LEVEL<=15?N:Math.ceil(N*1.8);
+  for(let i=0;i<swaps;i++){
+    const p=Math.floor(Math.random()*N);
+    let q=Math.floor(Math.random()*(N-1));if(q>=p)q++;
+    [deal[p],deal[q]]=[deal[q],deal[p]];
+  }
+  return deal;
+}
+const initial=initialDistribution();
+
+const remaining=shuffle(
+  Array.from({length:TOTAL*4-N},(_,i)=>i+N)
+);
+
+const queues=Array.from(
+  {length:SIZE},()=>[]
+);
+
+for(let p=0;p<N;p++){
+  queues[p%SIZE].push(initial[p]);
+}
+
+remaining.forEach((id,i)=>{
+  queues[i%SIZE].push(id);
+});
+
+let nodes=new Map();
+let hidden=new Set();
+let moving=new Set();
+
+let busy=true;
+let drag=null;
+let done=0;
+
+/* VISUAL STATE ONLY */
+
+let combo=0;
+let previousConnections=new Set();
+
+restart.onclick=()=>location.reload();
+
+for(let i=0;i<SIZE;i++){
+  const d=document.createElement('div');
+
+  d.className='deck';
+  d.innerHTML='✿<span class="count"></span>';
+
+  decks.append(d);
+}
+
+for(let i=0;i<TOTAL;i++){
+  const dot=document.createElement('span');
+
+  dot.className='progress-dot';
+
+  progress.append(dot);
+}
+
+function setBusy(value){
+  busy=value;
+  restart.disabled=value;
+}
+
+function image(id){
+  return 'url("'+photos[id>>2]+'")';
+}
+
+function position(id){
+  return `${id%2*100}% ${((id%4)>>1)*100}%`;
+}
+
+function transform(p){
+  return `translate(${p%SIZE*100}%,${(Math.floor(p/SIZE))*100}%)`;
+}
+
+/* MATCHING */
+
+function match(x,y,dx,dy){
+  return x!=null&&y!=null&&
+    (x>>2)===(y>>2)&&
+    y%2-x%2===dx&&
+    ((y%4)>>1)-((x%4)>>1)===dy;
+}
+
+function groups(layout=a){
+  const seen=new Set();
+  const out=[];
+
+  for(let p=0;p<N;p++){
+    if(layout[p]==null||seen.has(p))continue;
+
+    const g=[p];
+
+    seen.add(p);
+
+    for(const s of g){
+      for(const [dx,dy] of [
+        [1,0],[-1,0],[0,1],[0,-1]
+      ]){
+        const x=s%SIZE+dx;
+        const y=(Math.floor(s/SIZE))+dy;
+        const t=y*SIZE+x;
+
+        if(
+          x>=0&&x<SIZE&&
+          y>=0&&y<SIZE&&
+          !seen.has(t)&&
+          match(layout[s],layout[t],dx,dy)
+        ){
+          seen.add(t);
+          g.push(t);
+        }
+      }
+    }
+
+    out.push(g);
+  }
+
+  return out;
+}
+
+/* RENDERING */
+
+function updateDecks(){
+  [...decks.children].forEach((d,i)=>{
+    const count=queues[i].length;
+
+    d.querySelector('.count').textContent=count;
+
+    d.classList.toggle(
+      'empty',count===0
+    );
+  });
+}
+
+function updateStatus(){
+  status.textContent=`Tamamlanan: ${done}/${TOTAL}`;
+
+  [...progress.children].forEach((dot,i)=>{
+    dot.classList.toggle('filled',i<done);
+  });
+}
+
+function createTile(id,p){
+  const n=document.createElement('div');
+
+  n.className='tile';
+  n.dataset.id=id;
+
+  n.style.backgroundImage=image(id);
+  n.style.backgroundPosition=position(id);
+  n.style.transition='none';
+  n.style.transform=transform(p);
+
+  board.append(n);
+  nodes.set(id,n);
+
+  return n;
+}
+
+/* VISUAL JOIN EFFECT */
+
+function glowTile(id){
+  const n=nodes.get(id);
+
+  if(!n)return;
+
+  n.classList.remove('join-glow');
+
+  void n.offsetWidth;
+
+  n.classList.add('join-glow');
+
+  n.addEventListener('animationend',()=>{
+    n.classList.remove('join-glow');
+  },{once:true});
+}
+
+function updateBorders(){
+  const currentConnections=new Set();
+  const glowIds=new Set();
+
+  for(const [id,n] of nodes){
+    n.style.border='1px solid #ffffff55';
+    n.style.borderRadius='4px';
+  }
+
+  for(const g of groups()){
+    if(g.length<2)continue;
+
+    for(const p of g){
+      const id=a[p];
+      const n=nodes.get(id);
+
+      if(
+        !n||
+        moving.has(id)||
+        hidden.has(id)
+      )continue;
+
+      const connected=t=>
+        g.includes(t)&&
+        !moving.has(a[t])&&
+        !hidden.has(a[t]);
+
+      const t=connected(p-SIZE);
+      const b=connected(p+SIZE);
+      const l=p%SIZE>0&&connected(p-1);
+      const r=p%SIZE<SIZE-1&&connected(p+1);
+
+      if(t)n.style.borderTop='0';
+      if(b)n.style.borderBottom='0';
+      if(l)n.style.borderLeft='0';
+      if(r)n.style.borderRight='0';
+
+      n.style.borderRadius=
+        `${t||l?0:4}px ${t||r?0:4}px `+
+        `${b||r?0:4}px ${b||l?0:4}px`;
+
+      const neighbors=[];
+
+      if(r)neighbors.push(p+1);
+      if(b)neighbors.push(p+SIZE);
+
+      for(const q of neighbors){
+        const other=a[q];
+
+        const key=
+          Math.min(id,other)+':'+
+          Math.max(id,other);
+
+        currentConnections.add(key);
+
+        if(!previousConnections.has(key)){
+          glowIds.add(id);
+          glowIds.add(other);
+        }
+      }
+    }
+  }
+
+  previousConnections=currentConnections;
+
+  glowIds.forEach(glowTile);
+  if(glowIds.size&&!hidden.size&&!moving.size)audio21Event('correct',12);
+}
+
+function render(duration=180){
+  for(const [id,n] of nodes){
+    if(!a.includes(id)){
+      n.remove();
+      nodes.delete(id);
+    }
+  }
+
+  for(let p=0;p<N;p++){
+    const id=a[p];
+
+    if(id==null)continue;
+
+    let n=nodes.get(id);
+
+    if(!n)n=createTile(id,p);
+
+    if(!moving.has(id)){
+      n.style.transition=
+        `transform ${duration}ms ease-in-out`;
+
+      n.style.transform=transform(p);
+      n.style.zIndex=1;
+    }
+
+    n.style.visibility=
+      hidden.has(id)?'hidden':'visible';
+  }
+
+  updateBorders();
+  updateDecks();
+  updateStatus();
+}
+
+/* ANIMATION ENGINE */
+
+function animate(el,styles,duration,easing){
+  return new Promise(resolve=>{
+    let finished=false;
+    let timer;
+
+    function finish(){
+      if(finished)return;
+
+      finished=true;
+
+      clearTimeout(timer);
+
+      el.removeEventListener(
+        'transitionend',end
+      );
+
+      resolve();
+    }
+
+    function end(e){
+      if(
+        e.target===el&&
+        e.propertyName==='transform'
+      ){
+        finish();
+      }
+    }
+
+    el.addEventListener(
+      'transitionend',end
+    );
+
+    el.style.transition=
+      `transform ${duration}ms ${easing}`;
+
+    void el.offsetWidth;
+
+    timer=setTimeout(
+      finish,duration+60
+    );
+
+    Object.assign(el.style,styles);
+  });
+}
+
+/* INDEPENDENT CARD GRAVITY */
+
+async function fallCard(from,to){
+  const id=a[from];
+
+  if(id==null||a[to]!=null)return;
+
+  const n=nodes.get(id);
+
+  if(!n)return;
+
+  const distance=(to-from)/SIZE;
+
+  moving.add(id);
+  audio21Event('card-fall');
+
+  n.style.transition='none';
+  n.style.transform=transform(from);
+  n.style.zIndex=15;
+
+  a[from]=null;
+  a[to]=id;
+
+  updateBorders();
+
+  const duration=Math.round(
+    FALL_MS*Math.sqrt(distance)
+  );
+
+  await animate(
+    n,
+    {transform:transform(to)},
+    duration,
+    'cubic-bezier(.45,.05,.85,1)'
+  );
+
+  n.style.transition='none';
+  n.style.transform=transform(to);
+  n.style.zIndex=1;
+
+  moving.delete(id);
+  audio21Event('card-land');
+
+  updateBorders();
+}
+
+async function settleColumn(col){
+  for(let row=SIZE-2;row>=0;row--){
+    const from=row*SIZE+col;
+
+    if(a[from]==null)continue;
+
+    let to=from;
+
+    while(
+      to<N-SIZE&&
+      a[to+SIZE]==null
+    ){
+      to+=SIZE;
+    }
+
+    if(to===from)continue;
+
+    await fallCard(from,to);
+
+    await wait(CARD_GAP);
+  }
+}
+
+/* CLOSED CARD FLIGHT */
+
+function createFlight(id,col){
+  const tile=nodes.get(id);
+
+  const from=decks.children[col]
+    .getBoundingClientRect();
+
+  const to=tile.getBoundingClientRect();
+
+  const el=document.createElement('div');
+
+  el.className='flight';
+
+  Object.assign(el.style,{
+    left:from.left+'px',
+    top:from.top+'px',
+    width:to.width+'px',
+    height:to.height+'px'
+  });
+
+  const inner=document.createElement('div');
+  inner.className='flight-inner';
+
+  const back=document.createElement('div');
+  back.className='back';
+  back.textContent='✿';
+
+  const face=document.createElement('div');
+  face.className='face';
+
+  face.style.backgroundImage=image(id);
+  face.style.backgroundPosition=position(id);
+
+  inner.append(back,face);
+  el.append(inner);
+
+  document.body.append(el);
+
+  return {
+    el,inner,tile,id,from,to
+  };
+}
+
+async function landFlight(f){
+  audio21Event('card-deal');
+  await animate(
+    f.el,
+    {
+      transform:
+        `translate(${f.to.left-f.from.left}px,`+
+        `${f.to.top-f.from.top}px)`
+    },
+    DEAL_MS,
+    'cubic-bezier(.45,.05,.85,1)'
+  );
+  audio21Event('card-land');
+}
+
+async function flipFlight(f){
+  audio21Event('card-flip');
+  try{
+    await animate(
+      f.inner,
+      {transform:'rotateY(180deg)'},
+      FLIP_MS,
+      'ease-in-out'
+    );
+
+    hidden.delete(f.id);
+
+    f.tile.style.visibility='visible';
+
+    updateBorders();
+
+  }finally{
+    f.el.remove();
+  }
+}
+
+/* STRICT COLUMN DELIVERY */
+
+function reserveCard(col){
+
+  if(a[col]!=null)return null;
+
+  if(!queues[col].length)return null;
+
+  let p=col;
+
+  while(
+    p<N-SIZE&&
+    a[p+SIZE]==null
+  ){
+    p+=SIZE;
+  }
+
+  if(a[p]!=null)return null;
+
+  const id=queues[col].shift();
+
+  a[p]=id;
+
+  hidden.add(id);
+
+  const n=createTile(id,p);
+
+  n.style.visibility='hidden';
+
+  updateDecks();
+
+  return {id,p,col};
+}
+
+/* INITIAL FAST DEAL */
+
+async function initialDeal(){
+  const flights=[];
+
+  for(let row=SIZE-1;row>=0;row--){
+    for(let col=0;col<SIZE;col++){
+      const card=reserveCard(col);
+
+      if(!card)continue;
+
+      const f=createFlight(
+        card.id,col
+      );
+
+      flights.push({
+        flight:f,
+        row:Math.floor(card.p/SIZE),
+        col
+      });
+
+      f.landing=landFlight(f);
+
+      await wait(35);
+    }
+
+    await wait(INITIAL_GAP);
+  }
+
+  await Promise.all(
+    flights.map(x=>x.flight.landing)
+  );
+
+  const flips=[];
+
+  flights.sort((x,y)=>
+    y.row-x.row||x.col-y.col
+  );
+
+  for(const item of flights){
+    flips.push(
+      flipFlight(item.flight)
+    );
+
+    await wait(25);
+  }
+
+  await Promise.all(flips);
+
+  render(0);
+}
+
+/* INDEPENDENT COLUMN PROCESS */
+
+async function processColumn(col,delay=0){
+  await wait(delay);
+
+  await settleColumn(col);
+
+  const flips=[];
+
+  while(
+    a[col]==null&&
+    queues[col].length
+  ){
+    const card=reserveCard(col);
+
+    if(!card)break;
+
+    const f=createFlight(
+      card.id,col
+    );
+
+    await landFlight(f);
+
+    flips.push(flipFlight(f));
+
+    await wait(CARD_GAP);
+  }
+
+  await Promise.all(flips);
+}
+
+async function processBoard(){
+  await Promise.all(
+    Array.from({length:SIZE},(_,i)=>i).map(col=>
+      processColumn(
+        col,col*COLUMN_GAP
+      )
+    )
+  );
+
+  render(0);
+}
+
+/* BOARD VALIDATION */
+
+function hasFloatingCards(){
+  for(let p=0;p<N-SIZE;p++){
+    if(
+      a[p]!=null&&
+      a[p+SIZE]==null
+    ){
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function hasAvailableDelivery(){
+  for(let col=0;col<SIZE;col++){
+    if(
+      a[col]==null&&
+      queues[col].length
+    ){
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function needsGravity(){
+  return (
+    hasFloatingCards()||
+    hasAvailableDelivery()
+  );
+}
+
+function hasFullSet(){
+  for(let f=0;f<TOTAL;f++){
+    const ids=[
+      f*4,
+      f*4+1,
+      f*4+2,
+      f*4+3
+    ];
+
+    if(ids.every(id=>a.includes(id))){
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/* GROUP MOVEMENT */
+
+function proposal(g,dx,dy){
+  const m=new Map();
+  const targets=new Set();
+
+  for(const p of g){
+    const x=p%SIZE+dx;
+    const y=(Math.floor(p/SIZE))+dy;
+
+    if(
+      x<0||x>=SIZE||
+      y<0||y>=SIZE
+    )return null;
+
+    const t=y*SIZE+x;
+
+    m.set(p,t);
+    targets.add(t);
+  }
+
+  const b=a.slice();
+
+  for(const [p,t] of m){
+    b[t]=a[p];
+  }
+
+  for(const p of m.keys()){
+    if(!targets.has(p)){
+      let t=p;
+
+      while(m.has(t)){
+        t=m.get(t);
+      }
+
+      b[p]=a[t];
+    }
+  }
+
+  return b;
+}
+
+/* ROYAL COMBO MESSAGE */
+
+function comboMessage(){
+  if(combo===1)return 'Güzel!';
+  if(combo===2)return 'Harika!';
+  if(combo===3)return 'Muhteşem!';
+
+  return 'İnanılmaz!';
+}
+
+function showCombo(cx,cy,height){
+  const el=document.createElement('div');
+
+  el.className='combo';
+
+  el.style.left=cx+'px';
+
+  el.style.top=
+    Math.max(15,cy-height*.68-30)+'px';
+
+  el.textContent=comboMessage();
+
+  if(combo>1){
+    const small=document.createElement('small');
+
+    small.textContent='COMBO ×'+combo;
+
+    el.append(small);
+  }
+
+  document.body.append(el);
+
+  return el;
+}
+
+/* PHOTO COMPLETION */
+
+async function celebrate(g){
+  combo++;
+  audio21Event('photo-complete',35);
+  if(combo>1)audio21Event('correct');
+
+  const p=Math.min(...g);
+  const tile=nodes.get(a[p]);
+
+  const r=tile.getBoundingClientRect();
+  const br=board.getBoundingClientRect();
+
+  const width=r.width*2;
+  const height=r.height*2;
+
+  const cx=br.left+br.width/2;
+  const cy=br.top+br.height/2;
+
+  const el=document.createElement('div');
+
+  el.className='completion';
+
+  Object.assign(el.style,{
+    left:r.left+'px',
+    top:r.top+'px',
+    width:width+'px',
+    height:height+'px',
+    backgroundImage:image(a[p])
+  });
+
+  el.style.setProperty(
+    '--dx',
+    (cx-r.left-width/2)+'px'
+  );
+
+  el.style.setProperty(
+    '--dy',
+    (cy-r.top-height/2)+'px'
+  );
+
+  for(const s of g){
+    nodes.get(a[s]).style.visibility='hidden';
+  }
+
+  document.body.append(el);
+
+  const message=showCombo(
+    cx,cy,height
+  );
+
+  const stars=[];
+
+  for(let i=0;i<18;i++){
+    const s=document.createElement('div');
+
+    const angle=i*Math.PI*2/18;
+
+    const radius=i%2?.8:.65;
+
+    s.className='spark';
+    s.textContent=i%3?'✦':'✧';
+
+    s.style.left=cx+'px';
+    s.style.top=cy+'px';
+
+    s.style.fontSize=
+      (i%3===0?14:22)+'px';
+
+    s.style.setProperty(
+      '--sx',
+      Math.cos(angle)*width*radius+'px'
+    );
+
+    s.style.setProperty(
+      '--sy',
+      Math.sin(angle)*height*radius+'px'
+    );
+
+    s.style.animationDelay=
+      (150+(i%3)*50)+'ms';
+
+    document.body.append(s);
+
+    stars.push(s);
+  }
+
+  status.textContent=comboMessage();
+
+  await wait(COMPLETE_MS);
+
+  el.remove();
+  message.remove();
+
+  stars.forEach(s=>s.remove());
+}
+
+/* REMOVE COMPLETED PHOTO */
+
+async function removeCompleted(g){
+  await celebrate(g);
+
+  for(const p of g){
+    const id=a[p];
+    const n=nodes.get(id);
+
+    if(n)n.remove();
+
+    nodes.delete(id);
+    hidden.delete(id);
+    moving.delete(id);
+
+    a[p]=null;
+  }
+
+  done++;
+
+  updateStatus();
+  updateBorders();
+
+  await frame();
+}
+
+/* GAME LOOP */
+
+async function resolve(){
+  setBusy(true);
+
+  combo=0;
+
+  try{
+    while(true){
+
+      const complete=groups().find(
+        g=>g.length===4
+      );
+
+      if(complete){
+        await removeCompleted(complete);
+
+        await processBoard();
+
+        continue;
+      }
+
+      if(needsGravity()){
+        await processBoard();
+
+        continue;
+      }
+
+      break;
+    }
+
+    if(done===TOTAL){
+      status.textContent=
+        'Tebrikler! Tüm fotoğraflar tamamlandı.';
+
+    }else if(!hasFullSet()){
+      status.textContent=
+        'Tamamlanan: '+done+'/'+TOTAL+
+        ' · Desteler için yer aç';
+    }
+
+  }catch(error){
+    status.textContent=
+      'Motor hatası: '+error.message;
+
+  }finally{
+    setBusy(false);
+  }
+}
+
+/* TOUCH DRAG */
+
+board.addEventListener('pointerdown',e=>{
+  if(
+    busy||
+    drag||
+    e.target.dataset.id===undefined
+  )return;
+
+  const p=a.indexOf(
+    Number(e.target.dataset.id)
+  );
+
+  const g=groups().find(
+    g=>g.includes(p)
+  );
+
+  if(!g)return;
+
+  audio21Event('pickup');
+  drag={
+    g,
+    x:e.clientX,
+    y:e.clientY,
+    id:e.pointerId
+  };
+
+  board.setPointerCapture(
+    e.pointerId
+  );
+
+  for(const p of g){
+    const n=nodes.get(a[p]);
+
+    n.style.transition='none';
+    n.style.zIndex=20;
+  }
+});
+
+board.addEventListener('pointermove',e=>{
+  if(
+    !drag||
+    drag.id!==e.pointerId
+  )return;
+
+  const dx=e.clientX-drag.x;
+  const dy=e.clientY-drag.y;
+
+  for(const p of drag.g){
+    nodes.get(a[p]).style.transform=
+      `translate(calc(${p%SIZE*100}% + ${dx}px),`+
+      `calc(${(Math.floor(p/SIZE))*100}% + ${dy}px))`;
+  }
+});
+
+board.addEventListener('pointerup',async e=>{
+  if(
+    !drag||
+    drag.id!==e.pointerId
+  )return;
+
+  const r=board.getBoundingClientRect();
+
+  const dx=Math.round(
+    (e.clientX-drag.x)/(r.width/SIZE)
+  );
+
+  const dy=Math.round(
+    (e.clientY-drag.y)/(r.height/SIZE)
+  );
+
+  const b=proposal(
+    drag.g,dx,dy
+  );
+
+  drag=null;
+
+  if(!b||(dx===0&&dy===0)){
+    render(180);
+    return;
+  }
+
+  a=b;
+  audio21Event('swap');
+
+  setBusy(true);
+
+  render(180);
+
+  await wait(210);
+
+  await resolve();
+});
+
+function cancelDrag(){
+  if(!drag)return;
+
+  drag=null;
+
+  render();
+}
+
+board.addEventListener(
+  'pointercancel',cancelDrag
+);
+
+board.addEventListener(
+  'lostpointercapture',cancelDrag
+);
+
+/* PRELOAD */
+
+async function preload(){
+  await Promise.all(
+    photos.map(src=>
+      new Promise((resolve,reject)=>{
+        const img=new Image();
+
+        img.onload=resolve;
+
+        img.onerror=()=>
+          reject(new Error(src));
+
+        img.src=src;
+      })
+    )
+  );
+}
+
+/* START */
+
+async function start(){
+  setBusy(true);
+
+  updateDecks();
+
+  try{
+    await preload();
+
+    await initialDeal();
+
+    await resolve();
+
+  }catch(error){
+    status.textContent=
+      'Görsel veya motor hatası: '+
+      error.message;
+
+    setBusy(false);
+  }
+}
+
+/* Alpha 17: start is invoked by the home screen. */
+</script>
+
+
+<div id="royal12Modal" hidden>
+  <section id="royal12Panel" role="dialog" aria-modal="true" aria-labelledby="royal12Title">
+    <button type="button" id="royal12Close" aria-label="Kapat">×</button>
+    <h2 id="royal12Title">AYARLAR</h2>
+    <div class="royal12Options">
+      <button id="audio21Music" type="button"><span>♫</span>Müzik<small></small></button>
+      <button id="audio21Sound" type="button"><span>◖))</span>Ses<small></small></button>
+      <button id="audio21Vibration" type="button"><span>▯</span>Titreşim<small></small></button>
+    </div>
+    <p class="royal12Note">Tercihler otomatik kaydedilir.</p>
+    <button type="button" class="royal12Action" id="royal12Restart">Yeniden Başlat</button>
+    <button type="button" class="royal12Action" id="home17Return">Ana Menü</button>
+    <button type="button" class="royal12Action" id="royal12Continue">Oyuna Dön</button>
+    <div class="royal12Version">BLOOM 12.0 · ALPHA 27.3</div>
+  </section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const modal=document.getElementById('royal12Modal');
+  const opener=document.getElementById('royal12Open');
+  const originalRestart=document.getElementById('restart');
+  const restartAction=document.getElementById('royal12Restart');
+  const closeButton=document.getElementById('royal12Close');
+  function sync(){opener.disabled=originalRestart.disabled;restartAction.disabled=originalRestart.disabled;}
+  function close(){modal.hidden=true;opener.focus();}
+  opener.addEventListener('click',function(){
+    if(originalRestart.disabled)return;
+    modal.hidden=false;
+    closeButton.focus();
+  });
+  closeButton.addEventListener('click',close);
+  document.getElementById('royal12Continue').addEventListener('click',close);
+  restartAction.addEventListener('click',function(){
+    if(!originalRestart.disabled)originalRestart.click();
+  });
+  modal.addEventListener('click',function(e){if(e.target===modal)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)close();});
+  new MutationObserver(sync).observe(originalRestart,{attributes:true,attributeFilter:['disabled']});
+  sync();
+})();
+</script>
+
+<script>
+(function(){
+  'use strict';
+  const hint=document.getElementById('royal13Hint');
+  const modal=document.getElementById('royal12Modal');
+  let timer;
+  function clearHint(){
+    clearTimeout(timer);
+    for(const n of nodes.values())n.classList.remove('royal13Glow');
+  }
+  function sync(){
+    hint.disabled=busy||done===TOTAL||!modal.hidden;
+    if(busy||!modal.hidden)clearHint();
+  }
+  function edges(layout){
+    const out=[];
+    for(let p=0;p<N;p++){
+      for(const [dx,dy] of [[1,0],[0,1]]){
+        if(p%SIZE+dx>=SIZE||Math.floor(p/SIZE)+dy>=SIZE)continue;
+        const q=p+dx+SIZE*dy;
+        if(match(layout[p],layout[q],dx,dy))out.push([layout[p],layout[q]]);
+      }
+    }
+    return out;
+  }
+  const key=pair=>pair.slice().sort((x,y)=>x-y).join(':');
+  hint.addEventListener('click',async function(){
+    if(busy||drag||!modal.hidden)return;
+    clearHint();
+    const existing=new Set(edges(a).map(key));
+    let best=null;
+    for(const g of groups()){
+      for(let dy=1-SIZE;dy<SIZE;dy++){
+        for(let dx=1-SIZE;dx<SIZE;dx++){
+          if(!dx&&!dy)continue;
+          const b=proposal(g,dx,dy);
+          if(!b)continue;
+          const fresh=edges(b).filter(pair=>!existing.has(key(pair)));
+          if(!fresh.length)continue;
+          const moved=new Set(g.map(p=>a[p]));
+          const pair=fresh.find(p=>p.some(id=>moved.has(id)));
+          if(!pair)continue;
+          const score=fresh.length*10-Math.abs(dx)-Math.abs(dy);
+          if(!best||score>best.score)best={pair,score};
+        }
+      }
+    }
+    if(!best){
+      const old=status.textContent;
+      status.textContent='Şu anda doğrudan birleşme bulunamadı. Kartların yerini değiştir.';
+      timer=setTimeout(()=>{if(!busy&&status.textContent.startsWith('Şu anda'))status.textContent=old;},2200);
+      return;
+    }
+    if(!await requestAd24('İpucu'))return;
+    if(busy||drag||!modal.hidden)return;
+    for(const id of best.pair){
+      const n=nodes.get(id);
+      if(n)n.classList.add('royal13Glow');
+    }
+    timer=setTimeout(clearHint,2300);
+  });
+  board.addEventListener('pointerdown',clearHint);
+  const observer=new MutationObserver(sync);
+  observer.observe(restart,{attributes:true,attributeFilter:['disabled']});
+  observer.observe(modal,{attributes:true,attributeFilter:['hidden']});
+  sync();
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  const button=document.getElementById('royal15Complete');
+  const modal=document.getElementById('royal12Modal');
+  function sync(){button.disabled=busy||done===TOTAL||!modal.hidden;}
+  function plan(){
+    let best=null;
+    const existing=groups();
+    for(let f=0;f<TOTAL;f++){
+      const ids=Array.from({length:4},(_,i)=>f*4+i);
+      const sources=ids.map(id=>a.indexOf(id));
+      if(sources.some(p=>p<0))continue;
+      for(let y=0;y<SIZE-1;y++)for(let x=0;x<SIZE-1;x++){
+        const p=y*SIZE+x;
+        const targets=[p,p+1,p+SIZE,p+SIZE+1];
+        const b=a.slice();
+        const free=sources.filter(q=>!targets.includes(q));
+        const displaced=targets.filter(q=>!sources.includes(q)).map(q=>a[q]);
+        targets.forEach((q,i)=>b[q]=ids[i]);
+        free.forEach((q,i)=>b[q]=displaced[i]);
+        const distance=(q,t)=>Math.abs(q%SIZE-t%SIZE)+Math.abs(Math.floor(q/SIZE)-Math.floor(t/SIZE));
+        let score=sources.reduce((sum,q,i)=>sum+distance(q,targets[i]),0);
+        for(const g of existing){
+          if(g.length<2||ids.includes(a[g[0]]))continue;
+          const first=b.indexOf(a[g[0]]);
+          if(g.some(q=>{const t=b.indexOf(a[q]);return t%SIZE-first%SIZE!==q%SIZE-g[0]%SIZE||Math.floor(t/SIZE)-Math.floor(first/SIZE)!==Math.floor(q/SIZE)-Math.floor(g[0]/SIZE);}))score+=100;
+        }
+        if(!best||score<best.score)best={b,targets,score};
+      }
+    }
+    return best;
+  }
+  button.addEventListener('click',async function(){
+    if(busy||drag||!modal.hidden)return;
+    const next=plan();
+    if(!next){status.textContent='Tamamlamak için dört parçanın da oyun alanında olması gerekiyor.';return;}
+    if(!await requestAd24('Yıldız'))return;
+    if(busy||drag||!modal.hidden)return;
+    setBusy(true);
+    try{
+      a=next.b;
+      render(350);
+      await wait(390);
+      combo=0;
+      await removeCompleted(next.targets);
+      await processBoard();
+      await resolve();
+    }catch(error){status.textContent='Tamamlama hatası: '+error.message;}
+    finally{setBusy(false);}
+  });
+  const observer=new MutationObserver(sync);
+  observer.observe(restart,{attributes:true,attributeFilter:['disabled']});
+  observer.observe(modal,{attributes:true,attributeFilter:['hidden']});
+  sync();
+})();
+</script>
+
+<section id="victory16" hidden aria-label="Bölüm tamamlandı">
+<main>
+<div class="v16fan"><div class="v16card" style="--angle:-28deg">✿</div><div class="v16card" style="--angle:28deg">✿</div><div class="v16card" style="--angle:-14deg">✿</div><div class="v16card" style="--angle:14deg">✿</div><div class="v16card" style="--angle:0deg">✿</div><div class="v16ribbon">Tebrikler!</div></div>
+<div id="level19Victory" style="letter-spacing:2px">SEVİYE 1 TAMAMLANDI</div>
+<div class="v16stats"><div>Süre<strong id="v16time">00:00</strong></div><div>Hamle<strong id="v16moves">0</strong></div><div>Combo<strong id="v16combo">0</strong></div></div>
+<button id="v16next">Sonraki</button>
+<p style="font-size:12px">Büyük görmek için fotoğrafa dokun</p>
+<div id="v16gallery"></div>
+</main>
+</section>
+<div id="photo16" hidden><img id="v16large" alt="Tamamlanan fotoğraf"><button id="v16close" aria-label="Kapat">×</button></div>
+<script>
+(function(){
+'use strict';
+let moves=0,peak=0,started=null,shown=false;
+const completed=[];
+const originalRemove=removeCompleted;
+removeCompleted=async function(g){
+  const id=a[g[0]]>>2;
+  await originalRemove(g);
+  completed.push(id);
+  peak=Math.max(peak,combo);
+};
+board.addEventListener('pointerup',function(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const r=board.getBoundingClientRect();
+  const dx=Math.round((e.clientX-drag.x)/(r.width/SIZE));
+  const dy=Math.round((e.clientY-drag.y)/(r.height/SIZE));
+  if((dx||dy)&&proposal(drag.g,dx,dy))moves++;
+},true);
+const screen=document.getElementById('victory16');
+const photo=document.getElementById('photo16');
+function show(){
+  if(shown)return;
+  shown=true;
+  audio21Event('complete',60);
+  document.getElementById('level19Victory').textContent='SEVİYE '+LEVEL+' TAMAMLANDI';
+  try{localStorage.setItem(PROGRESS19,String(Math.max(LEVEL+1,Number(localStorage.getItem(PROGRESS19))||1)));}catch(e){document.getElementById('level19Victory').textContent+=' · Kayıt yapılamadı';}
+  const seconds=Math.max(0,Math.floor((performance.now()-(started??performance.now()))/1000));
+  screen.hidden=false;
+  document.getElementById('game').style.visibility='hidden';
+  document.getElementById('royalHeader').style.visibility='hidden';
+  const gallery=document.getElementById('v16gallery');
+  for(const id of completed){
+    const b=document.createElement('button');
+    const img=document.createElement('img');img.src=photos[id];img.alt='Fotoğraf '+((PHOTO_OFFSET+id)%150+1);
+    b.append(img);gallery.append(b);
+    b.onclick=()=>{document.getElementById('v16large').src=photos[id];photo.hidden=false;};
+  }
+  const t0=performance.now();
+  function count(now){
+    const p=Math.min(1,(now-t0)/1000);
+    const sec=Math.floor(seconds*p);
+    document.getElementById('v16time').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+    document.getElementById('v16moves').textContent=Math.floor(moves*p);
+    document.getElementById('v16combo').textContent=Math.floor(peak*p);
+    if(p<1)requestAnimationFrame(count);
+  }
+  requestAnimationFrame(count);
+  for(let i=0;i<36;i++){
+    const el=document.createElement('span');el.className='v16confetti';el.textContent=i%2?'✦':'▪';el.style.left=Math.random()*100+'vw';el.style.top='0';el.style.animationDelay=Math.random()*.6+'s';document.body.append(el);setTimeout(()=>el.remove(),2800);
+  }
+}
+function sync(){
+  if(!busy&&started===null)started=performance.now();
+  if(!busy&&done===TOTAL)show();
+}
+new MutationObserver(sync).observe(restart,{attributes:true,attributeFilter:['disabled']});
+document.getElementById('v16next').onclick=()=>location.reload();
+document.getElementById('v16close').onclick=()=>photo.hidden=true;
+photo.onclick=e=>{if(e.target===photo)photo.hidden=true;};
+sync();
+})();
+</script>
+<script>
+(function(){
+'use strict';
+const home=document.getElementById('home17');
+const modal=document.getElementById('royal12Modal');
+const game=document.getElementById('game');
+const header=document.getElementById('royalHeader');
+const returnButton=document.getElementById('home17Return');
+const restartButton=document.getElementById('royal12Restart');
+let launched=false;
+function showHome(){
+  home.hidden=false;
+  game.style.visibility='hidden';
+  header.style.visibility='hidden';
+}
+function closeHome(){
+  home.hidden=true;
+  game.style.visibility='';
+  header.style.visibility='';
+}
+document.getElementById('home17Play').onclick=()=>{
+  if(launched)return;
+  launched=true;
+  closeHome();
+  start();
+};
+document.getElementById('home17Settings').onclick=()=>{
+  returnButton.disabled=true;
+  restartButton.disabled=true;
+  modal.hidden=false;
+  document.getElementById('royal12Close').focus();
+};
+new MutationObserver(()=>{
+  if(modal.hidden&&!launched)document.getElementById('home17Settings').focus();
+  if(!modal.hidden&&launched)returnButton.disabled=false;
+}).observe(modal,{attributes:true,attributeFilter:['hidden']});
+returnButton.onclick=()=>{
+  if(!launched||busy)return;
+  location.reload();
+};
+document.getElementById('v16next').onclick=()=>{const u=new URL(location.href);u.searchParams.set('next','1');location.href=u.href;};
+showHome();
+if(new URLSearchParams(location.search).get('next')==='1'){
+  const u=new URL(location.href);u.searchParams.delete('next');u.searchParams.delete('grid');history.replaceState(null,'',u.href);
+  document.getElementById('home17Play').click();
+}
+})();
+</script>
+<style>
+#album20[hidden],#album20Photo[hidden]{display:none!important}
+#album20{position:fixed;inset:0;z-index:480;overflow:auto;background:linear-gradient(160deg,#203653,#080f20);padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));color:#e6c783}
+#album20 main{max-width:430px;margin:auto}#album20 header{display:flex;align-items:center;justify-content:space-between;gap:8px}#album20 h2{font:24px Georgia;margin:12px 0}#album20Back,#album20Close{padding:9px 15px}#album20Track{height:7px;background:#34445c;border-radius:8px;overflow:hidden;margin:12px 0 20px}#album20Fill{height:100%;background:#d5b477;width:0}
+#album20Grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#album20Grid button{position:relative;aspect-ratio:3/4;padding:0;overflow:hidden;border:1px solid #b79b61;border-radius:7px;background:#101e32;color:#e6c783;display:grid;place-items:center}#album20Grid img{width:100%;height:100%;object-fit:cover}#album20Grid small{position:absolute;bottom:4px;right:4px;background:#081020cc;padding:3px 5px;border-radius:4px}#album20Grid button:disabled{opacity:.65}#album20Photo{position:fixed;inset:0;z-index:650;background:#080f20f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}#album20Large{max-width:100%;max-height:78dvh;object-fit:contain;border:1px solid #d5b477;border-radius:8px}
+</style>
+<section id="album20" hidden><main><header><button id="album20Back" aria-label="Ana menü">‹</button><h2>Sophia’nın Hayatı</h2><span>✿</span></header><div>Her parça bir anı</div><p id="album20Count"></p><div id="album20Track"><div id="album20Fill"></div></div><div id="album20Grid"></div></main></section>
+<section id="album20Photo" hidden><img id="album20Large" alt="Koleksiyon fotoğrafı"><button id="album20Close">Kapat</button></section>
+<script>
+(function(){
+'use strict';
+const KEY='bloom.alpha20.album';
+const owned=new Set();
+try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(data))for(const id of data)if(Number.isInteger(id)&&id>=1&&id<=150)owned.add(id);}catch(e){}
+const prior=Math.min(150,PHOTO_CURSOR);
+for(let id=1;id<=prior;id++)owned.add(id);
+const album=document.getElementById('album20'),grid=document.getElementById('album20Grid'),viewer=document.getElementById('album20Photo'),home=document.getElementById('home17'),entry=document.getElementById('home17Album');
+function src(id){return 'assets/bloom10/bloom_'+String(id).padStart(3,'0')+'.webp';}
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...owned].sort((a,b)=>a-b)));}catch(e){return false;}return true;}
+function sync(){entry.querySelector('small').textContent=owned.size+' / 150 fotoğraf';document.getElementById('album20Count').textContent=owned.size+' / 150 fotoğraf';document.getElementById('album20Fill').style.width=(owned.size/150*100)+'%';}
+function draw(){grid.replaceChildren();for(let id=1;id<=150;id++){const b=document.createElement('button');b.type='button';b.disabled=!owned.has(id);b.setAttribute('aria-label','Fotoğraf '+id+(b.disabled?' kilitli':''));if(!b.disabled){const img=document.createElement('img');img.loading='lazy';img.src=src(id);img.alt='Fotoğraf '+id;b.append(img);b.onclick=()=>{document.getElementById('album20Large').src=src(id);viewer.hidden=false;};}else{const lock=document.createElement('span');lock.textContent='🔒';b.append(lock);}const label=document.createElement('small');label.textContent=String(id).padStart(3,'0');b.append(label);grid.append(b);}}
+entry.onclick=()=>{sync();draw();home.hidden=true;album.hidden=false;album.scrollTop=0;};
+document.getElementById('album20Back').onclick=()=>{album.hidden=true;home.hidden=false;};
+document.getElementById('album20Close').onclick=()=>viewer.hidden=true;
+viewer.onclick=e=>{if(e.target===viewer)viewer.hidden=true;};
+const previous=removeCompleted;
+removeCompleted=async function(g){const id=(PHOTO_OFFSET+(a[g[0]]>>2))%150+1;await previous(g);owned.add(id);save();sync();};
+save();sync();
+})();
+</script>
+<script>
+/* =================================
+   BLOOM 2.0
+   RELAXING AUDIO ENGINE
+================================= */
+
+"use strict";
+
+(() => {
+
+  let context = null;
+  let effectsGain = null;
+  let musicGain = null;
+
+  let soundEnabled = true;
+  let musicEnabled = true;
+
+  let unlocked = false;
+  let everUnlocked = false;
+  let musicTimer = null;
+  let musicStep = 0;
+
+  const activeMusicNotes = new Set();
+
+  /* VOLUME SETTINGS */
+
+  const SOUND_VOLUME = 0.22;
+  const MUSIC_VOLUME = 0.09;
+
+  /* AUDIO CONTEXT */
+
+  function createContext() {
+
+    if (context && context.state !== "closed") return true;
+    context = null;
+
+    const AudioContext =
+      window.AudioContext ||
+      window.webkitAudioContext;
+
+    if (!AudioContext) return false;
+
+    try {
+
+      context = new AudioContext();
+      const created = context;
+      context.addEventListener("statechange", () => {
+        if (context !== created) return;
+        unlocked = context.state === "running";
+        if (unlocked && !document.hidden) { everUnlocked = true; startMusic(); }
+        else stopMusic();
+      });
+
+      effectsGain = context.createGain();
+      effectsGain.gain.value =
+        soundEnabled ? SOUND_VOLUME : 0;
+
+      musicGain = context.createGain();
+      musicGain.gain.value =
+        musicEnabled ? MUSIC_VOLUME : 0;
+
+      effectsGain.connect(
+        context.destination
+      );
+
+      musicGain.connect(
+        context.destination
+      );
+
+      return true;
+
+    } catch {
+      return false;
+    }
+  }
+
+  /* UNLOCK ON USER INTERACTION */
+
+  async function unlock() {
+
+    if (document.hidden || !createContext()) return;
+
+    try {
+
+      if (context.state !== "running") {
+        const current = context;
+        await current.resume();
+        if (context !== current) return;
+      }
+
+      unlocked =
+        context.state === "running";
+
+      if (unlocked) everUnlocked = true;
+
+      if (
+        unlocked &&
+        musicEnabled &&
+        !document.hidden
+      ) {
+        startMusic();
+      }
+
+    } catch {}
+  }
+
+  /* SOFT TONE GENERATOR */
+
+  function tone(
+    frequency,
+    duration = 0.15,
+    volume = 0.3,
+    type = "sine",
+    delay = 0,
+    channel = "effects"
+  ) {
+
+    if (
+      !context ||
+      !unlocked ||
+      context.state !== "running"
+    ) return;
+
+    const start =
+      context.currentTime + delay;
+
+    const oscillator =
+      context.createOscillator();
+
+    const envelope =
+      context.createGain();
+
+    oscillator.type = type;
+
+    oscillator.frequency.setValueAtTime(
+      frequency,
+      start
+    );
+
+    envelope.gain.setValueAtTime(
+      0.0001,
+      start
+    );
+
+    envelope.gain.exponentialRampToValueAtTime(
+      Math.max(0.0001, volume),
+      start + 0.012
+    );
+
+    envelope.gain.exponentialRampToValueAtTime(
+      0.0001,
+      start + duration
+    );
+
+    oscillator.connect(envelope);
+
+    envelope.connect(
+      channel === "music"
+        ? musicGain
+        : effectsGain
+    );
+
+    if (channel === "music") {
+      activeMusicNotes.add(oscillator);
+    }
+
+    oscillator.start(start);
+
+    oscillator.stop(
+      start + duration + 0.02
+    );
+
+    oscillator.onended = () => {
+
+      activeMusicNotes.delete(oscillator);
+
+      oscillator.disconnect();
+
+      envelope.disconnect();
+    };
+  }
+
+  /* SOFT WOODEN CLICK */
+
+  function woodenClick(
+    frequency = 440,
+    volume = 0.25
+  ) {
+
+    tone(
+      frequency,
+      0.075,
+      volume,
+      "triangle"
+    );
+
+    tone(
+      frequency * 1.5,
+      0.045,
+      volume * 0.2,
+      "sine"
+    );
+  }
+
+  /* GAME SOUND EFFECTS */
+
+  // Short filtered noise bursts, synthesized locally (no audio downloads).
+  const lastCardSound = new Map();
+  function cardRustle(name) {
+    if (!context || context.state !== 'running' || !effectsGain) return;
+    const now = context.currentTime;
+    if (now - (lastCardSound.get(name) ?? -Infinity) < 0.075 && now >= lastCardSound.get(name)) return;
+    lastCardSound.set(name, now);
+    const [duration, frequency, volume] = ({
+      'card-deal':[.105,2100,.23], 'card-fall':[.24,1250,.19],
+      'card-flip':[.075,3200,.17], 'card-land':[.045,750,.19]
+    })[name];
+    const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate);
+    const samples=buffer.getChannelData(0);
+    for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+    const source=context.createBufferSource(), filter=context.createBiquadFilter(), gain=context.createGain();
+    source.buffer=buffer;filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=.65;
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.linearRampToValueAtTime(volume,now+.009);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    source.connect(filter);filter.connect(gain);gain.connect(effectsGain);
+    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};
+    source.start(now);
+  }
+
+  function play(name) {
+
+    if (
+      !soundEnabled ||
+      !unlocked ||
+      !context ||
+      document.hidden
+    ) return;
+
+    switch (name) {
+      case "card-deal":
+      case "card-fall":
+      case "card-flip":
+      case "card-land":
+        cardRustle(name);
+        break;
+
+      case "button":
+
+        woodenClick(520, 0.16);
+
+        break;
+
+      case "pickup":
+
+        tone(
+          330,
+          0.07,
+          0.18,
+          "sine"
+        );
+
+        break;
+
+      case "swap":
+
+        woodenClick(390, 0.28);
+
+        break;
+
+      case "correct":
+
+        tone(
+          523.25,
+          0.18,
+          0.25
+        );
+
+        tone(
+          659.25,
+          0.22,
+          0.2,
+          "sine",
+          0.065
+        );
+
+        break;
+
+      case "photo-complete":
+        // Original bright major-key celebration, separate from ordinary joins.
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+          const delay = i * 0.095;
+          tone(f, i === 3 ? 0.48 : 0.28, 0.42, "sine", delay);
+          tone(f * 2, 0.19, 0.10, "triangle", delay);
+        });
+        tone(523.25, 0.48, 0.16, "triangle", 0.285);
+        tone(1318.51, 0.31, 0.13, "sine", 0.39);
+        tone(1567.98, 0.27, 0.09, "sine", 0.49);
+        break;
+
+      case "shuffle":
+
+        [392, 440, 349, 523.25]
+          .forEach((frequency, index) => {
+
+            tone(
+              frequency,
+              0.12,
+              0.17,
+              "triangle",
+              index * 0.075
+            );
+
+          });
+
+        break;
+
+      case "complete":
+
+        [
+          523.25,
+          659.25,
+          783.99,
+          1046.5
+        ].forEach((frequency, index) => {
+
+          tone(
+            frequency,
+            0.85,
+            0.28,
+            "sine",
+            index * 0.15
+          );
+
+          tone(
+            frequency / 2,
+            1.1,
+            0.1,
+            "triangle",
+            index * 0.15
+          );
+
+        });
+
+        break;
+
+      default:
+
+        woodenClick(440, 0.12);
+    }
+  }
+
+  /* ORIGINAL AMBIENT MUSIC */
+
+  const chords = [
+
+    [130.81, 261.63, 329.63, 392.00],
+
+    [110.00, 220.00, 261.63, 329.63],
+
+    [87.31, 174.61, 220.00, 261.63],
+
+    [98.00, 196.00, 246.94, 293.66]
+
+  ];
+
+  const pattern = [
+    0, 1, 2, 3,
+    2, 1, 3, 2
+  ];
+
+  function musicNote() {
+
+    if (
+      !musicEnabled ||
+      !unlocked ||
+      !context ||
+      context.state !== "running" ||
+      document.hidden
+    ) return;
+
+    const chordIndex =
+      Math.floor(
+        musicStep / pattern.length
+      ) % chords.length;
+
+    const noteIndex =
+      pattern[musicStep % pattern.length];
+
+    const frequency =
+      chords[chordIndex][noteIndex];
+
+    /* Warm plucked instrument */
+
+    tone(
+      frequency,
+      1.8,
+      0.26,
+      "sine",
+      0,
+      "music"
+    );
+
+    tone(
+      frequency * 2,
+      0.65,
+      0.045,
+      "triangle",
+      0,
+      "music"
+    );
+
+    /* Gentle bass accompaniment */
+
+    if (musicStep % 8 === 0) {
+
+      tone(
+        chords[chordIndex][0],
+        3.5,
+        0.15,
+        "sine",
+        0,
+        "music"
+      );
+
+    }
+
+    musicStep =
+      (musicStep + 1) %
+      (chords.length * pattern.length);
+  }
+
+  /* START MUSIC */
+
+  function startMusic() {
+
+    if (
+      musicTimer !== null ||
+      !musicEnabled ||
+      !unlocked ||
+      !context ||
+      context.state !== "running" ||
+      document.hidden
+    ) return;
+
+    musicNote();
+
+    musicTimer = setInterval(
+      musicNote,
+      650
+    );
+  }
+
+  /* STOP MUSIC */
+
+  function stopMusic() {
+
+    if (musicTimer !== null) {
+
+      clearInterval(musicTimer);
+
+      musicTimer = null;
+    }
+
+    activeMusicNotes.forEach(note => {
+
+      try {
+        note.stop();
+      } catch {}
+
+    });
+
+    activeMusicNotes.clear();
+  }
+
+  /* APPLY PLAYER SETTINGS */
+
+  function configure(settings = {}) {
+
+    soundEnabled =
+      settings.sound !== false;
+
+    musicEnabled =
+      settings.music !== false;
+
+    if (context && effectsGain) {
+
+      effectsGain.gain.setTargetAtTime(
+        soundEnabled ? SOUND_VOLUME : 0,
+        context.currentTime,
+        0.05
+      );
+
+    }
+
+    if (context && musicGain) {
+
+      musicGain.gain.setTargetAtTime(
+        musicEnabled ? MUSIC_VOLUME : 0,
+        context.currentTime,
+        0.1
+      );
+
+    }
+
+    if (musicEnabled) {
+
+      if (
+        unlocked &&
+        context &&
+        context.state === "running"
+      ) {
+        startMusic();
+      }
+
+    } else {
+
+      stopMusic();
+
+    }
+  }
+
+  /* BACKGROUND PAUSE */
+
+  let recoveryTimer = null;
+  let needsGestureReset = false;
+  function resetContext() {
+    stopMusic();
+    unlocked = false;
+    const old = context;
+    context = null; effectsGain = null; musicGain = null;
+    if (old && old.state !== "closed") old.close().catch(() => {});
+  }
+  function pause() {
+    clearTimeout(recoveryTimer);
+    needsGestureReset = true;
+    resetContext();
+  }
+  function recover() {
+    if (document.hidden || !everUnlocked) return;
+    unlock();
+    clearTimeout(recoveryTimer);
+    recoveryTimer = setTimeout(() => {
+      if (document.hidden || context?.state === "running") return;
+      needsGestureReset = true;
+    }, 700);
+  }
+  function gesture() {
+    if (document.hidden) return;
+    if (needsGestureReset || context?.state === "interrupted" || context?.state === "closed") {
+      needsGestureReset = false;
+      clearTimeout(recoveryTimer);
+      resetContext();
+    }
+    unlock();
+  }
+  window.addEventListener("focus", recover);
+  for (const event of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) {
+    document.addEventListener(event, gesture, {passive:true, capture:true});
+  }
+
+  /* RETURN TO GAME */
+
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+
+      if (document.hidden) {
+
+        pause();
+
+      } else {
+
+        recover();
+
+      }
+
+    }
+  );
+
+  window.addEventListener(
+    "pagehide",
+    pause
+  );
+
+  window.addEventListener(
+    "pageshow",
+    () => {
+
+      recover();
+
+    }
+  );
+
+  /* PUBLIC AUDIO API */
+
+  window.BloomAudio = {
+
+    unlock,
+    recover,
+
+    configure,
+
+    play,
+
+    pause
+
+  };
+
+})();
+</script>
+<script>
+const audio21Settings={music:true,sound:true,vibration:true};
+try{const saved=JSON.parse(localStorage.getItem('bloom.alpha21.audio')||'{}');for(const k of Object.keys(audio21Settings))if(typeof saved[k]==='boolean')audio21Settings[k]=saved[k];}catch(e){}
+function audio21Event(name,ms=0){try{window.BloomAudio?.play(name);}catch(e){}if(ms&&audio21Settings.vibration&&typeof navigator.vibrate==='function'){try{navigator.vibrate(ms);}catch(e){}}}
+(function(){
+const controls={music:'audio21Music',sound:'audio21Sound',vibration:'audio21Vibration'};
+function sync(){window.BloomAudio.configure(audio21Settings);for(const [key,id] of Object.entries(controls)){const b=document.getElementById(id);b.setAttribute('aria-pressed',String(audio21Settings[key]));b.querySelector('small').textContent=audio21Settings[key]?'Açık':'Kapalı';}const note=document.querySelector('.royal12Note');note.textContent=typeof navigator.vibrate==='function'?'Tercihler otomatik kaydedilir.':'Tercihler kaydedilir. Bu tarayıcı titreşimi desteklemiyor.';}
+for(const [key,id] of Object.entries(controls))document.getElementById(id).onclick=()=>{audio21Settings[key]=!audio21Settings[key];try{localStorage.setItem('bloom.alpha21.audio',JSON.stringify(audio21Settings));}catch(e){}sync();if(key==='vibration'&&audio21Settings[key])audio21Event('button',20);};
+document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('button:disabled'))audio21Event('button');});
+sync();
+})();
+</script><style>
+#ad24Banner{position:relative;margin:8px auto env(safe-area-inset-bottom,0px);width:min(320px,100%);height:50px;border:1px solid #b99b65;background:#203653;color:#e6c783;display:grid;place-content:center;font-size:11px;z-index:160}
+#ad24Banner[hidden],#ad24Modal[hidden]{display:none!important}
+#ad24Modal{position:fixed;inset:0;z-index:900;background:#080f20cc;display:grid;place-items:center;padding:20px}
+#ad24Panel{width:min(100%,330px);background:#203653;border:2px solid #d5b477;border-radius:16px;padding:22px;color:#ffe4a4}
+#ad24Panel button{display:block;width:100%;margin:10px 0;padding:12px}
+</style>
+
+<div id="ad24Modal" hidden role="dialog" aria-modal="true" aria-labelledby="ad24Title"><section id="ad24Panel"><h2 id="ad24Title"></h2><p id="ad24Text"></p><button id="ad24Watch">Test reklamını izle</button><button id="ad24Cancel">Vazgeç</button></section></div>
+<script>
+const ad24Modal=document.getElementById('ad24Modal');
+const ad24Banner=document.getElementById('ad24Banner');
+let ad24Pending=false;
+function requestAd24(kind){
+ if(ad24Pending)return Promise.resolve(false);
+ ad24Pending=true;
+ return new Promise(resolve=>{
+  const watch=document.getElementById('ad24Watch'),cancel=document.getElementById('ad24Cancel'),msg=document.getElementById('ad24Text');
+  let timer=null;
+  document.getElementById('ad24Title').textContent=kind;
+  msg.textContent='Bu özellik için reklam izle. Bu sürümde yalnızca test reklamı gösterilir.';
+  watch.disabled=false;watch.textContent='Test reklamını izle';cancel.textContent='Vazgeç';
+  ad24Modal.hidden=false;
+  function finish(ok){clearInterval(timer);watch.onclick=null;cancel.onclick=null;ad24Modal.hidden=true;ad24Pending=false;resolve(ok);}
+  cancel.onclick=()=>finish(false);
+  watch.onclick=()=>{watch.disabled=true;cancel.textContent='Reklamı kapat';let left=5;msg.textContent='Test reklamı · '+left+' saniye';timer=setInterval(()=>{left--;if(left<=0){finish(true);}else msg.textContent='Test reklamı · '+left+' saniye';},1000);};
+ });
+}
+(function(){
+ const screens=['home17','royal12Modal','victory16','album20','album20Photo','photo16','ad24Modal'].map(id=>document.getElementById(id)).filter(Boolean);
+ function sync(){ad24Banner.hidden=screens.some(el=>!el.hidden)||done===TOTAL;}
+ const observer=new MutationObserver(sync);for(const el of screens)observer.observe(el,{attributes:true,attributeFilter:['hidden']});observer.observe(restart,{attributes:true,attributeFilter:['disabled']});window.addEventListener('resize',sync);sync();
+})();
+</script><style>
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background-color:#080f20}
+body{position:fixed;inset:0;min-height:0;padding:0}
+#game,#royalHeader{touch-action:none}
+#game,.toolbar{width:min(94vw,430px,51dvh,var(--ad24-fit,430px))}
+#ad24Banner{position:fixed;bottom:env(safe-area-inset-bottom,0px);left:50%;transform:translateX(-50%);margin:0;width:min(320px,94vw);height:50px}
+#album20,#victory16,#home17,#royal12Panel{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+</style>
+<script>
+(function(){
+ const game=document.getElementById('game'),banner=document.getElementById('ad24Banner');
+ function fit(){
+  const root=document.documentElement;
+  root.style.removeProperty('--ad24-fit');
+  if(banner.hidden)return;
+  const limit=banner.getBoundingClientRect().top-8;
+  let width=game.getBoundingClientRect().width;
+  for(let i=0;i<12&&game.getBoundingClientRect().bottom>limit;i++){
+   width-=Math.max(1,(game.getBoundingClientRect().bottom-limit)/1.65);
+   root.style.setProperty('--ad24-fit',Math.max(100,width)+'px');
+  }
+ }
+ new MutationObserver(fit).observe(banner,{attributes:true,attributeFilter:['hidden']});
+ window.addEventListener('resize',fit);
+ window.visualViewport?.addEventListener('resize',fit);
+ document.addEventListener('touchmove',e=>{if(e.target.closest('#game,#royalHeader,#ad24Banner')&&!e.target.closest('#album20,#victory16,#home17,#royal12Panel')){if(e.cancelable)e.preventDefault();}},{passive:false});
+ fit();
+})();
+</script><style>
+#home17:not([hidden]){background:radial-gradient(ellipse at 50% 20%,#fff8e9,#ead0a6);color:#78421f;padding:12px 16px;box-sizing:border-box}
+#home17 main{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(100%,380px);margin:auto}
+#home17 .home17ornament{display:none}
+#home17 h1{font-size:0;letter-spacing:0;margin:0;width:100%;height:clamp(105px,24dvh,205px);background:url('logo_hd.webp') center/contain no-repeat;flex-shrink:0}
+#home17 h1+div{font:18px Georgia;color:#78421f}
+#home17 .home17fan{width:100%;height:clamp(80px,18dvh,145px);margin:0;background:url('photo_stack.webp') center/contain no-repeat}
+#home17 .home17card{display:none}
+#home17 #home17Play,#home17 #home17Album,#home17 #home17Settings{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:min(100%,320px);height:clamp(68px,12dvh,100px);margin:0;padding:0;border:0;box-shadow:none;border-radius:0;background-color:transparent;background-repeat:no-repeat;background-position:center top;background-size:contain;font-size:0;flex-shrink:0;color:#78421f}
+#home17 #home17Play{background-image:url('play.webp')}
+#home17 #home17Album{background-image:url('album.webp')}
+#home17 #home17Settings{background-image:url('settings.webp')}
+#home17 button small{font:bold 12px Georgia;margin:0;background:#fff4df;border-radius:12px;padding:2px 8px;color:#78421f}
+#home17 button:active{transform:scale(.97)}
+#home17 .home17version{color:#98734c;font-size:10px;margin:4px 0}
+</style><style>
+#home17:not([hidden]){background:linear-gradient(90deg,#fff4df22,#fff4df22),url('bloom-bg262.webp') center/cover no-repeat}
+#home17 .home17fan{background-image:url('bloom-portrait262.webp');height:clamp(100px,22dvh,180px)}
+#home17 #home17Play small,#home17 #home17Album small{display:none}
+#home17 h1+div{color:#633619;text-shadow:0 0 8px #fff5dc,0 1px 2px #fff}
+#home17 .home17version{color:#fff5df;text-shadow:0 1px 4px #573313}
+</style><style>#home17 .royal263frame{position:absolute;inset:5px;pointer-events:none;z-index:3;border:1px solid #e9bd68aa;border-radius:20px;box-shadow:inset 0 0 15px #75441540,inset 0 0 0 2px #fff0bd44}#home17 .royal263frame i{position:absolute;width:clamp(38px,12vw,65px);aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%22.8%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff1bb%22%2F%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23d99b32%22%2F%3E%3Cstop%20offset%3D%22.65%22%20stop-color%3D%22%2395601d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f9d887%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22url(%23g)%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20stroke-width%3D%224%22%20d%3D%22M5%2094V28Q5%205%2028%205H94M13%2065V29Q13%2013%2029%2013H65M8%2048C35%2048%2044%2025%2030%2022C18%2018%2018%2038%2030%2035M48%208C48%2035%2025%2044%2022%2030%22%2F%3E%3Cpath%20stroke-width%3D%222%22%20d%3D%22M18%2055Q36%2056%2043%2041Q48%2028%2058%2022M55%2018Q56%2036%2041%2043Q28%2048%2022%2058%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22url(%23g)%22%20d%3D%22M15%2015Q35%208%2040%2015Q29%2025%2015%2015M15%2015Q8%2035%2015%2040Q25%2029%2015%2015%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px #63381988)}#home17 .royal263frame i:nth-child(1){top:0;left:0}#home17 .royal263frame i:nth-child(2){top:0;right:0;transform:scaleX(-1)}#home17 .royal263frame i:nth-child(3){bottom:0;left:0;transform:scaleY(-1)}#home17 .royal263frame i:nth-child(4){bottom:0;right:0;transform:scale(-1)}</style><style>#home17 main{gap:9px}</style><style>body{background:#f5dfbb url('bloom-game270.webp') center/100% 100% no-repeat fixed;color:#70451f}#status{color:#70451f}</style><style>
+#royalHeader{background:linear-gradient(#fff5df,#ead0a0 55%,#f8e5c2);border-color:#bd832c;box-shadow:inset 0 2px #fff9e9,0 3px 7px #85501c55;color:#78451e}
+#royalHeader .level-number{color:#78451e;text-shadow:0 1px #fff}
+#royalHeader .toolbar-icon{color:#985a16;background:radial-gradient(ellipse,#fff8e8,#eac58b);border:1px solid #c38b35;border-radius:45%;box-shadow:inset 0 0 0 2px #fff3d4,0 2px 3px #98601d44}
+.deck,.back{background:repeating-linear-gradient(45deg,transparent 0 8px,#b9853020 8px 9px),repeating-linear-gradient(-45deg,transparent 0 8px,#b9853020 8px 9px),radial-gradient(ellipse at 50% 25%,#fff5d9,#e8c28b);border-color:#bd832c;color:#ad7426;text-shadow:0 1px #fff4d5}
+.deck:before,.back:before,.deck:after,.back:after{border-color:#b9853077}
+.deck{box-shadow:inset 0 0 9px #b47a3540,0 3px 0 #d4a45b,0 4px 0 #a76c22,0 6px 0 #e6c58a,0 7px 0 #a76c22,0 9px 10px #80501e44}
+.count{background:#fff0cf;color:#75431c;border-color:#bd832c}
+#board{background-color:#d8b888;border-color:#e8bd68;box-shadow:0 0 0 3px #a66b20,0 0 0 4px #fce5aa,0 7px 15px #80501e55,inset 0 0 20px #80501e33}
+#ad24Banner{background:linear-gradient(#fff5df,#e9cfa1);color:#70451f;border-color:#bd832c;border-radius:14px;box-shadow:inset 0 0 0 2px #fff4d7}
+</style><style>
+#game,.toolbar{width:min(90vw,450px,56dvh,var(--ad24-fit,450px))}
+#royalHeader .toolbar-icon{background:radial-gradient(ellipse at 35% 20%,#fffdf1,#f8e3b8 55%,#d5a354);border:1px solid #a96a20;border-radius:42%;box-shadow:inset 0 0 0 2px #fff5d9,inset 0 -3px 4px #a96a2044,0 2px 0 #b57a2c,0 4px 6px #75431c44}
+#royalHeader .toolbar-icon svg{width:30px;height:30px;stroke:#925313;stroke-width:1.5;filter:drop-shadow(0 1px 0 #fff7d6) drop-shadow(0 2px 1px #a76b3155)}
+#royal12Open svg path,#royal15Complete svg path,#royal13Hint svg path{fill:#dca33f}
+#royal12Open svg circle{fill:#fff0c8}
+#royalHeader .level-number{font:bold 38px/39px Georgia,serif;color:#965617;text-shadow:0 1px #fff8df,0 2px #d4a151,0 3px 3px #a36b3b55}
+#royalHeader .level-label{font:bold 10px/13px Georgia,serif;letter-spacing:2.5px;color:#80501e}
+</style><style>#game,.toolbar{width:min(92vw,460px,var(--ad24-fit,460px))}#status{min-height:16px;margin:5px 0 0}#decks{margin-bottom:11px}</style></body>
+</html>

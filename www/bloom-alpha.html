@@ -1,0 +1,333 @@
+
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLOOM 12 Alpha</title>
+<style>
+body{background:#16375d;color:#ffe4a4;font:bold 17px system-ui;text-align:center;margin:12px}
+#board{position:relative;width:min(92vw,45vh,440px);aspect-ratio:3/4;margin:15px auto;background:#102844;border:2px solid #cba65d;touch-action:none}
+.tile{position:absolute;width:25%;height:25%;background-size:200% 200%;border:1px solid #fff8;box-sizing:border-box;touch-action:none;transition:transform .18s;user-select:none}
+button{padding:12px;border-radius:12px;background:#ffe4a4;color:#16375d;border:0;font:inherit}
+#decks{display:flex;justify-content:center;gap:8px}
+#decks span{background:#244d77;border:2px solid #cba65d;border-radius:5px;padding:8px 20px}
+#status{min-height:48px}
+.win{position:absolute;z-index:50;background-size:100% 100%;pointer-events:none;animation:win 1.2s both}
+@keyframes win{
+0%{transform:scale(1)}
+25%,65%{transform:scale(1.2);box-shadow:0 0 25px gold}
+100%{transform:scale(.05);opacity:0}
+}
+</style>
+
+<h1>BLOOM 12 · Alpha</h1>
+<p>Bağımsız motor denemesi</p>
+<div id="decks"></div>
+<div id="board"></div>
+<div id="status"></div>
+<button onclick="location.reload()">Yeni deneme</button>
+
+<script>
+const board=document.querySelector('#board');
+const status=document.querySelector('#status');
+const decks=document.querySelector('#decks');
+const W=4,N=16;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+const shuffle=a=>{
+  for(let i=a.length-1;i>0;i--){
+    let j=Math.random()*(i+1)|0;
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+};
+
+const pics=['🌻','🌷','🌊','🏔️','🍊','🦋'].map((s,i)=>
+  'url("data:image/svg+xml,'+
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400">
+    <rect width="300" height="400" fill="${['#d6a33d','#b75c83','#4798bf','#72957a','#d47a39','#806ab4'][i]}"/>
+    <circle cx="150" cy="200" r="120" fill="white" opacity=".2"/>
+    <text x="150" y="245" text-anchor="middle" font-size="150">${s}</text>
+    <path d="M0 350 Q150 270 300 350" fill="none" stroke="white" stroke-width="12"/>
+    </svg>`
+  )+'")'
+);
+
+let a=shuffle(Array.from({length:16},(_,i)=>i));
+let q=shuffle(Array.from({length:8},(_,i)=>i+16));
+let nodes=new Map();
+let busy=false,drag=null,done=0;
+
+function match(x,y,dx,dy){
+  return x!=null&&y!=null&&
+    (x>>2)===(y>>2)&&
+    y%2-x%2===dx&&
+    ((y%4)>>1)-((x%4)>>1)===dy;
+}
+
+function groups(){
+  let seen=new Set(),out=[];
+  for(let p=0;p<N;p++){
+    if(a[p]==null||seen.has(p))continue;
+    let g=[p];
+    seen.add(p);
+    for(let s of g){
+      for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        let x=s%4+dx,y=(s>>2)+dy,t=y*4+x;
+        if(x>=0&&x<4&&y>=0&&y<4&&
+           !seen.has(t)&&match(a[s],a[t],dx,dy)){
+          seen.add(t);
+          g.push(t);
+        }
+      }
+    }
+    out.push(g);
+  }
+  return out;
+}
+
+function render(){
+  for(let [id,n] of nodes){
+    if(!a.includes(id)){
+      n.remove();
+      nodes.delete(id);
+    }
+  }
+
+  for(let p=0;p<N;p++){
+    let id=a[p];
+    if(id==null)continue;
+    let n=nodes.get(id);
+
+    if(!n){
+      n=document.createElement('div');
+      n.className='tile';
+      n.dataset.id=id;
+      n.style.backgroundImage=pics[id>>2];
+      n.style.backgroundPosition=
+        `${id%2*100}% ${((id%4)>>1)*100}%`;
+      board.append(n);
+      nodes.set(id,n);
+    }
+
+    n.style.transform=
+      `translate(${p%4*100}%,${(p>>2)*100}%)`;
+    n.style.zIndex=1;
+    n.style.border='1px solid #fff8';
+  }
+
+  for(let g of groups()){
+    for(let p of g){
+      let n=nodes.get(a[p]);
+      if(g.includes(p-4))n.style.borderTop='0';
+      if(g.includes(p+4))n.style.borderBottom='0';
+      if(p%4&&g.includes(p-1))n.style.borderLeft='0';
+      if(p%4<3&&g.includes(p+1))n.style.borderRight='0';
+    }
+  }
+
+  decks.innerHTML=Array.from({length:4},(_,i)=>
+    `<span>✿ ${Math.floor(q.length/4)+(i<q.length%4?1:0)}</span>`
+  ).join('');
+
+  status.textContent=`Tamamlanan: ${done}/6`;
+}
+
+function proposal(g,dx,dy){
+  let m=new Map(),targets=new Set();
+
+  for(let p of g){
+    let x=p%4+dx,y=(p>>2)+dy;
+    if(x<0||x>3||y<0||y>3)return null;
+    let t=y*4+x;
+    m.set(p,t);
+    targets.add(t);
+  }
+
+  let b=a.slice();
+
+  for(let [p,t] of m)b[t]=a[p];
+
+  for(let p of m.keys()){
+    if(!targets.has(p)){
+      let t=p;
+      while(m.has(t))t=m.get(t);
+      b[p]=a[t];
+    }
+  }
+
+  return b;
+}
+
+function step(){
+  let gs=groups();
+  let moving=gs.filter(g=>g.every(p=>p<12));
+  let changed=true;
+
+  while(changed){
+    let cells=new Set(moving.flat());
+    let next=moving.filter(g=>
+      g.every(p=>a[p+4]==null||cells.has(p+4))
+    );
+    changed=next.length!==moving.length;
+    moving=next;
+  }
+
+  if(!moving.length)return false;
+
+  let b=a.slice();
+
+  for(let p of moving.flat())b[p]=null;
+  for(let p of moving.flat())b[p+4]=a[p];
+
+  a=b;
+  return true;
+}
+
+function refill(){
+  let slots=[];
+
+  for(let p=15;p>=0;p--){
+    if(a[p]==null)slots.push(p);
+  }
+
+  let candidates=Array.from({length:6},(_,f)=>
+    [0,1,2,3].map(i=>f*4+i)
+  ).filter(ids=>
+    ids.every(id=>a.includes(id)||q.includes(id))
+  );
+
+  if(!candidates.some(ids=>ids.every(id=>a.includes(id)))){
+    let target=candidates.sort((x,y)=>
+      x.filter(id=>q.includes(id)).length-
+      y.filter(id=>q.includes(id)).length
+    )[0];
+
+    if(target){
+      for(let id of target.filter(id=>q.includes(id))){
+        if(!slots.length)break;
+        a[slots.shift()]=id;
+        q.splice(q.indexOf(id),1);
+      }
+    }
+  }
+
+  for(let p of slots){
+    if(q.length)a[p]=q.shift();
+  }
+}
+
+async function resolve(){
+  busy=true;
+
+  try{
+    let g;
+
+    while(g=groups().find(g=>g.length===4)){
+      let p=Math.min(...g);
+      let n=document.createElement('div');
+      n.className='win';
+
+      Object.assign(n.style,{
+        left:p%4*25+'%',
+        top:(p>>2)*25+'%',
+        width:'50%',
+        height:'50%',
+        backgroundImage:pics[a[p]>>2]
+      });
+
+      board.append(n);
+
+      await wait(1200);
+
+      n.remove();
+
+      for(let p of g)a[p]=null;
+
+      done++;
+      render();
+
+      while(step()){
+        render();
+        await wait(300);
+      }
+
+      refill();
+      render();
+      await wait(250);
+    }
+
+    if(done===6){
+      status.textContent='Tebrikler!';
+    }else if(
+      !Array.from({length:6},(_,f)=>
+        [0,1,2,3].every(i=>a.includes(f*4+i))
+      ).some(Boolean)
+    ){
+      status.textContent+=' · Tam set yok; yeni deneme gerekli.';
+    }
+  }finally{
+    busy=false;
+  }
+}
+
+board.onpointerdown=e=>{
+  if(busy||drag||!e.target.dataset.id)return;
+
+  let p=a.indexOf(+e.target.dataset.id);
+  let g=groups().find(g=>g.includes(p));
+
+  drag={
+    g,
+    x:e.clientX,
+    y:e.clientY,
+    id:e.pointerId
+  };
+
+  board.setPointerCapture(e.pointerId);
+
+  for(let p of g){
+    let n=nodes.get(a[p]);
+    n.style.transition='none';
+    n.style.zIndex=10;
+  }
+};
+
+board.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+
+  for(let p of drag.g){
+    nodes.get(a[p]).style.transform=
+      `translate(calc(${p%4*100}% + ${e.clientX-drag.x}px),calc(${(p>>2)*100}% + ${e.clientY-drag.y}px))`;
+  }
+};
+
+board.onpointerup=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+
+  let r=board.getBoundingClientRect();
+  let dx=Math.round((e.clientX-drag.x)/(r.width/4));
+  let dy=Math.round((e.clientY-drag.y)/(r.height/4));
+  let b=proposal(drag.g,dx,dy);
+
+  for(let n of nodes.values())n.style.transition='';
+
+  drag=null;
+
+  if(b)a=b;
+
+  render();
+  resolve();
+};
+
+board.onpointercancel=()=>{
+  drag=null;
+  for(let n of nodes.values())n.style.transition='';
+  render();
+};
+
+render();
+resolve();
+</script>
+</html>

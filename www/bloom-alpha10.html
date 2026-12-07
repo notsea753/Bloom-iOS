@@ -1,0 +1,667 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>BLOOM 12 Alpha 10 Royal Layout</title>
+
+<style>
+body{
+  margin:0;
+  min-height:100dvh;
+  display:grid;
+  place-items:center;
+  background:#101e35;
+  color:#e6c783;
+  font-family:system-ui,sans-serif;
+}
+#loading{
+  padding:24px;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+  Oyun hazırlanıyor...
+</div>
+
+<script>
+(async function(){
+
+  try{
+
+    const response=await fetch(
+      './bloom-alpha7.html?v=1207',
+      {cache:'no-store'}
+    );
+
+    if(!response.ok){
+      throw new Error(
+        'Alpha 7 yüklenemedi: '+response.status
+      );
+    }
+
+    const source=await response.text();
+
+    const doc=new DOMParser().parseFromString(
+      source,'text/html'
+    );
+
+    const game=doc.querySelector('#game');
+    const decks=doc.querySelector('#decks');
+    const board=doc.querySelector('#board');
+    const status=doc.querySelector('#status');
+    const progress=doc.querySelector('#progress');
+    const restart=doc.querySelector('#restart');
+
+    if(
+      !game||
+      !decks||
+      !board||
+      !status||
+      !progress||
+      !restart
+    ){
+      throw new Error(
+        'Alpha 7 kaynak yapısı bulunamadı.'
+      );
+    }
+
+    doc.title='BLOOM 12 Alpha 10 Royal Layout';
+
+    /*
+      REMOVE OLD HEADER
+    */
+
+    doc.querySelectorAll(
+      'h1,.ornament,.version'
+    ).forEach(el=>el.remove());
+
+    /*
+      NEW ROYAL HEADER
+    */
+
+    const header=doc.createElement('header');
+
+    header.id='royalHeader';
+
+    header.innerHTML=`
+      <div class="royal-toolbar">
+
+        <div class="royal-left">
+          <button
+            id="royalSettingsButton"
+            class="royal-icon"
+            aria-label="Ayarlar">
+
+            <svg viewBox="0 0 24 24">
+              <path d="
+                M10 2h4l1 3 3 1 3 3
+                -1 3 1 3-3 3-3 1
+                -1 3h-4l-1-3-3-1
+                -3-3 1-3-1-3 3-3
+                3-1z
+              "/>
+              <circle cx="12" cy="12" r="3.5"/>
+            </svg>
+
+          </button>
+        </div>
+
+        <div class="royal-level">
+          <div class="royal-level-label">
+            SEVİYE
+          </div>
+          <div class="royal-level-number">
+            1
+          </div>
+        </div>
+
+        <div class="royal-right">
+
+          <button
+            class="royal-icon"
+            aria-label="Yardımcı özellik"
+            disabled>
+
+            <svg viewBox="0 0 24 24">
+              <path d="
+                m12 2 3 6 7 1
+                -5 5 1 7-6-3
+                -6 3 1-7-5-5 7-1z
+              "/>
+            </svg>
+
+          </button>
+
+          <button
+            class="royal-icon"
+            aria-label="İpucu"
+            disabled>
+
+            <svg viewBox="0 0 24 24">
+              <path d="
+                M9 18h6
+                M10 22h4
+                M8 15c0-2-3-3-3-7
+                a7 7 0 0 1 14 0
+                c0 4-3 5-3 7z
+              "/>
+            </svg>
+
+          </button>
+
+        </div>
+
+      </div>
+    `;
+
+    game.before(header);
+
+    /*
+      SETTINGS PANEL
+
+      Existing Alpha 7 elements
+      are moved, not recreated.
+    */
+
+    const panel=doc.createElement('div');
+
+    panel.id='royalSettings';
+
+    panel.hidden=true;
+
+    panel.innerHTML=`
+      <div class="royal-settings-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Ayarlar">
+
+        <button
+          id="royalClose"
+          aria-label="Kapat">
+          ×
+        </button>
+
+        <div class="royal-settings-title">
+          AYARLAR
+        </div>
+
+        <div class="royal-options">
+
+          <button disabled>
+            <span>♫</span>
+            Müzik
+          </button>
+
+          <button disabled>
+            <span>◖))</span>
+            Ses
+          </button>
+
+          <button disabled>
+            <span>▯</span>
+            Titreşim
+          </button>
+
+        </div>
+
+        <div id="royalOriginalControls"></div>
+
+        <button id="royalContinue">
+          Oyuna Dön
+        </button>
+
+        <div class="royal-settings-version">
+          12.0 · ALPHA 10 · ROYAL
+        </div>
+
+      </div>
+    `;
+
+    const controls=panel.querySelector(
+      '#royalOriginalControls'
+    );
+
+    controls.append(
+      progress,status,restart
+    );
+
+    restart.textContent='Yeniden Başlat';
+
+    doc.body.append(panel);
+
+    /*
+      VISIBLE ERROR AREA
+    */
+
+    const errorBox=doc.createElement('div');
+
+    errorBox.id='royalError';
+
+    errorBox.hidden=true;
+
+    doc.body.append(errorBox);
+
+    /*
+      LAYOUT OVERRIDES
+
+      Original board and card dimensions
+      are preserved.
+    */
+
+    const style=doc.createElement('style');
+
+    style.textContent=`
+
+      :root{
+        --royal-width:min(94vw,430px,51dvh);
+      }
+
+      html{
+        overscroll-behavior:none;
+      }
+
+      body{
+        margin:0;
+        padding:0 0 env(safe-area-inset-bottom);
+        min-height:100dvh;
+        overflow-x:hidden;
+      }
+
+      #royalHeader{
+        position:relative;
+        z-index:150;
+        padding-top:env(safe-area-inset-top);
+        background:
+          linear-gradient(
+            180deg,#344f72,#203653
+          );
+        border-bottom:2px solid #d5b477;
+        box-shadow:0 4px 10px #0005;
+      }
+
+      .royal-toolbar{
+        width:var(--royal-width);
+        height:66px;
+        margin:auto;
+        display:grid;
+        grid-template-columns:1fr 1fr 1fr;
+        align-items:center;
+      }
+
+      .royal-left{
+        display:flex;
+        justify-content:flex-start;
+      }
+
+      .royal-right{
+        display:flex;
+        justify-content:flex-end;
+        gap:4px;
+      }
+
+      .royal-icon{
+        width:42px;
+        height:44px;
+        padding:0;
+        display:grid;
+        place-items:center;
+        background:none;
+        border:0;
+        border-radius:8px;
+        box-shadow:none;
+        color:#ffe4a4;
+        touch-action:manipulation;
+      }
+
+      .royal-icon svg{
+        width:28px;
+        height:28px;
+        fill:none;
+        stroke:currentColor;
+        stroke-width:1.8;
+        stroke-linecap:round;
+        stroke-linejoin:round;
+      }
+
+      .royal-icon:disabled{
+        opacity:.45;
+      }
+
+      .royal-level-label{
+        font-size:11px;
+        letter-spacing:2px;
+        color:#e6c783;
+      }
+
+      .royal-level-number{
+        font-family:Georgia,serif;
+        font-size:31px;
+        line-height:35px;
+        color:#fff0c8;
+      }
+
+      #game{
+        display:flow-root;
+        width:var(--royal-width);
+        margin:0 auto;
+      }
+
+      #decks{
+        margin-top:-36px;
+        margin-bottom:15px;
+      }
+
+      #board{
+        width:100%;
+        aspect-ratio:3/4;
+        touch-action:none;
+      }
+
+      #royalSettings{
+        position:fixed;
+        inset:0;
+        z-index:500;
+        background:#050b16bb;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:20px;
+      }
+
+      #royalSettings[hidden]{
+        display:none;
+      }
+
+      .royal-settings-panel{
+        position:relative;
+        width:min(100%,340px);
+        padding:26px 20px 20px;
+        border:2px solid #d5b477;
+        border-radius:18px;
+        background:
+          radial-gradient(
+            ellipse at top,
+            #344f72,
+            transparent 70%
+          ),
+          linear-gradient(
+            #203653,#101e35
+          );
+        box-shadow:
+          0 0 0 4px #101e35,
+          0 15px 50px #0009;
+      }
+
+      .royal-settings-title{
+        font-family:Georgia,serif;
+        font-size:26px;
+        letter-spacing:3px;
+        color:#ffe4a4;
+        margin-bottom:24px;
+      }
+
+      #royalClose{
+        position:absolute;
+        top:8px;
+        right:10px;
+        background:none;
+        border:0;
+        box-shadow:none;
+        color:#ffe4a4;
+        font-size:27px;
+        padding:4px 9px;
+      }
+
+      .royal-options{
+        display:grid;
+        grid-template-columns:repeat(3,1fr);
+        gap:10px;
+        margin-bottom:20px;
+      }
+
+      .royal-options button{
+        background:
+          linear-gradient(#304b6d,#142741);
+        border:1px solid #b99b65;
+        color:#ffe4a4;
+        border-radius:12px;
+        padding:12px 3px;
+        font-size:11px;
+      }
+
+      .royal-options span{
+        display:block;
+        font-size:25px;
+        margin-bottom:6px;
+      }
+
+      #restart,
+      #royalContinue{
+        width:100%;
+        margin-top:12px;
+        padding:13px;
+        font-size:15px;
+      }
+
+      .royal-settings-version{
+        font-size:10px;
+        letter-spacing:2px;
+        color:#b99b65;
+        margin-top:24px;
+      }
+
+      #royalError{
+        position:fixed;
+        left:12px;
+        right:12px;
+        bottom:12px;
+        z-index:1000;
+        padding:12px;
+        background:#54232c;
+        color:white;
+        border:1px solid #e8a0a0;
+        border-radius:8px;
+        font-size:12px;
+        overflow-wrap:anywhere;
+      }
+
+      #royalError[hidden]{
+        display:none;
+      }
+
+    `;
+
+    doc.head.append(style);
+
+    /*
+      ERROR HANDLER
+
+      Installed before original game script.
+    */
+
+    const diagnostics=doc.createElement('script');
+
+    diagnostics.textContent=`
+
+      window.addEventListener('error',function(e){
+
+        const box=document.getElementById(
+          'royalError'
+        );
+
+        if(!box)return;
+
+        box.hidden=false;
+
+        box.textContent=
+          'JavaScript hatası: '+
+          (e.message||'Bilinmeyen hata');
+
+      });
+
+      window.addEventListener(
+        'unhandledrejection',
+        function(e){
+
+          const box=document.getElementById(
+            'royalError'
+          );
+
+          if(!box)return;
+
+          box.hidden=false;
+
+          box.textContent=
+            'Başlangıç hatası: '+
+            String(e.reason);
+
+        }
+      );
+
+    `;
+
+    doc.head.append(diagnostics);
+
+    /*
+      SETTINGS EVENTS
+
+      Separate from Alpha 7 game engine.
+    */
+
+    const ui=doc.createElement('script');
+
+    ui.textContent=`
+
+      (function(){
+
+        const modal=document.getElementById(
+          'royalSettings'
+        );
+
+        const restartButton=document.getElementById(
+          'restart'
+        );
+
+        const settingsButton=document.getElementById(
+          'royalSettingsButton'
+        );
+
+        const closeButton=document.getElementById(
+          'royalClose'
+        );
+
+        const continueButton=document.getElementById(
+          'royalContinue'
+        );
+
+        const statusElement=document.getElementById(
+          'status'
+        );
+
+        const errorElement=document.getElementById(
+          'royalError'
+        );
+
+        function open(){
+
+          if(restartButton.disabled)return;
+
+          modal.hidden=false;
+
+        }
+
+        function close(){
+
+          modal.hidden=true;
+
+        }
+
+        settingsButton.addEventListener(
+          'click',open
+        );
+
+        closeButton.addEventListener(
+          'click',close
+        );
+
+        continueButton.addEventListener(
+          'click',close
+        );
+
+        modal.addEventListener(
+          'click',function(e){
+
+            if(e.target===modal)close();
+
+          }
+        );
+
+        function checkStatus(){
+
+          const message=statusElement.textContent;
+
+          if(
+            message.includes('hata')||
+            message.includes('Hata')
+          ){
+
+            errorElement.hidden=false;
+
+            errorElement.textContent=message;
+
+          }
+
+        }
+
+        new MutationObserver(checkStatus)
+          .observe(statusElement,{
+            childList:true,
+            characterData:true,
+            subtree:true
+          });
+
+        checkStatus();
+
+      })();
+
+    `;
+
+    doc.body.append(ui);
+
+    /*
+      LOAD ORIGINAL GAME
+
+      Alpha 7 JavaScript is not modified.
+    */
+
+    const output=
+      '<!DOCTYPE html>\\n'+
+      doc.documentElement.outerHTML;
+
+    document.open();
+
+    document.write(output);
+
+    document.close();
+
+  }catch(error){
+
+    document.getElementById(
+      'loading'
+    ).textContent=
+      'Alpha 10 yükleme hatası: '+
+      error.message;
+
+  }
+
+})();
+</script>
+
+</body>
+</html>

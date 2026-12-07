@@ -1,37 +1,877 @@
-<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0758a5"><meta name="apple-mobile-web-app-capable" content="yes"><title>BLOOM</title><link rel="apple-touch-icon" href="assets/icon-180.png"><link rel="icon" href="assets/icon-192.png"><link rel="stylesheet" href="style.css?v=7.9"><style>#result:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2dvh,20px);min-height:100dvh;text-align:center;background:radial-gradient(ellipse at 50% 25%,#83e4ff,#1686d2 65%,#1459a8);color:white;overflow:hidden;padding-inline:12px}#result h2,#result p{margin:0} .result-cards{display:flex;justify-content:center;align-items:center;height:100px;padding-top:12px}.result-cards i{display:grid;place-items:center;width:68px;height:94px;background:linear-gradient(135deg,#245b9c,#17396d);border:4px double #f8d58a;border-radius:10px;color:#f8d58a;font-size:32px;font-style:normal;box-shadow:0 5px 12px #1239}.result-cards i:first-child{transform:rotate(-22deg) translateX(13px)}.result-cards i:nth-child(2){z-index:1;transform:translateY(-9px)}.result-cards i:last-child{transform:rotate(22deg) translateX(-13px)}.result-ribbon{margin:0;background:linear-gradient(#80e5ff,#21a9df);border:2px solid #b6f1ff;border-radius:12px;padding:10px 30px;box-shadow:0 5px #126caa;text-shadow:0 2px #2676a9;font-size:clamp(26px,8vw,38px)}.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,420px)}.result-stats>div{display:grid;gap:4px;background:#fff5df;color:#21436b;border:2px solid #fff;border-radius:14px;padding:10px 3px;box-shadow:0 4px #d4b67d;font-size:22px}.result-stats span{font-size:13px;font-weight:800}.result-stats strong{font-size:22px}#result-next{width:min(85%,340px);margin-top:10px}#result-reward:empty{display:none}.result-strip{width:100%;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}#result-track{display:flex;width:max-content;animation:none;will-change:transform;flex:none}.result-group{display:flex;flex:none;gap:7px;padding-right:7px}.result-group button{padding:0;border:2px solid #ffe0a0;border-radius:8px;overflow:hidden;background:#21436b;width:clamp(68px,22vw,105px);aspect-ratio:3/4;flex:none}.result-group img{width:100%;height:100%;object-fit:cover;display:block}@keyframes resultSlide{to{transform:translateX(-50%)}}#result:has(+ *){}body:has(#result-preview[open]) #result-track{animation-play-state:paused}#result-preview{width:min(94vw,520px);text-align:center;padding:12px}#result-image{width:100%;max-height:72dvh;object-fit:contain;border-radius:12px}@media(prefers-reduced-motion:reduce){#result-track{animation:none}.result-strip{overflow-x:auto}.result-group[aria-hidden=true]{display:none}}
-#result .result-stats{gap:10px;padding-top:12px}
-#result .result-stats>div{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:23px 3px 12px;background:linear-gradient(155deg,#377fba 0%,#194a87 48%,#122e60 100%);border:2px solid #f6d48c;border-radius:18px;color:#fff5d7;box-shadow:inset 0 0 0 2px #173d70,inset 0 0 0 3px #c69b57,0 5px 0 #12396a,0 8px 15px #103a6855;text-shadow:0 2px 2px #102b52}
-#result .result-stats .stat-icon{position:absolute;top:-17px;display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:linear-gradient(#fff3c8,#d9a74d);border:2px solid #fff0b0;color:#183e70;box-shadow:0 3px 5px #102d6b88;text-shadow:none}
-.stat-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#result .result-stats span:not(.stat-icon){font-size:clamp(11px,3.4vw,15px);color:#cbeaff;letter-spacing:.2px}
-#result .result-stats strong{font-size:clamp(23px,6vw,32px);font-variant-numeric:tabular-nums;color:#ffe5a3;line-height:1.2}
-#result-track{animation:none!important;gap:0;flex-shrink:0}
-@media(prefers-reduced-motion:reduce){#result-track{transform:none!important}}
 
-/* BLOOM 8.9 — royal theme */
-#home:not([hidden]),#result:not([hidden]){background:radial-gradient(ellipse at 50% 24%,#249cde 0%,#0758a5 40%,#03265f 78%,#021c49 100%);color:#fff;isolation:isolate;max-width:none;overflow:hidden;position:relative}
-#home::before,#result::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 50% 25%,#ffdd8055,transparent 30%),repeating-conic-gradient(from 8deg at 50% 24%,#fff2b30c 0deg 5deg,transparent 5deg 22deg);mask-image:linear-gradient(#000,transparent 75%)}
-#home:not([hidden]){gap:clamp(16px,4dvh,38px)}#home .bloom-logo{top:0;margin:0;width:min(82%,360px);filter:drop-shadow(0 5px 12px #001b48)}#home .home-actions{margin:0;gap:18px}#home-level,#result-level{color:#fff5d8;font-weight:900;text-shadow:0 2px 3px #001b48;background:linear-gradient(#155a9e,#062b65);border:2px solid #eec36a;border-radius:30px;padding:7px 22px;box-shadow:0 3px 8px #001c55;text-align:center;font-size:clamp(17px,5vw,24px)}
-#result:not([hidden]){gap:clamp(9px,2dvh,18px);padding-inline:12px;justify-content:center}
-.result-cards{height:clamp(105px,19dvh,160px);padding:12px 0 0;filter:drop-shadow(0 0 16px #ffd16b77)}.result-cards i{position:relative;width:clamp(66px,20vw,100px);height:clamp(92px,27vw,135px);border:4px double #ffe7a0;border-radius:12px;background:radial-gradient(ellipse at 35% 20%,#1a75b8,#082b66 75%);color:#ffe19a;font-size:clamp(34px,10vw,52px);text-shadow:0 3px #9c631e;box-shadow:inset 0 0 0 3px #b67c32,0 6px 12px #001d4c}.result-cards i::before,.result-cards i::after{content:'✧';position:absolute;font-size:16px;color:#f6cb74;left:6px;top:3px}.result-cards i::after{left:auto;top:auto;right:6px;bottom:3px}
-#result .result-ribbon{position:relative;isolation:isolate;background:linear-gradient(#238fe0,#0754a0 45%,#073374);border:3px solid #fbd47b;border-radius:45% 45% 18% 18% / 20% 20% 12% 12%;padding:12px 24px;color:#ffe49a;font-family:Georgia,serif;font-size:clamp(30px,9vw,49px);text-shadow:0 2px #9d5d13,0 4px 5px #001d4c;box-shadow:inset 0 2px #fff3b0,0 5px #a36a25,0 0 24px #ffdb7566}
-.result-ribbon::before,.result-ribbon::after{content:'';position:absolute;z-index:-1;top:20%;width:20%;height:85%;background:linear-gradient(#147ac6,#063675);border:2px solid #eec36a;clip-path:polygon(0 0,100% 10%,100% 100%,0 90%,22% 45%);left:-14%}.result-ribbon::after{left:auto;right:-14%;transform:scaleX(-1)}
-#result .result-stats{width:min(100%,460px);gap:9px;padding-top:19px}#result .result-stats>div{background:radial-gradient(ellipse at 35% 0%,#258cce,#084b92 45%,#05275d 90%);border:4px double #ffe09a;border-radius:20px 20px 17px 17px;padding:25px 2px 13px;box-shadow:inset 0 0 0 2px #b47a29,inset 0 0 14px #1b9cdb66,0 4px #a36a25,0 8px 12px #001c4b}#result .result-stats .stat-icon{width:42px;height:42px;top:-23px;border:4px double #ffe6a0;background:radial-gradient(circle at 35% 25%,#267dc2,#07346f);color:#ffdf8a;box-shadow:0 3px #a36a25,0 0 12px #ffcf5966}#result .result-stats span:not(.stat-icon){color:white;font-family:Georgia,serif;font-size:clamp(13px,4vw,19px)}#result .result-stats strong{color:#ffe49b;font-family:Georgia,serif;font-size:clamp(25px,7vw,36px);text-shadow:0 2px #9a641e,0 3px 5px #001b48;border-top:1px solid #d8ad6355;width:80%;padding-top:4px}
-#home #start-button,#result #result-next{background:linear-gradient(#9aee38 0%,#46bd08 38%,#168b04 55%,#086602 100%);border:5px double #ffe18a;border-radius:50px;box-shadow:inset 0 3px 5px #e5ff9a99,0 5px #a36a25,0 8px 16px #001e4c,0 0 20px #ffdc6c55;color:white;font-size:clamp(17px,5vw,24px);font-weight:900;text-shadow:0 2px 3px #174c05;min-height:60px;padding:12px 15px}#home #start-button:active,#result #result-next:active{transform:translateY(3px);box-shadow:inset 0 2px 4px #fff5,0 2px #a36a25}#home #start-button::after,#result #result-next::after{content:' ▶';font-size:.85em}
-.result-gallery-title{font-family:Georgia,serif;font-weight:bold;font-size:clamp(16px,4.8vw,23px);color:#fff1c9;text-shadow:0 2px #001c48}.result-gallery-title::before,.result-gallery-title::after{content:' ✦ ';color:#ffd77c}.result-strip{max-width:560px;border:1px solid #e9c16b88;border-radius:15px;padding:7px 0;background:#032d6866;box-shadow:0 0 14px #48b8e655;mask-image:none}.result-group button{border:3px double #ffe19a;border-radius:12px;box-shadow:0 3px 6px #001c48;width:clamp(70px,22vw,110px)}#result-track{transform:translate3d(0,0,0);animation:none!important}#result .gallery-hint{font-size:12px;color:#d9edff}
-@media(prefers-reduced-motion:reduce){#result-track{transform:none!important}.result-strip{overflow-x:auto}}
-</style><style>.bloom-hint-marker{position:absolute;inset:3px;pointer-events:none;border:4px solid #ffdf43;border-radius:5px;box-shadow:inset 0 0 12px #ffdf43,0 0 4px #fff;animation:bloomHintPulse .7s ease-in-out infinite alternate;z-index:5}@keyframes bloomHintPulse{from{opacity:.65}to{opacity:1}}@media(prefers-reduced-motion:reduce){.bloom-hint-marker{animation:none}}</style><style>
-#home #life-album-button{background:linear-gradient(#245b9c,#082b66);color:#ffe4a0;border:3px double #eec36a;border-radius:24px;padding:10px 20px;font-size:17px;font-weight:bold;min-height:44px}
-#home:not([hidden]){gap:clamp(8px,2dvh,20px);overflow-y:auto}#home .home-actions{gap:10px}
-#life-album{box-sizing:border-box;width:min(92vw,460px);max-height:85dvh;overflow:auto;background:#f5eddd;color:#59442e;border:3px solid #b99a62;border-radius:20px;padding:18px;text-align:center;margin:auto}
-#life-album::backdrop{background:#000b}#life-album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.life-memory{aspect-ratio:3/4;background:#e4d8c3;border:2px solid #c4ad86;border-radius:10px;display:grid;place-content:center;font-size:17px}#life-album-close{position:sticky;top:0;z-index:1;background:#59442e;color:white;border:0;border-radius:12px;padding:10px 20px}
-#life-chapters{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}#life-chapters button{font:inherit;font-size:12px;font-weight:bold;min-height:44px;border:1px solid #b99a62;border-radius:10px;background:#fff8e9;color:#59442e;padding:6px}#life-chapters button[aria-pressed=true]{background:#59442e;color:#fff}#life-chapters button:disabled{opacity:.55}</style></head><body><main id="app"><section id="splash" class="screen"><img class="bloom-logo" src="assets/bloom-logo.PNG" alt="BLOOM"><div class="loading-dots"><span></span><span></span><span></span></div></section><section id="home" class="screen" hidden><button id="settings-button" class="icon-button settings-button" aria-label="Settings">⚙</button><img class="bloom-logo" src="assets/bloom-logo.PNG" alt="BLOOM"><div class="result-cards" aria-hidden="true"><i>✿</i><i>✿</i><i>✿</i></div><div class="home-actions"><button id="start-button" class="button primary" data-en="PLAY">OYNA</button><button type="button" id="life-album-button" data-en="Life Album">📖 Hayat Albümü</button><p id="home-level"></p></div></section><section id="game" class="screen" hidden><header class="bloom-header"><button id="game-settings" aria-label="Settings">⚙</button><h1 id="level"></h1><button id="merge-button" aria-label="Merge">🪄<span id="merge-count">2</span></button><button id="hint-button" aria-label="Hint">💡<span id="hint-count">2</span></button></header><div class="bloom-decks"><div class="bloom-deck" id="deck-0" data-count="0"><span>✿</span></div><div class="bloom-deck" id="deck-1" data-count="0"><span>✿</span></div><div class="bloom-deck" id="deck-2" data-count="0"><span>✿</span></div><div class="bloom-deck" id="deck-3" data-count="0"><span>✿</span></div></div><div id="puzzle-board" class="puzzle-board"></div><button id="next-level" class="button primary" hidden>Sonraki seviye</button></section><section id="result" class="screen" hidden><div class="result-cards" aria-hidden="true"><i>✿</i><i>✿</i><i>✿</i></div><h1 class="result-ribbon" data-en="Congratulations!">Tebrikler!</h1><h2 id="result-level"></h2><div class="result-stats"><div><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3M18 5l2 2"/></svg></span><span data-en="Time">Süre</span><strong id="result-time"></strong></div><div><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h18l-4-4M21 16H3l4 4M21 8l-4 4M3 16l4-4"/></svg></span><span data-en="Moves">Hamle</span><strong id="result-moves"></strong></div><div><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m4 18 6-6 4 4 3-3 4 4"/></svg></span><span data-en="Photos">Fotoğraf</span><strong id="result-photos"></strong></div></div><small id="result-note" hidden data-en="Stats since update">Güncellemeden sonraki istatistikler</small><p id="result-reward"></p><button id="result-next" class="button primary" data-en="NEXT LEVEL">SONRAKİ SEVİYE</button><p class="result-gallery-title" data-en="Completed photos">Tamamladığın Fotoğraflar</p><p class="gallery-hint" data-en="Tap a photo to enlarge">Büyük görmek için resme dokun</p><div class="result-strip"><div id="result-track"></div></div></section></main><p id="save-warning" hidden data-en="Progress could not be saved">İlerleme kaydedilemedi</p><dialog id="settings-dialog" class="modal"><div class="modal-header"><h2 data-en="Settings">Ayarlar</h2><button id="close-settings" class="close-button">×</button></div><label class="setting-row"><span data-en="Sound">Ses</span><input id="sound-toggle" type="checkbox"><span class="switch"></span></label><label class="setting-row"><span data-en="Music">Müzik</span><input id="music-toggle" type="checkbox"><span class="switch"></span></label><label class="setting-row"><span data-en="Haptics">Titreşim</span><input id="haptics-toggle" type="checkbox"><span class="switch"></span></label><label class="setting-row"><span data-en="Language">Dil</span><select id="language-select"><option value="tr">Türkçe</option><option value="en">English</option></select></label><button id="tutorial-button" class="button secondary" data-en="How to play">Nasıl oynanır?</button><button id="home-button" class="button secondary" data-en="Main menu">Ana Menü</button><p class="version">BLOOM · 10.3</p></dialog><dialog id="result-preview" class="modal"><img id="result-image" alt=""><button id="result-close" class="button secondary" data-en="Close">Kapat</button></dialog><script src="audio.js?v=8.5" defer></script><script src="puzzle.js?v=10.2" defer></script><script src="app.js?v=10.3" defer></script><dialog id="life-album" aria-labelledby="life-album-title"><button type="button" id="life-album-close" data-en="Close">Kapat</button><h2 id="life-album-title" data-en="Life Album">Hayat Albümü</h2><p data-en="Sofia’s Memories">Sofia'nın Hatıraları</p><p>0 / 300</p><div id="life-chapters" aria-label="Chapters"></div><h3 id="life-chapter-title">Çocukluk</h3><div id="life-album-grid"></div></dialog>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0758a5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>BLOOM</title>
+
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="style.css?v=7.9">
+
+<style>
+/* BLOOM 11.0 — Royal Theme */
+
+#result:not([hidden]){
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(9px,2dvh,18px);
+ min-height:100dvh;
+ text-align:center;
+ color:white;
+ overflow:hidden;
+ padding-inline:12px;
+}
+
+#result h2,#result p{
+ margin:0;
+}
+
+#home:not([hidden]),
+#result:not([hidden]){
+ background:radial-gradient(
+ ellipse at 50% 24%,
+ #249cde 0%,
+ #0758a5 40%,
+ #03265f 78%,
+ #021c49 100%
+ );
+ color:#fff;
+ isolation:isolate;
+ max-width:none;
+ overflow:hidden;
+ position:relative;
+}
+
+#home::before,
+#result::before{
+ content:'';
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ pointer-events:none;
+ background:
+ radial-gradient(circle at 50% 25%,#ffdd8055,transparent 30%),
+ repeating-conic-gradient(
+ from 8deg at 50% 24%,
+ #fff2b30c 0deg 5deg,
+ transparent 5deg 22deg
+ );
+ mask-image:linear-gradient(#000,transparent 75%);
+}
+
+#home:not([hidden]){
+ gap:clamp(8px,2dvh,20px);
+ overflow-y:auto;
+}
+
+#home .bloom-logo{
+ top:0;
+ margin:0;
+ width:min(82%,360px);
+ filter:drop-shadow(0 5px 12px #001b48);
+}
+
+#home .home-actions{
+ margin:0;
+ gap:10px;
+}
+
+#home-level,
+#result-level{
+ color:#fff5d8;
+ font-weight:900;
+ text-shadow:0 2px 3px #001b48;
+ background:linear-gradient(#155a9e,#062b65);
+ border:2px solid #eec36a;
+ border-radius:30px;
+ padding:7px 22px;
+ box-shadow:0 3px 8px #001c55;
+ text-align:center;
+ font-size:clamp(17px,5vw,24px);
+}
+
+/* Decorative cards */
+
+.result-cards{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ height:clamp(105px,19dvh,160px);
+ padding:12px 0 0;
+ filter:drop-shadow(0 0 16px #ffd16b77);
+}
+
+.result-cards i{
+ display:grid;
+ place-items:center;
+ position:relative;
+ width:clamp(66px,20vw,100px);
+ height:clamp(92px,27vw,135px);
+ border:4px double #ffe7a0;
+ border-radius:12px;
+ background:radial-gradient(
+ ellipse at 35% 20%,
+ #1a75b8,
+ #082b66 75%
+ );
+ color:#ffe19a;
+ font-size:clamp(34px,10vw,52px);
+ font-style:normal;
+ text-shadow:0 3px #9c631e;
+ box-shadow:
+ inset 0 0 0 3px #b67c32,
+ 0 6px 12px #001d4c;
+}
+
+.result-cards i:first-child{
+ transform:rotate(-22deg) translateX(13px);
+}
+
+.result-cards i:nth-child(2){
+ z-index:1;
+ transform:translateY(-9px);
+}
+
+.result-cards i:last-child{
+ transform:rotate(22deg) translateX(-13px);
+}
+
+.result-cards i::before,
+.result-cards i::after{
+ content:'✧';
+ position:absolute;
+ font-size:16px;
+ color:#f6cb74;
+ left:6px;
+ top:3px;
+}
+
+.result-cards i::after{
+ left:auto;
+ top:auto;
+ right:6px;
+ bottom:3px;
+}
+
+/* Congratulations ribbon */
+
+#result .result-ribbon{
+ position:relative;
+ isolation:isolate;
+ margin:0;
+ background:linear-gradient(
+ #238fe0,
+ #0754a0 45%,
+ #073374
+ );
+ border:3px solid #fbd47b;
+ border-radius:45% 45% 18% 18% / 20% 20% 12% 12%;
+ padding:12px 24px;
+ color:#ffe49a;
+ font-family:Georgia,serif;
+ font-size:clamp(30px,9vw,49px);
+ text-shadow:
+ 0 2px #9d5d13,
+ 0 4px 5px #001d4c;
+ box-shadow:
+ inset 0 2px #fff3b0,
+ 0 5px #a36a25,
+ 0 0 24px #ffdb7566;
+}
+
+.result-ribbon::before,
+.result-ribbon::after{
+ content:'';
+ position:absolute;
+ z-index:-1;
+ top:20%;
+ width:20%;
+ height:85%;
+ background:linear-gradient(#147ac6,#063675);
+ border:2px solid #eec36a;
+ clip-path:polygon(
+ 0 0,100% 10%,100% 100%,0 90%,22% 45%
+ );
+ left:-14%;
+}
+
+.result-ribbon::after{
+ left:auto;
+ right:-14%;
+ transform:scaleX(-1);
+}
+
+/* Result statistics */
+
+#result .result-stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ width:min(100%,460px);
+ gap:9px;
+ padding-top:19px;
+}
+
+#result .result-stats>div{
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ min-width:0;
+ background:radial-gradient(
+ ellipse at 35% 0%,
+ #258cce,
+ #084b92 45%,
+ #05275d 90%
+ );
+ border:4px double #ffe09a;
+ border-radius:20px 20px 17px 17px;
+ padding:25px 2px 13px;
+ color:#fff5d7;
+ box-shadow:
+ inset 0 0 0 2px #b47a29,
+ inset 0 0 14px #1b9cdb66,
+ 0 4px #a36a25,
+ 0 8px 12px #001c4b;
+ text-shadow:0 2px 2px #102b52;
+}
+
+#result .result-stats .stat-icon{
+ position:absolute;
+ display:grid;
+ place-items:center;
+ width:42px;
+ height:42px;
+ top:-23px;
+ border-radius:50%;
+ border:4px double #ffe6a0;
+ background:radial-gradient(
+ circle at 35% 25%,
+ #267dc2,
+ #07346f
+ );
+ color:#ffdf8a;
+ box-shadow:
+ 0 3px #a36a25,
+ 0 0 12px #ffcf5966;
+ text-shadow:none;
+}
+
+.stat-icon svg{
+ width:22px;
+ height:22px;
+ fill:none;
+ stroke:currentColor;
+ stroke-width:1.8;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+
+#result .result-stats span:not(.stat-icon){
+ color:white;
+ font-family:Georgia,serif;
+ font-size:clamp(13px,4vw,19px);
+ letter-spacing:.2px;
+ font-weight:800;
+}
+
+#result .result-stats strong{
+ color:#ffe49b;
+ font-family:Georgia,serif;
+ font-size:clamp(25px,7vw,36px);
+ font-variant-numeric:tabular-nums;
+ line-height:1.2;
+ text-shadow:
+ 0 2px #9a641e,
+ 0 3px 5px #001b48;
+ border-top:1px solid #d8ad6355;
+ width:80%;
+ padding-top:4px;
+}
+
+/* Main buttons */
+
+#home #start-button,
+#result #result-next{
+ background:linear-gradient(
+ #9aee38 0%,
+ #46bd08 38%,
+ #168b04 55%,
+ #086602 100%
+ );
+ border:5px double #ffe18a;
+ border-radius:50px;
+ box-shadow:
+ inset 0 3px 5px #e5ff9a99,
+ 0 5px #a36a25,
+ 0 8px 16px #001e4c,
+ 0 0 20px #ffdc6c55;
+ color:white;
+ font-size:clamp(17px,5vw,24px);
+ font-weight:900;
+ text-shadow:0 2px 3px #174c05;
+ min-height:60px;
+ padding:12px 15px;
+}
+
+#home #start-button:active,
+#result #result-next:active{
+ transform:translateY(3px);
+ box-shadow:
+ inset 0 2px 4px #fff5,
+ 0 2px #a36a25;
+}
+
+#home #start-button::after,
+#result #result-next::after{
+ content:' ▶';
+ font-size:.85em;
+}
+
+#result-next{
+ width:min(85%,340px);
+ margin-top:10px;
+}
+
+#result-reward:empty{
+ display:none;
+}
+
+/* Result gallery */
+
+.result-gallery-title{
+ font-family:Georgia,serif;
+ font-weight:bold;
+ font-size:clamp(16px,4.8vw,23px);
+ color:#fff1c9;
+ text-shadow:0 2px #001c48;
+}
+
+.result-gallery-title::before,
+.result-gallery-title::after{
+ content:' ✦ ';
+ color:#ffd77c;
+}
+
+.result-strip{
+ width:100%;
+ max-width:560px;
+ overflow:hidden;
+ border:1px solid #e9c16b88;
+ border-radius:15px;
+ padding:7px 0;
+ background:#032d6866;
+ box-shadow:0 0 14px #48b8e655;
+}
+
+#result-track{
+ display:flex;
+ width:max-content;
+ animation:none!important;
+ will-change:transform;
+ flex:none;
+ flex-shrink:0;
+ gap:0;
+ transform:translate3d(0,0,0);
+}
+
+.result-group{
+ display:flex;
+ flex:none;
+ gap:7px;
+ padding-right:7px;
+}
+
+.result-group button{
+ padding:0;
+ border:3px double #ffe19a;
+ border-radius:12px;
+ overflow:hidden;
+ background:#21436b;
+ width:clamp(70px,22vw,110px);
+ aspect-ratio:3/4;
+ flex:none;
+ box-shadow:0 3px 6px #001c48;
+}
+
+.result-group img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:block;
+}
+
+#result .gallery-hint{
+ font-size:12px;
+ color:#d9edff;
+}
+
+#result-preview{
+ width:min(94vw,520px);
+ text-align:center;
+ padding:12px;
+}
+
+#result-image{
+ width:100%;
+ max-height:72dvh;
+ object-fit:contain;
+ border-radius:12px;
+}
+
+/* Puzzle hints */
+
+.bloom-hint-marker{
+ position:absolute;
+ inset:3px;
+ pointer-events:none;
+ border:4px solid #ffdf43;
+ border-radius:5px;
+ box-shadow:
+ inset 0 0 12px #ffdf43,
+ 0 0 4px #fff;
+ animation:bloomHintPulse .7s ease-in-out infinite alternate;
+ z-index:5;
+}
+
+@keyframes bloomHintPulse{
+ from{opacity:.65}
+ to{opacity:1}
+}
+
+/* Sophia's Life — Unified Album */
+
+#home #life-album-button{
+ background:linear-gradient(#245b9c,#082b66);
+ color:#ffe4a0;
+ border:3px double #eec36a;
+ border-radius:24px;
+ padding:10px 20px;
+ font-size:17px;
+ font-weight:bold;
+ min-height:44px;
+}
+
+#life-album{
+ box-sizing:border-box;
+ width:min(92vw,460px);
+ max-height:85dvh;
+ overflow:auto;
+ background:#f5eddd;
+ color:#59442e;
+ border:3px solid #b99a62;
+ border-radius:20px;
+ padding:18px;
+ text-align:center;
+ margin:auto;
+}
+
+#life-album::backdrop{
+ background:#000b;
+}
+
+#life-album-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+ margin:16px 0;
+}
+
+.life-memory{
+ aspect-ratio:3/4;
+ background:#e4d8c3;
+ border:2px solid #c4ad86;
+ border-radius:10px;
+ display:grid;
+ place-content:center;
+ font-size:17px;
+ min-width:0;
+ overflow:hidden;
+}
+
+#life-album-close{
+ position:sticky;
+ top:0;
+ z-index:1;
+ background:#59442e;
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:10px 20px;
+}
+
+@media(prefers-reduced-motion:reduce){
+ #result-track{
+   animation:none!important;
+   transform:none!important;
+ }
+
+ .result-strip{
+   overflow-x:auto;
+ }
+
+ .result-group[aria-hidden=true]{
+   display:none;
+ }
+
+ .bloom-hint-marker{
+   animation:none;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<main id="app">
+
+<!-- SPLASH SCREEN -->
+
+<section id="splash" class="screen">
+ <img
+   class="bloom-logo"
+   src="assets/bloom-logo.PNG"
+   alt="BLOOM"
+ >
+ <div class="loading-dots">
+   <span></span>
+   <span></span>
+   <span></span>
+ </div>
+</section>
+
+<!-- HOME SCREEN -->
+
+<section id="home" class="screen" hidden>
+
+ <button
+   id="settings-button"
+   class="icon-button settings-button"
+   aria-label="Settings"
+ >⚙</button>
+
+ <img
+   class="bloom-logo"
+   src="assets/bloom-logo.PNG"
+   alt="BLOOM"
+ >
+
+ <div class="result-cards" aria-hidden="true">
+   <i>✿</i>
+   <i>✿</i>
+   <i>✿</i>
+ </div>
+
+ <div class="home-actions">
+
+   <button
+     id="start-button"
+     class="button primary"
+     data-en="PLAY"
+   >OYNA</button>
+
+   <button
+     type="button"
+     id="life-album-button"
+     data-en="📖 Sophia's Life"
+   >📖 Sophia'nın Hayatı</button>
+
+   <p id="home-level"></p>
+
+ </div>
+
+</section>
+
+<!-- GAME SCREEN -->
+
+<section id="game" class="screen" hidden>
+
+ <header class="bloom-header">
+
+   <button
+     id="game-settings"
+     aria-label="Settings"
+   >⚙</button>
+
+   <h1 id="level"></h1>
+
+   <button
+     id="merge-button"
+     aria-label="Merge"
+   >🪄<span id="merge-count">2</span></button>
+
+   <button
+     id="hint-button"
+     aria-label="Hint"
+   >💡<span id="hint-count">3</span></button>
+
+ </header>
+
+ <div class="bloom-decks">
+
+   <div
+     class="bloom-deck"
+     id="deck-0"
+     data-count="0"
+   ><span>✿</span></div>
+
+   <div
+     class="bloom-deck"
+     id="deck-1"
+     data-count="0"
+   ><span>✿</span></div>
+
+   <div
+     class="bloom-deck"
+     id="deck-2"
+     data-count="0"
+   ><span>✿</span></div>
+
+   <div
+     class="bloom-deck"
+     id="deck-3"
+     data-count="0"
+   ><span>✿</span></div>
+
+ </div>
+
+ <div
+   id="puzzle-board"
+   class="puzzle-board"
+ ></div>
+
+ <button
+   id="next-level"
+   class="button primary"
+   data-en="Next level"
+   hidden
+ >Sonraki seviye</button>
+
+</section>
+
+<!-- RESULT SCREEN -->
+
+<section id="result" class="screen" hidden>
+
+ <div class="result-cards" aria-hidden="true">
+   <i>✿</i>
+   <i>✿</i>
+   <i>✿</i>
+ </div>
+
+ <h1
+   class="result-ribbon"
+   data-en="Congratulations!"
+ >Tebrikler!</h1>
+
+ <h2 id="result-level"></h2>
+
+ <div class="result-stats">
+
+   <div>
+     <span class="stat-icon" aria-hidden="true">
+       <svg viewBox="0 0 24 24">
+         <circle cx="12" cy="13" r="8"/>
+         <path d="M12 9v4l3 2M9 2h6M12 2v3M18 5l2 2"/>
+       </svg>
+     </span>
+     <span data-en="Time">Süre</span>
+     <strong id="result-time"></strong>
+   </div>
+
+   <div>
+     <span class="stat-icon" aria-hidden="true">
+       <svg viewBox="0 0 24 24">
+         <path d="M3 8h18l-4-4M21 16H3l4 4M21 8l-4 4M3 16l4-4"/>
+       </svg>
+     </span>
+     <span data-en="Moves">Hamle</span>
+     <strong id="result-moves"></strong>
+   </div>
+
+   <div>
+     <span class="stat-icon" aria-hidden="true">
+       <svg viewBox="0 0 24 24">
+         <rect x="3" y="3" width="18" height="18" rx="2"/>
+         <circle cx="9" cy="9" r="2"/>
+         <path d="m4 18 6-6 4 4 3-3 4 4"/>
+       </svg>
+     </span>
+     <span data-en="Photos">Fotoğraf</span>
+     <strong id="result-photos"></strong>
+   </div>
+
+ </div>
+
+ <small
+   id="result-note"
+   hidden
+   data-en="Stats since update"
+ >Güncellemeden sonraki istatistikler</small>
+
+ <p id="result-reward"></p>
+
+ <button
+   id="result-next"
+   class="button primary"
+   data-en="NEXT LEVEL"
+ >SONRAKİ SEVİYE</button>
+
+ <p
+   class="result-gallery-title"
+   data-en="Completed photos"
+ >Tamamladığın Fotoğraflar</p>
+
+ <p
+   class="gallery-hint"
+   data-en="Tap a photo to enlarge"
+ >Büyük görmek için resme dokun</p>
+
+ <div class="result-strip">
+   <div id="result-track"></div>
+ </div>
+
+</section>
+
+</main>
+
+<!-- SAVE WARNING -->
+
+<p
+ id="save-warning"
+ hidden
+ data-en="Progress could not be saved"
+>İlerleme kaydedilemedi</p>
+
+<!-- SETTINGS -->
+
+<dialog id="settings-dialog" class="modal">
+
+ <div class="modal-header">
+
+   <h2 data-en="Settings">Ayarlar</h2>
+
+   <button
+     id="close-settings"
+     class="close-button"
+   >×</button>
+
+ </div>
+
+ <label class="setting-row">
+   <span data-en="Sound">Ses</span>
+   <input id="sound-toggle" type="checkbox">
+   <span class="switch"></span>
+ </label>
+
+ <label class="setting-row">
+   <span data-en="Music">Müzik</span>
+   <input id="music-toggle" type="checkbox">
+   <span class="switch"></span>
+ </label>
+
+ <label class="setting-row">
+   <span data-en="Haptics">Titreşim</span>
+   <input id="haptics-toggle" type="checkbox">
+   <span class="switch"></span>
+ </label>
+
+ <label class="setting-row">
+   <span data-en="Language">Dil</span>
+   <select id="language-select">
+     <option value="tr">Türkçe</option>
+     <option value="en">English</option>
+   </select>
+ </label>
+
+ <button
+   id="tutorial-button"
+   class="button secondary"
+   data-en="How to play"
+ >Nasıl oynanır?</button>
+
+ <button
+   id="home-button"
+   class="button secondary"
+   data-en="Main menu"
+ >Ana Menü</button>
+
+ <p class="version">BLOOM · 11.0</p>
+
+</dialog>
+
+<!-- IMAGE PREVIEW -->
+
+<dialog id="result-preview" class="modal">
+
+ <img id="result-image" alt="">
+
+ <button
+   id="result-close"
+   class="button secondary"
+   data-en="Close"
+ >Kapat</button>
+
+</dialog>
+
+<!-- SOPHIA'S LIFE ALBUM -->
+
+<dialog
+ id="life-album"
+ aria-labelledby="life-album-title"
+>
+
+ <button
+   type="button"
+   id="life-album-close"
+   data-en="Close"
+ >Kapat</button>
+
+ <h2
+   id="life-album-title"
+   data-en="Sophia's Life"
+ >Sophia'nın Hayatı</h2>
+
+ <p data-en="Memory Collection">
+   Hatıra Koleksiyonu
+ </p>
+
+ <p>0 / 150</p>
+
+ <div id="life-album-grid"></div>
+
+</dialog>
+
 <script>
 (function(){
-const album=document.getElementById('life-album');
-const grid=document.getElementById('life-album-grid');
-for(let i=1;i<=50;i++){const cell=document.createElement('div');cell.className='life-memory';cell.textContent='🔒 '+String(i).padStart(3,'0');grid.appendChild(cell);}
-document.getElementById('life-album-button').addEventListener('click',()=>{if(!album.open)album.showModal();});
-document.getElementById('life-album-close').addEventListener('click',()=>album.close());
+ const album=document.getElementById('life-album');
+
+ document
+ .getElementById('life-album-button')
+ .addEventListener('click',()=>{
+   if(!album.open)album.showModal();
+ });
+
+ document
+ .getElementById('life-album-close')
+ .addEventListener('click',()=>{
+   album.close();
+ });
 })();
-</script><dialog id="story-dialog" aria-labelledby="story-title" style="width:min(85vw,360px);box-sizing:border-box;border:3px solid #fff;border-radius:24px;background:#fff4de;color:#59442e;padding:24px;text-align:center;box-shadow:0 8px 30px #0005"><div aria-hidden="true" style="font-size:38px">✿</div><h2 id="story-title" style="font-family:Georgia,serif"></h2><p id="story-body" style="line-height:1.65;margin:20px 0"></p><button type="button" id="story-continue" class="button primary" style="width:100%">Devam et</button></dialog></body></html>
+</script>
+
+<!-- BLOOM ENGINE -->
+
+<script src="audio.js?v=8.5" defer></script>
+<script src="puzzle.js?v=10.2" defer></script>
+<script src="app.js?v=11.0" defer></script>
+
+</body>
+</html>

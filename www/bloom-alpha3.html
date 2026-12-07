@@ -1,0 +1,891 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>BLOOM 12 Alpha 3</title>
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top,#345d89,#10233e);
+  color: #ffe4a4;
+  font-family: system-ui,sans-serif;
+  text-align: center;
+  min-height: 100dvh;
+  padding: 12px 12px 24px;
+  overscroll-behavior: none;
+}
+h1 {
+  font-size: 24px;
+  letter-spacing: 5px;
+  margin: 8px 0 2px;
+}
+.version {
+  font-size: 11px;
+  letter-spacing: 2px;
+  opacity: .7;
+  margin-bottom: 15px;
+}
+#game {
+  width: min(94vw,430px,51dvh);
+  margin: auto;
+}
+#decks {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 7px;
+  margin-bottom: 15px;
+}
+.deck,.back {
+  background:
+    radial-gradient(circle,#c8a66b22 15%,transparent 16%),
+    linear-gradient(145deg,#315e8b,#142c4c);
+  background-size: 12px 12px,100% 100%;
+  border: 2px solid #d5b477;
+  border-radius: 7px;
+  color: #ffe4a4;
+}
+.deck {
+  aspect-ratio: 3/3.6;
+  display: grid;
+  place-items: center;
+  position: relative;
+  font-size: 30px;
+  box-shadow: 0 4px 0 #14273f,0 7px 0 #b29460;
+}
+.deck.empty {
+  opacity: .25;
+  box-shadow: none;
+}
+.count {
+  position: absolute;
+  bottom: 3px;
+  right: 5px;
+  font-size: 12px;
+  background: #10233e;
+  padding: 2px 5px;
+  border-radius: 8px;
+}
+#board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/4;
+  border: 2px solid #d5b477;
+  border-radius: 8px;
+  background-color: #10243d;
+  background-image:
+    linear-gradient(to right,#ffffff14 1px,transparent 1px),
+    linear-gradient(to bottom,#ffffff14 1px,transparent 1px);
+  background-size: 25% 25%;
+  touch-action: none;
+}
+.tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 25%;
+  height: 25%;
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+  border: 1px solid #ffffff55;
+  border-radius: 4px;
+  touch-action: none;
+  user-select: none;
+  transition: transform 180ms ease;
+  will-change: transform;
+}
+.flight {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  perspective: 700px;
+}
+.flight-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.flight .back,.flight .face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.back {
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+}
+.face {
+  background-size: 200% 200%;
+  transform: rotateY(180deg);
+  border-radius: 4px;
+}
+#status {
+  min-height: 30px;
+  margin: 12px 0 5px;
+  font-size: 14px;
+}
+button {
+  border: 1px solid #ffe2a0;
+  background: linear-gradient(#ffe7af,#bd9450);
+  color: #18304d;
+  border-radius: 12px;
+  padding: 10px 22px;
+  font-weight: 800;
+}
+button:disabled {
+  opacity: .4;
+}
+.completion {
+  position: fixed;
+  z-index: 200;
+  background-size: 100% 100%;
+  border-radius: 8px;
+  pointer-events: none;
+  animation: celebrate 1300ms ease-in-out both;
+}
+@keyframes celebrate {
+  0% { transform: scale(1); }
+  25%,65% {
+    transform: translate(var(--dx),var(--dy)) scale(1.18);
+    box-shadow: 0 0 25px #ffe9a0;
+    outline: 3px solid gold;
+  }
+  100% {
+    transform: translate(var(--dx),var(--dy)) scale(.04);
+    opacity: 0;
+  }
+}
+.spark {
+  position: fixed;
+  z-index: 210;
+  pointer-events: none;
+  color: #ffe68a;
+  font-size: 22px;
+  animation: sparkle 900ms ease-out both;
+}
+@keyframes sparkle {
+  from {
+    transform: scale(.2);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--sx),var(--sy)) scale(1.3);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+<body>
+
+<h1>BLOOM</h1>
+<div class="version">12.0 · ALPHA 3</div>
+
+<div id="game">
+  <div id="decks"></div>
+  <div id="board"></div>
+  <div id="status">Hazırlanıyor...</div>
+  <button id="restart" disabled>Yeni deneme</button>
+</div>
+
+<script>
+'use strict';
+
+/* BLOOM 12.0 ALPHA 3
+   Independent card gravity
+*/
+
+const DEAL_MS = 1400;
+const FLIP_MS = 700;
+const STAGGER_MS = 250;
+const FALL_MS = 650;
+const COMPLETE_MS = 1300;
+
+const N = 16;
+const TOTAL = 6;
+
+const board = document.querySelector('#board');
+const decks = document.querySelector('#decks');
+const status = document.querySelector('#status');
+const restart = document.querySelector('#restart');
+
+const wait = ms => new Promise(r => setTimeout(r,ms));
+const frame = () => new Promise(r => requestAnimationFrame(r));
+
+const photos = Array.from({length:TOTAL},(_,i)=>
+  'assets/bloom10/bloom_' +
+  String(i+1).padStart(3,'0') +
+  '.webp'
+);
+
+function shuffle(a) {
+  for(let i=a.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+let a=shuffle(Array.from({length:16},(_,i)=>i));
+let q=shuffle(Array.from({length:8},(_,i)=>i+16));
+
+let nodes=new Map();
+let busy=true;
+let drag=null;
+let done=0;
+
+restart.onclick=()=>location.reload();
+
+for(let i=0;i<4;i++) {
+  const d=document.createElement('div');
+  d.className='deck';
+  d.innerHTML='✿<span class="count"></span>';
+  decks.append(d);
+}
+
+function setBusy(value) {
+  busy=value;
+  restart.disabled=value;
+}
+
+function image(id) {
+  return 'url("' + photos[id>>2] + '")';
+}
+
+function position(id) {
+  return `${id%2*100}% ${((id%4)>>1)*100}%`;
+}
+
+function transform(p) {
+  return `translate(${p%4*100}%,${(p>>2)*100}%)`;
+}
+
+function match(x,y,dx,dy) {
+  return x!=null&&y!=null&&
+    (x>>2)===(y>>2)&&
+    y%2-x%2===dx&&
+    ((y%4)>>1)-((x%4)>>1)===dy;
+}
+
+function groups(layout=a) {
+  const seen=new Set();
+  const out=[];
+
+  for(let p=0;p<N;p++) {
+    if(layout[p]==null||seen.has(p))continue;
+
+    const g=[p];
+    seen.add(p);
+
+    for(const s of g) {
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const x=s%4+dx;
+        const y=(s>>2)+dy;
+        const t=y*4+x;
+
+        if(x>=0&&x<4&&y>=0&&y<4&&
+          !seen.has(t)&&match(layout[s],layout[t],dx,dy)) {
+          seen.add(t);
+          g.push(t);
+        }
+      }
+    }
+
+    out.push(g);
+  }
+
+  return out;
+}
+
+function updateDecks() {
+  [...decks.children].forEach((d,i)=>{
+    const count=Math.floor(q.length/4)+(i<q.length%4?1:0);
+    d.querySelector('.count').textContent=count;
+    d.classList.toggle('empty',count===0);
+  });
+}
+
+function render(duration=180,hidden=[]) {
+  const hide=new Set(hidden);
+
+  for(const [id,n] of nodes) {
+    if(!a.includes(id)) {
+      n.remove();
+      nodes.delete(id);
+    }
+  }
+
+  for(let p=0;p<N;p++) {
+    const id=a[p];
+
+    if(id==null)continue;
+
+    let n=nodes.get(id);
+
+    if(!n) {
+      n=document.createElement('div');
+      n.className='tile';
+      n.dataset.id=id;
+      n.style.backgroundImage=image(id);
+      n.style.backgroundPosition=position(id);
+      n.style.transition='none';
+      n.style.transform=transform(p);
+      board.append(n);
+      nodes.set(id,n);
+    }else{
+      n.style.transition=`transform ${duration}ms ease-in-out`;
+      n.style.transform=transform(p);
+    }
+
+    n.style.visibility=hide.has(id)?'hidden':'visible';
+    n.style.zIndex=1;
+    n.style.border='1px solid #ffffff55';
+    n.style.borderRadius='4px';
+  }
+
+  for(const g of groups()) {
+    if(g.length<2)continue;
+
+    for(const p of g) {
+      const n=nodes.get(a[p]);
+
+      const t=g.includes(p-4);
+      const b=g.includes(p+4);
+      const l=p%4>0&&g.includes(p-1);
+      const r=p%4<3&&g.includes(p+1);
+
+      if(t)n.style.borderTop='0';
+      if(b)n.style.borderBottom='0';
+      if(l)n.style.borderLeft='0';
+      if(r)n.style.borderRight='0';
+
+      n.style.borderRadius=
+        `${t||l?0:4}px ${t||r?0:4}px `+
+        `${b||r?0:4}px ${b||l?0:4}px`;
+    }
+  }
+
+  updateDecks();
+  status.textContent=`Tamamlanan: ${done}/${TOTAL}`;
+}
+
+async function fly(id,index) {
+  await wait(index*STAGGER_MS);
+
+  const p=a.indexOf(id);
+  const tile=nodes.get(id);
+
+  if(p<0||!tile)return;
+
+  const from=decks.children[p%4].getBoundingClientRect();
+  const to=tile.getBoundingClientRect();
+
+  const el=document.createElement('div');
+  el.className='flight';
+
+  Object.assign(el.style,{
+    left:from.left+'px',
+    top:from.top+'px',
+    width:to.width+'px',
+    height:to.height+'px'
+  });
+
+  const inner=document.createElement('div');
+  inner.className='flight-inner';
+
+  const back=document.createElement('div');
+  back.className='back';
+  back.textContent='✿';
+
+  const face=document.createElement('div');
+  face.className='face';
+  face.style.backgroundImage=image(id);
+  face.style.backgroundPosition=position(id);
+
+  inner.append(back,face);
+  el.append(inner);
+  document.body.append(el);
+
+  try {
+    await frame();
+    await frame();
+
+    el.style.transition=
+      `transform ${DEAL_MS}ms cubic-bezier(.22,.65,.3,1)`;
+
+    el.style.transform=
+      `translate(${to.left-from.left}px,${to.top-from.top}px)`;
+
+    await wait(DEAL_MS+30);
+
+    inner.style.transition=
+      `transform ${FLIP_MS}ms ease-in-out`;
+
+    inner.style.transform='rotateY(180deg)';
+
+    await wait(FLIP_MS+30);
+
+    tile.style.visibility='visible';
+  }finally{
+    el.remove();
+  }
+}
+
+async function deal(ids) {
+  if(!ids.length)return;
+
+  render(0,ids);
+  await frame();
+
+  const sorted=ids.slice().sort((x,y)=>
+    a.indexOf(x)-a.indexOf(y)
+  );
+
+  await Promise.all(sorted.map((id,i)=>fly(id,i)));
+
+  render(0);
+}
+
+function proposal(g,dx,dy) {
+  const m=new Map();
+  const targets=new Set();
+
+  for(const p of g) {
+    const x=p%4+dx;
+    const y=(p>>2)+dy;
+
+    if(x<0||x>3||y<0||y>3)return null;
+
+    const t=y*4+x;
+    m.set(p,t);
+    targets.add(t);
+  }
+
+  const b=a.slice();
+
+  for(const [p,t] of m)b[t]=a[p];
+
+  for(const p of m.keys()) {
+    if(!targets.has(p)) {
+      let t=p;
+
+      while(m.has(t))t=m.get(t);
+
+      b[p]=a[t];
+    }
+  }
+
+  return b;
+}
+
+/* ==================================
+   ALPHA 3 — BAGIMSIZ YERCEKIMI
+
+   Her kart ayri degerlendirilir.
+   Birlesmis kartlar da ayrilabilir.
+   Sadece alti bos olan kart duser.
+   Her adim bir hucredir.
+================================== */
+
+function gravityStep() {
+  const before=a.slice();
+  const moving=[];
+
+  for(let p=11;p>=0;p--) {
+    if(before[p]==null)continue;
+
+    const below=p+4;
+
+    if(before[below]==null) {
+      moving.push({
+        id:before[p],
+        from:p,
+        to:below
+      });
+    }
+  }
+
+  if(!moving.length)return [];
+
+  const next=before.slice();
+
+  for(const move of moving) {
+    next[move.from]=null;
+  }
+
+  for(const move of moving) {
+    next[move.to]=move.id;
+  }
+
+  a=next;
+
+  return moving;
+}
+
+async function gravity() {
+  while(true) {
+    const moving=gravityStep();
+
+    if(!moving.length)break;
+
+    render(FALL_MS);
+
+    for(const move of moving) {
+      const n=nodes.get(move.id);
+
+      if(!n)continue;
+
+      n.style.transition=
+        `transform ${FALL_MS}ms cubic-bezier(.35,.05,.75,1)`;
+    }
+
+    await wait(FALL_MS+40);
+
+    render(0);
+
+    await frame();
+  }
+}
+
+/* ==================================
+   DAGITIM
+================================== */
+
+function availableSets() {
+  return Array.from({length:TOTAL},(_,f)=>
+    [0,1,2,3].map(i=>f*4+i)
+  ).filter(ids=>
+    ids.every(id=>a.includes(id)||q.includes(id))
+  );
+}
+
+function refill() {
+  const slots=[];
+  const fresh=[];
+
+  for(let p=15;p>=0;p--) {
+    if(a[p]==null)slots.push(p);
+  }
+
+  const candidates=availableSets();
+
+  if(!candidates.some(ids=>ids.every(id=>a.includes(id)))) {
+    const target=candidates.sort((x,y)=>
+      x.filter(id=>q.includes(id)).length-
+      y.filter(id=>q.includes(id)).length
+    )[0];
+
+    if(target) {
+      for(const id of target.filter(id=>q.includes(id))) {
+        if(!slots.length)break;
+
+        a[slots.shift()]=id;
+        q.splice(q.indexOf(id),1);
+        fresh.push(id);
+      }
+    }
+  }
+
+  for(const p of slots) {
+    if(q.length) {
+      const id=q.shift();
+
+      a[p]=id;
+      fresh.push(id);
+    }
+  }
+
+  return fresh;
+}
+
+function hasFullSet() {
+  return availableSets().some(ids=>
+    ids.every(id=>a.includes(id))
+  );
+}
+
+function recoverDistribution() {
+  if(hasFullSet()||done===TOTAL)return [];
+
+  const candidates=availableSets().sort((x,y)=>
+    x.filter(id=>q.includes(id)).length-
+    y.filter(id=>q.includes(id)).length
+  );
+
+  const target=candidates[0];
+
+  if(!target)return [];
+
+  const missing=target.filter(id=>q.includes(id));
+
+  const singles=groups()
+    .filter(g=>g.length===1)
+    .flat()
+    .filter(p=>!target.includes(a[p]));
+
+  const empty=a.map((id,p)=>id==null?p:-1)
+    .filter(p=>p>=0);
+
+  const slots=[...empty,...singles];
+
+  if(slots.length<missing.length)return [];
+
+  const fresh=[];
+
+  for(const id of missing) {
+    const p=slots.shift();
+    const old=a[p];
+
+    q.splice(q.indexOf(id),1);
+
+    if(old!=null)q.push(old);
+
+    a[p]=id;
+    fresh.push(id);
+  }
+
+  return fresh;
+}
+
+/* ==================================
+   FOTOGRAF TAMAMLAMA
+================================== */
+
+async function celebrate(g) {
+  const p=Math.min(...g);
+  const tile=nodes.get(a[p]);
+  const r=tile.getBoundingClientRect();
+  const br=board.getBoundingClientRect();
+
+  const width=r.width*2;
+  const height=r.height*2;
+
+  const cx=br.left+br.width/2;
+  const cy=br.top+br.height/2;
+
+  const el=document.createElement('div');
+  el.className='completion';
+
+  Object.assign(el.style,{
+    left:r.left+'px',
+    top:r.top+'px',
+    width:width+'px',
+    height:height+'px',
+    backgroundImage:image(a[p])
+  });
+
+  el.style.setProperty('--dx',
+    (cx-r.left-width/2)+'px');
+
+  el.style.setProperty('--dy',
+    (cy-r.top-height/2)+'px');
+
+  for(const s of g) {
+    nodes.get(a[s]).style.visibility='hidden';
+  }
+
+  document.body.append(el);
+
+  const stars=[];
+
+  for(let i=0;i<12;i++) {
+    const s=document.createElement('div');
+    const angle=i*Math.PI*2/12;
+
+    s.className='spark';
+    s.textContent=i%2?'✦':'✧';
+
+    s.style.left=cx+'px';
+    s.style.top=cy+'px';
+
+    s.style.setProperty('--sx',
+      Math.cos(angle)*width*.8+'px');
+
+    s.style.setProperty('--sy',
+      Math.sin(angle)*height*.8+'px');
+
+    s.style.animationDelay='200ms';
+
+    document.body.append(s);
+    stars.push(s);
+  }
+
+  status.textContent='Harika!';
+
+  await wait(COMPLETE_MS);
+
+  el.remove();
+  stars.forEach(s=>s.remove());
+}
+
+async function resolve() {
+  setBusy(true);
+
+  try {
+    let g;
+
+    while((g=groups().find(g=>g.length===4))) {
+      await celebrate(g);
+
+      for(const p of g)a[p]=null;
+
+      done++;
+
+      render(0);
+
+      await frame();
+      await frame();
+
+      /* Once bagimsiz kart dususleri */
+      await gravity();
+
+      /* Sonra yeni kartlar */
+      const fresh=refill();
+
+      await deal(fresh);
+
+      if(!hasFullSet()&&done<TOTAL) {
+        const recovered=recoverDistribution();
+        await deal(recovered);
+      }
+    }
+
+    if(done===TOTAL) {
+      status.textContent=
+        'Tebrikler! Tüm fotoğraflar tamamlandı.';
+    }else if(!hasFullSet()) {
+      status.textContent=
+        'Test: Güvenli dağıtım bulunamadı.';
+    }
+
+  }finally{
+    setBusy(false);
+  }
+}
+
+/* ==================================
+   SURUKLEME
+================================== */
+
+board.addEventListener('pointerdown',e=>{
+  if(busy||drag||e.target.dataset.id===undefined)return;
+
+  const p=a.indexOf(Number(e.target.dataset.id));
+  const g=groups().find(g=>g.includes(p));
+
+  if(!g)return;
+
+  drag={
+    g,
+    x:e.clientX,
+    y:e.clientY,
+    id:e.pointerId
+  };
+
+  board.setPointerCapture(e.pointerId);
+
+  for(const p of g) {
+    const n=nodes.get(a[p]);
+
+    n.style.transition='none';
+    n.style.zIndex=20;
+  }
+});
+
+board.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+
+  const dx=e.clientX-drag.x;
+  const dy=e.clientY-drag.y;
+
+  for(const p of drag.g) {
+    nodes.get(a[p]).style.transform=
+      `translate(calc(${p%4*100}% + ${dx}px),`+
+      `calc(${(p>>2)*100}% + ${dy}px))`;
+  }
+});
+
+board.addEventListener('pointerup',async e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+
+  const r=board.getBoundingClientRect();
+
+  const dx=Math.round(
+    (e.clientX-drag.x)/(r.width/4)
+  );
+
+  const dy=Math.round(
+    (e.clientY-drag.y)/(r.height/4)
+  );
+
+  const b=proposal(drag.g,dx,dy);
+
+  drag=null;
+
+  if(b)a=b;
+
+  setBusy(true);
+  render(180);
+
+  await wait(210);
+
+  /* Normal hamlede yercekimi yok.
+     Sadece tamamlanan fotograf kontrolu. */
+
+  await resolve();
+});
+
+function cancelDrag() {
+  if(!drag)return;
+
+  drag=null;
+  render();
+}
+
+board.addEventListener('pointercancel',cancelDrag);
+board.addEventListener('lostpointercapture',cancelDrag);
+
+/* ==================================
+   BASLANGIC
+================================== */
+
+async function preload() {
+  await Promise.all(photos.map(src=>
+    new Promise((resolve,reject)=>{
+      const img=new Image();
+
+      img.onload=resolve;
+      img.onerror=()=>reject(new Error(src));
+      img.src=src;
+    })
+  ));
+}
+
+async function start() {
+  setBusy(true);
+
+  try {
+    await preload();
+
+    await deal(a.filter(id=>id!=null));
+
+    await resolve();
+
+  }catch(error) {
+    status.textContent=
+      'Görsel veya motor hatası: '+error.message;
+
+    restart.disabled=false;
+  }
+}
+
+start();
+</script>
+</body>
+</html>

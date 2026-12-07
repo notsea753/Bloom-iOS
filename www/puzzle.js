@@ -1,12 +1,7 @@
 
-/* BLOOM 11.3 — deterministic gravity and slow card animations */
+/* BLOOM 11.2 — animated gravity and safe distribution */
 "use strict";
 (()=>{
-const DEAL_MS=1400;
-const FLIP_MS=700;
-const STAGGER_MS=250;
-const FALL_MS=650;
-
 const shuffle=a=>{
  for(let i=a.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
@@ -48,12 +43,10 @@ async function start({
  const tiles=[];
  const bonds=new Set(state?.bonds||[]);
  const flights=new Set();
-
  let order=state?.order?.slice()||[];
  let queue=state?.queue?.slice()||[];
  let done=state?.done||0;
  let decks;
-
  let destroyed=false,completed=false;
  let introducing=true,hintBusy=false;
  let drag=null,timer,celebration;
@@ -99,26 +92,20 @@ async function start({
 
  function groupsFor(layout,potential=false){
   const seen=new Set(),groups=[];
-
   for(let p=0;p<pieces;p++){
    if(layout[p]==null||seen.has(p))continue;
-
    const g=[p];
    seen.add(p);
-
    for(let k=0;k<g.length;k++){
     const s=g[k];
-
     for(const [dx,dy] of [
      [1,0],[-1,0],[0,1],[0,-1]
     ]){
      const x=s%columns+dx;
      const y=Math.floor(s/columns)+dy;
      const q=y*columns+x;
-
      if(x<0||x>=columns||y<0||
         y>=rows||seen.has(q))continue;
-
      if(match(layout[s],layout[q],dx,dy)&&
         (potential||bonds.has(
          bondKey(layout[s],layout[q])
@@ -128,10 +115,8 @@ async function start({
      }
     }
    }
-
    groups.push(g);
   }
-
   return groups;
  }
 
@@ -140,7 +125,6 @@ async function start({
    const [a,b]=key.split(':').map(Number);
    const p=order.indexOf(a);
    const q=order.indexOf(b);
-
    if(p<0||q<0||!match(
     a,b,q%columns-p%columns,
     Math.floor(q/columns)-Math.floor(p/columns)
@@ -148,52 +132,25 @@ async function start({
   }
  }
 
- function preservesBonds(layout){
-  for(const key of bonds){
-   const [a,b]=key.split(':').map(Number);
-   const p=layout.indexOf(a);
-   const q=layout.indexOf(b);
-
-   if(p<0||q<0)return false;
-
-   const dx=q%columns-p%columns;
-   const dy=Math.floor(q/columns)-
-    Math.floor(p/columns);
-
-   if(Math.abs(dx)+Math.abs(dy)!==1||
-      !match(a,b,dx,dy))return false;
-  }
-
-  return true;
- }
-
  function joinMoved(ids){
   const moved=new Set(ids);
   let n=0;
-
   for(let p=0;p<pieces;p++){
    const a=order[p];
-
    for(const [dx,dy] of [[1,0],[0,1]]){
     const x=p%columns+dx;
     const y=Math.floor(p/columns)+dy;
-
     if(x>=columns||y>=rows)continue;
-
     const b=order[y*columns+x];
-
     if(!match(a,b,dx,dy)||
        (!moved.has(a)&&!moved.has(b)))continue;
-
     const key=bondKey(a,b);
-
     if(!bonds.has(key)){
      bonds.add(key);
      n++;
     }
    }
   }
-
   return n;
  }
 
@@ -211,23 +168,17 @@ async function start({
 
  function create(id){
   if(tiles[id])return tiles[id];
-
   const t=document.createElement('button');
-
   t.type='button';
   t.className='puzzle-tile';
   t.dataset.tile=id;
-
   t.setAttribute(
    'aria-label',
    en?'Photo piece':'Fotoğraf parçası'
   );
-
   t.style.backgroundImage=
    `url(${JSON.stringify(photos[Math.floor(id/4)])})`;
-
   t.style.backgroundSize='200% 200%';
-
   t.style.backgroundPosition=
    `${id%2*100}% ${Math.floor(id%4/2)*100}%`;
 
@@ -240,59 +191,42 @@ async function start({
   ])t.addEventListener(e,f);
 
   t.oncontextmenu=e=>e.preventDefault();
-
   tiles[id]=t;
   board.append(t);
-
   return t;
  }
 
  function render(animate=true,duration=150){
   if(destroyed)return;
-
   order.forEach((id,p)=>{
    if(id==null)return;
-
    const t=create(id);
-
    t.style.width=tileWidth+'px';
    t.style.height=tileHeight+'px';
-
    t.style.transition=animate
     ?`transform ${duration}ms cubic-bezier(.25,.65,.35,1)`
     :'none';
-
    t.style.transform=transformFor(p);
    t.style.zIndex='1';
   });
 
   for(const g of groupsFor(order)){
    const s=new Set(g);
-
    for(const p of g){
     const top=!s.has(p-columns);
     const bottom=!s.has(p+columns);
-
-    const left=p%columns===0||
-     !s.has(p-1);
-
-    const right=p%columns===columns-1||
-     !s.has(p+1);
-
+    const left=p%columns===0||!s.has(p-1);
+    const right=p%columns===columns-1||!s.has(p+1);
     const t=tiles[order[p]],edges=[];
-
     if(top)edges.push('inset 0 1.5px #fff9e9');
     if(bottom)edges.push('inset 0 -1.5px #fff9e9');
     if(left)edges.push('inset 1.5px 0 #fff9e9');
     if(right)edges.push('inset -1.5px 0 #fff9e9');
-
     t.style.boxShadow=edges.join(',')||'none';
-
     t.style.borderRadius=[
      top&&left,top&&right,
      bottom&&right,bottom&&left
     ].map(v=>v?'5px':'0').join(' ');
-
     t.style.clipPath=
      `inset(${top?1:0}px ${right?1:0}px ${bottom?1:0}px ${left?1:0}px round ${t.style.borderRadius})`;
    }
@@ -302,7 +236,6 @@ async function start({
  function resize(){
   if(destroyed)return;
   if(drag)cancelDrag();
-
   const w=Math.min(
    600,
    board.parentElement.clientWidth-12,
@@ -312,21 +245,12 @@ async function start({
     board.getBoundingClientRect().top-12
    )*.75
   );
-
   tileWidth=w/columns;
   tileHeight=w/.75/rows;
-
-  board.style.setProperty(
-   '--cell-w',100/columns+'%'
-  );
-
-  board.style.setProperty(
-   '--cell-h',100/rows+'%'
-  );
-
+  board.style.setProperty('--cell-w',100/columns+'%');
+  board.style.setProperty('--cell-h',100/rows+'%');
   board.style.width=w+'px';
   board.style.height=w/.75+'px';
-
   render(false);
  }
 
@@ -354,8 +278,6 @@ async function start({
 
   await wait(duration+35);
 
-  if(destroyed)return;
-
   element.style.transition='none';
   element.style.transform=to;
  }
@@ -368,17 +290,14 @@ async function start({
   const tasks=ids.map((id,i)=>{
    const t=tiles[id];
    const slot=order.indexOf(id);
-
    if(!t||slot<0)return Promise.resolve();
 
    t.style.visibility='hidden';
 
    const target=t.getBoundingClientRect();
-
    const deck=document.getElementById(
     'deck-'+(slot%columns%4)
    );
-
    const d=deck?.getBoundingClientRect();
 
    const x=(d
@@ -392,7 +311,6 @@ async function start({
    )-target.height/2;
 
    const card=document.createElement('div');
-
    card.className='bloom-flight-card';
 
    Object.assign(card.style,{
@@ -408,25 +326,16 @@ async function start({
    });
 
    const back=document.createElement('div');
-
    back.className='bloom-flight-back';
    back.textContent='✿';
 
    const face=document.createElement('div');
-
    face.className='bloom-flight-face';
 
-   face.style.backgroundImage=
-    t.style.backgroundImage;
-
-   face.style.backgroundSize=
-    t.style.backgroundSize;
-
-   face.style.backgroundPosition=
-    t.style.backgroundPosition;
-
+   face.style.backgroundImage=t.style.backgroundImage;
+   face.style.backgroundSize=t.style.backgroundSize;
+   face.style.backgroundPosition=t.style.backgroundPosition;
    face.style.visibility='hidden';
-   face.style.transform='scaleX(0)';
 
    card.append(back,face);
    document.body.append(card);
@@ -434,19 +343,17 @@ async function start({
 
    return (async()=>{
     try{
-     await wait(i*STAGGER_MS);
-
+     await wait(i*(initial?105:120));
      if(destroyed)return;
 
      card.style.visibility='visible';
-
      sound('card-deal');
 
      await animateTransform(
       card,
       'translate3d(0,0,0)',
       `translate3d(${target.left-x}px,${target.top-y}px,0)`,
-      DEAL_MS,
+      850,
       'cubic-bezier(.25,.12,.35,1)'
      );
 
@@ -455,11 +362,8 @@ async function start({
      sound('card-flip');
 
      await animateTransform(
-      back,
-      'scaleX(1)',
-      'scaleX(0)',
-      FLIP_MS/2,
-      'ease-in'
+      back,'scaleX(1)','scaleX(0)',
+      170,'ease-in'
      );
 
      if(destroyed)return;
@@ -468,11 +372,8 @@ async function start({
      face.style.visibility='visible';
 
      await animateTransform(
-      face,
-      'scaleX(0)',
-      'scaleX(1)',
-      FLIP_MS/2,
-      'ease-out'
+      face,'scaleX(0)','scaleX(1)',
+      180,'ease-out'
      );
 
      if(!destroyed)sound('card-land');
@@ -488,46 +389,34 @@ async function start({
   await Promise.all(tasks);
  }
 
- /* Movement with bond protection */
+ /* Original movement */
 
  function proposal(group,dx,dy,anchor=null){
   if(!dx&&!dy)return null;
-
   const map=new Map(),targets=new Set();
 
   for(const p of group){
    const x=p%columns+dx;
    const y=Math.floor(p/columns)+dy;
-
    if(x<0||x>=columns||y<0||y>=rows){
-    return null;
+    if(anchor===null||p===anchor)return null;
+    continue;
    }
-
    const q=y*columns+x;
-
    map.set(p,q);
    targets.add(q);
   }
 
   const next=[...order];
 
-  for(const [p,q] of map){
-   next[q]=order[p];
-  }
+  for(const [p,q] of map)next[q]=order[p];
 
   for(const p of map.keys()){
    if(targets.has(p))continue;
-
    let q=p;
-
-   while(map.has(q)){
-    q=map.get(q);
-   }
-
+   while(map.has(q))q=map.get(q);
    next[p]=order[q];
   }
-
-  if(!preservesBonds(next))return null;
 
   return next;
  }
@@ -540,14 +429,8 @@ async function start({
   event.preventDefault();
 
   const tile=event.currentTarget;
-
-  const slot=order.indexOf(
-   Number(tile.dataset.tile)
-  );
-
-  const group=groupsFor(order).find(
-   g=>g.includes(slot)
-  );
+  const slot=order.indexOf(Number(tile.dataset.tile));
+  const group=groupsFor(order).find(g=>g.includes(slot));
 
   if(!group)return;
 
@@ -559,19 +442,12 @@ async function start({
   };
 
   const selected=new Set(group);
-
   const outline=document.createElementNS(
    'http://www.w3.org/2000/svg','svg'
   );
 
-  outline.setAttribute(
-   'width',String(tileWidth*columns)
-  );
-
-  outline.setAttribute(
-   'height',String(tileHeight*rows)
-  );
-
+  outline.setAttribute('width',String(tileWidth*columns));
+  outline.setAttribute('height',String(tileHeight*rows));
   outline.style.cssText=
    'position:absolute;left:0;top:0;overflow:visible;'+
    'pointer-events:none;z-index:31;'+
@@ -602,13 +478,11 @@ async function start({
    const edge=document.createElementNS(
     'http://www.w3.org/2000/svg','path'
    );
-
    edge.setAttribute('d',path);
    edge.setAttribute('fill','none');
    edge.setAttribute('stroke',color);
    edge.setAttribute('stroke-width',String(width));
    edge.setAttribute('stroke-linecap','round');
-
    outline.appendChild(edge);
   }
 
@@ -617,9 +491,7 @@ async function start({
 
   order.forEach((id,p)=>{
    const t=tiles[id];
-
    if(!t)return;
-
    if(selected.has(p)){
     t.style.zIndex='30';
     t.style.transition='none';
@@ -648,7 +520,6 @@ async function start({
 
   for(const p of drag.group){
    const pos=positionFor(p);
-
    tiles[order[p]].style.transform=
     `translate3d(${pos.x+dx}px,${pos.y+dy}px,0)`;
   }
@@ -658,13 +529,11 @@ async function start({
   if(!drag||event.pointerId!==drag.pointerId)return;
 
   const d=drag;
-
   event.preventDefault();
 
   const dx=Math.round(
    (event.clientX-d.startX)/tileWidth
   );
-
   const dy=Math.round(
    (event.clientY-d.startY)/tileHeight
   );
@@ -679,42 +548,48 @@ async function start({
   }
 
   order=next;
-
   pruneBonds();
 
-  const joined=joinMoved(
-   order.filter(id=>id!=null)
-  );
+  const joined=joinMoved(order.filter(id=>id!=null));
 
   render(true);
-
   notifyChange('move');
-
   sound(joined?'correct':'swap');
 
   if(hinted.length&&bonds.has(bondKey(...hinted))){
    clearHint();
   }
 
-  /*
-   * Normal swaps never trigger gravity.
-   * Gravity starts only after photo removal.
-   */
+  if(groupsFor(order).some(g=>g.length===4)){
+   checkComplete();
+   return;
+  }
 
-  checkComplete();
+  hintBusy=true;
+
+  timer=setTimeout(async()=>{
+   try{
+    if(destroyed)return;
+    await animateGravity();
+    if(destroyed)return;
+    await refillAnimated();
+    if(destroyed)return;
+    notifyChange('gravity');
+   }catch(error){
+    console.error('BLOOM movement:',error);
+   }finally{
+    hintBusy=false;
+    if(!destroyed)checkComplete();
+   }
+  },160);
  }
 
  function releaseDrag(){
   if(!drag)return;
-
   const d=drag;
-
   drag=null;
-
   d.frame?.remove();
-
   tiles.forEach(t=>t.style.opacity='');
-
   try{
    if(d.tile.hasPointerCapture(d.pointerId)){
     d.tile.releasePointerCapture(d.pointerId);
@@ -724,7 +599,6 @@ async function start({
 
  function cancelDrag(){
   if(!drag)return;
-
   releaseDrag();
   render(true);
  }
@@ -735,134 +609,97 @@ async function start({
   }
  }
 
- /* Deterministic rigid-group gravity */
-
- function gravityStep(){
-  const groups=groupsFor(order);
-
-  const owner=new Map();
-
-  groups.forEach((group,index)=>{
-   group.forEach(p=>owner.set(p,index));
-  });
-
-  const movable=new Set(
-   groups.map((_,index)=>index)
-  );
-
-  /*
-   * A group can fall only if every lower
-   * destination is empty, belongs to itself,
-   * or belongs to another falling group.
-   */
-
-  let changed=true;
-
-  while(changed){
-   changed=false;
-
-   for(const index of [...movable]){
-    const group=groups[index];
-
-    const blocked=group.some(p=>{
-     const below=p+columns;
-
-     if(below>=pieces)return true;
-
-     if(order[below]==null)return false;
-
-     const support=owner.get(below);
-
-     return support!==index&&
-      !movable.has(support);
-    });
-
-    if(blocked){
-     movable.delete(index);
-     changed=true;
-    }
-   }
-  }
-
-  if(!movable.size)return [];
-
-  const motions=[];
-
-  for(const index of movable){
-   for(const p of groups[index]){
-    motions.push({
-     id:order[p],
-     from:p,
-     to:p+columns
-    });
-   }
-  }
-
-  const next=[...order];
-
-  for(const motion of motions){
-   next[motion.from]=null;
-  }
-
-  for(const motion of motions){
-   next[motion.to]=motion.id;
-  }
-
-  order=next;
-
-  return motions;
- }
+ /* Gravity */
 
  function settleGravity(){
-  for(let step=0;step<rows-1;step++){
-   if(!gravityStep().length)break;
+  while(true){
+   let moved=false;
+
+   const groups=groupsFor(order).sort(
+    (a,b)=>Math.max(...b)-Math.max(...a)
+   );
+
+   for(const group of groups){
+    const own=new Set(group);
+
+    if(!group.every(p=>
+     p+columns<pieces&&
+     (order[p+columns]==null||own.has(p+columns))
+    ))continue;
+
+    const ids=group.map(p=>order[p]);
+
+    group.forEach(p=>order[p]=null);
+    group.forEach((p,i)=>order[p+columns]=ids[i]);
+
+    pruneBonds();
+    moved=true;
+    break;
+   }
+
+   if(moved)continue;
+
+   for(let p=pieces-columns-1;p>=0;p--){
+    if(order[p]==null||order[p+columns]!=null)continue;
+
+    order[p+columns]=order[p];
+    order[p]=null;
+
+    pruneBonds();
+    moved=true;
+    break;
+   }
+
+   if(!moved)break;
   }
+
+  pruneBonds();
  }
 
  async function animateGravity(){
   if(destroyed)return;
 
-  let falling=false;
+  const before=new Map();
 
-  /*
-   * Every gravity step moves exactly one row.
-   * Every step lasts FALL_MS.
-   * No individual piece fallback is allowed.
-   */
+  order.forEach((id,p)=>{
+   if(id!=null&&tiles[id])before.set(id,p);
+  });
 
-  for(let step=0;step<rows-1;step++){
-   if(destroyed)return;
+  settleGravity();
 
-   const motions=gravityStep();
+  const motions=[];
 
-   if(!motions.length)break;
+  order.forEach((id,p)=>{
+   if(id==null||!before.has(id))return;
 
-   if(!falling){
-    falling=true;
-    sound('card-fall');
-   }
+   const old=before.get(id);
+   const t=tiles[id];
 
-   await Promise.all(
-    motions.map(m=>{
-     const t=tiles[m.id];
+   if(old===p)return;
 
-     if(!t)return Promise.resolve();
-
-     return animateTransform(
-      t,
-      transformFor(m.from),
-      transformFor(m.to),
-      FALL_MS,
-      'cubic-bezier(.32,.08,.55,1)'
-     );
-    })
+   const distance=Math.abs(
+    Math.floor(p/columns)-Math.floor(old/columns)
    );
 
-   if(destroyed)return;
-  }
+   motions.push({
+    t,
+    from:transformFor(old),
+    to:transformFor(p),
+    duration:Math.min(720,480+distance*65)
+   });
+  });
 
-  if(falling&&!destroyed){
-   sound('card-land');
+  if(motions.length){
+   sound('card-fall');
+
+   await Promise.all(motions.map(m=>
+    animateTransform(
+     m.t,m.from,m.to,m.duration,
+     'cubic-bezier(.32,.08,.55,1)'
+    )
+   ));
+
+   if(!destroyed)sound('card-land');
   }
 
   if(!destroyed)render(false);
@@ -879,9 +716,7 @@ async function start({
   return Array.from(
    {length:photos.length},
    (_,f)=>photoIds(f)
-  ).filter(ids=>
-   ids.every(id=>available.has(id))
-  );
+  ).filter(ids=>ids.every(id=>available.has(id)));
  }
 
  function missingPieces(ids){
@@ -897,13 +732,11 @@ async function start({
  function takeFromDeck(id){
   for(const deck of decks){
    const index=deck.indexOf(id);
-
    if(index>=0){
     deck.splice(index,1);
     return id;
    }
   }
-
   return null;
  }
 
@@ -913,17 +746,13 @@ async function start({
   for(let row=rows-1;row>=0;row--){
    for(let col=0;col<columns;col++){
     const p=row*columns+col;
-
     if(order[p]==null)slots.push(p);
    }
   }
 
   if(!hasPlayablePhoto()){
-   const candidates=shuffle(
-    availablePhotos()
-   ).sort(
-    (a,b)=>missingPieces(a).length-
-     missingPieces(b).length
+   const candidates=shuffle(availablePhotos()).sort(
+    (a,b)=>missingPieces(a).length-missingPieces(b).length
    );
 
    const target=candidates.find(
@@ -933,11 +762,8 @@ async function start({
    if(target){
     for(const id of shuffle(missingPieces(target))){
      if(!slots.length)break;
-
      const piece=takeFromDeck(id);
-
      if(piece==null)continue;
-
      order[slots.shift()]=piece;
      fresh.push(piece);
     }
@@ -948,7 +774,6 @@ async function start({
    if(order[p]!=null)continue;
 
    const preferred=decks[p%columns%4];
-
    const deck=preferred.length
     ?preferred
     :decks.find(d=>d.length);
@@ -956,7 +781,6 @@ async function start({
    if(!deck)break;
 
    const id=deck.shift();
-
    order[p]=id;
    fresh.push(id);
   }
@@ -967,43 +791,30 @@ async function start({
  function prepareFresh(fresh){
   for(const id of fresh){
    const t=create(id);
-
    t.style.width=tileWidth+'px';
    t.style.height=tileHeight+'px';
    t.style.transition='none';
-
-   t.style.transform=
-    transformFor(order.indexOf(id));
-
+   t.style.transform=transformFor(order.indexOf(id));
    t.style.visibility='hidden';
   }
  }
 
  async function refillAnimated(){
-  if(destroyed)return;
-
   const fresh=refill();
 
   prepareFresh(fresh);
 
   if(fresh.length){
    notifyChange('refill');
-
    await frame();
-
-   if(destroyed)return;
 
    try{
     await dealAnimation(fresh);
    }finally{
     for(const id of fresh){
-     if(tiles[id]){
-      tiles[id].style.visibility='';
-     }
+     if(tiles[id])tiles[id].style.visibility='';
     }
    }
-
-   if(destroyed)return;
 
    await wait(650);
   }
@@ -1016,65 +827,33 @@ async function start({
  function recoverDeal(){
   if(hasPlayablePhoto())return false;
 
-  const candidates=shuffle(
-   availablePhotos()
-  ).sort(
-   (a,b)=>missingPieces(a).length-
-    missingPieces(b).length
+  const candidates=shuffle(availablePhotos()).sort(
+   (a,b)=>missingPieces(a).length-missingPieces(b).length
   );
 
   if(!candidates.length)return false;
 
-  const emptySlots=order
-   .map((id,p)=>id==null?p:-1)
-   .filter(p=>p>=0);
-
-  const singles=groupsFor(order)
-   .filter(g=>g.length===1)
-   .map(g=>g[0]);
-
-  /*
-   * Prefer recovery without breaking
-   * existing bonded groups.
-   */
-
-  let target=candidates.find(ids=>
-   missingPieces(ids).length<=
-    emptySlots.length+
-    singles.filter(p=>
-     !ids.includes(order[p])
-    ).length
-  );
-
-  /*
-   * Emergency recovery remains available
-   * to prevent an otherwise blocked board.
-   */
-
-  if(!target)target=candidates[0];
+  const target=candidates[0];
 
   clearHint();
 
   for(const id of missingPieces(target)){
    const deck=decks.find(d=>d.includes(id));
-
    if(!deck)continue;
 
    let p=order.indexOf(null);
 
    if(p<0){
-    const freeSingles=groupsFor(order)
+    const singles=groupsFor(order)
      .filter(g=>g.length===1)
      .map(g=>g[0]);
 
-    p=freeSingles.find(
+    p=singles.find(
      slot=>!target.includes(order[slot])
     )??-1;
 
     if(p<0){
-     p=order.findIndex(
-      v=>!target.includes(v)
-     );
+     p=order.findIndex(v=>!target.includes(v));
     }
    }
 
@@ -1087,7 +866,6 @@ async function start({
 
    if(old!=null){
     deck.splice(index,0,old);
-
     tiles[old]?.remove();
     delete tiles[old];
    }
@@ -1103,8 +881,7 @@ async function start({
  /* Photo completion */
 
  function checkComplete(){
-  if(destroyed||hintBusy||
-     completed||introducing)return;
+  if(destroyed||hintBusy||completed||introducing)return;
 
   pruneBonds();
 
@@ -1118,9 +895,7 @@ async function start({
    hinted.some(id=>!order.includes(id))
   ))clearHint();
 
-  const g=groupsFor(order).find(
-   g=>g.length===4
-  );
+  const g=groupsFor(order).find(g=>g.length===4);
 
   if(!g){
    if(done===photos.length){
@@ -1132,7 +907,6 @@ async function start({
    if(!hasPlayablePhoto()&&recoverDeal()){
     render(false);
     notifyChange('recovery');
-
     timer=setTimeout(checkComplete,0);
    }
 
@@ -1142,25 +916,15 @@ async function start({
   hintBusy=true;
 
   const ids=g.map(p=>order[p]);
-
-  const x=Math.min(
-   ...g.map(p=>p%columns)
-  );
-
-  const y=Math.min(
-   ...g.map(p=>Math.floor(p/columns))
-  );
+  const x=Math.min(...g.map(p=>p%columns));
+  const y=Math.min(...g.map(p=>Math.floor(p/columns)));
 
   const overlay=document.createElement('div');
-
   celebration=overlay;
-
   overlay.className='bloom-completion78';
 
   const rect=board.getBoundingClientRect();
-
   const w=2*tileWidth,h=2*tileHeight;
-
   const left=rect.left+x*tileWidth;
   const top=rect.top+y*tileHeight;
 
@@ -1170,18 +934,12 @@ async function start({
 
   const cx=Math.max(
    w*scale/2+10,
-   Math.min(
-    innerWidth-w*scale/2-10,
-    left+w/2
-   )
+   Math.min(innerWidth-w*scale/2-10,left+w/2)
   );
 
   const cy=Math.max(
    h*scale/2+35,
-   Math.min(
-    innerHeight-h*scale/2-20,
-    top+h/2-14
-   )
+   Math.min(innerHeight-h*scale/2-20,top+h/2-14)
   );
 
   overlay.style.cssText=
@@ -1217,42 +975,23 @@ async function start({
 
     for(const p of g){
      const id=order[p];
-
      tiles[id]?.remove();
      delete tiles[id];
-
      order[p]=null;
     }
 
     done++;
-
     clearHint();
     pruneBonds();
 
     notifyChange('photo');
 
     await frame();
-
-    /*
-     * Phase 1:
-     * Finish every board gravity step.
-     */
-
     await animateGravity();
 
     if(destroyed)return;
 
-    notifyChange('gravity');
-
-    /*
-     * Phase 2:
-     * Deal new cards only after gravity.
-     */
-
     await wait(120);
-
-    if(destroyed)return;
-
     await refillAnimated();
 
     if(destroyed)return;
@@ -1261,7 +1000,6 @@ async function start({
 
    }catch(error){
     console.error('BLOOM completion:',error);
-
    }finally{
     hintBusy=false;
 
@@ -1281,7 +1019,6 @@ async function start({
     '.bloom-hint-marker'
    )?.remove();
   }
-
   hinted=[];
  }
 
@@ -1302,13 +1039,10 @@ async function start({
     for(let q=0;q<pieces;q++){
      const a=order[p],b=order[q];
 
-     if(!playable.has(a)||
-        b==null||g.includes(q))continue;
+     if(!playable.has(a)||b==null||g.includes(q))continue;
 
      const dx=b%2-a%2;
-
-     const dy=Math.floor(b%4/2)-
-      Math.floor(a%4/2);
+     const dy=Math.floor(b%4/2)-Math.floor(a%4/2);
 
      if(!match(a,b,dx,dy)||
         Math.abs(dx)+Math.abs(dy)!==1)continue;
@@ -1319,10 +1053,7 @@ async function start({
      if(x<0||x>=columns||y<0||y>=rows)continue;
 
      const next=proposal(
-      g,
-      x-p%columns,
-      y-Math.floor(p/columns),
-      p
+      g,x-p%columns,y-Math.floor(p/columns),p
      );
 
      if(!next)continue;
@@ -1339,11 +1070,8 @@ async function start({
 
      for(const id of hinted){
       const marker=document.createElement('span');
-
       marker.className='bloom-hint-marker';
-
       marker.setAttribute('aria-hidden','true');
-
       tiles[id].append(marker);
      }
 
@@ -1377,9 +1105,7 @@ async function start({
   for(let i=0;i<4;i++){
    const id=ids[i],q=target[i];
    const p=next.indexOf(id);
-
    if(p<0)return false;
-
    [next[p],next[q]]=[next[q],next[p]];
   }
 
@@ -1387,11 +1113,8 @@ async function start({
 
   pruneBonds();
   joinMoved(ids);
-
   render(true);
-
   notifyChange('merge');
-
   checkComplete();
 
   return true;
@@ -1403,16 +1126,12 @@ async function start({
   if(destroyed)return;
 
   cancelDrag();
-
   destroyed=true;
 
   clearTimeout(timer);
-
   celebration?.remove();
 
-  for(const card of flights){
-   card.remove();
-  }
+  for(const card of flights)card.remove();
 
   flights.clear();
 
@@ -1429,19 +1148,8 @@ async function start({
 
  pruneBonds();
 
- if(!state){
-  settleGravity();
-  refill();
-
- }else if(
-  order.some(id=>id==null)&&
-  !groupsFor(order,true).some(g=>g.length===4)
- ){
-  /*
-   * Recover an interrupted saved refill.
-   * A full saved board is never rearranged.
-   */
-
+ if(!state||
+    !groupsFor(order,true).some(g=>g.length===4)){
   settleGravity();
   refill();
  }
@@ -1465,11 +1173,9 @@ async function start({
  if(!state){
   try{
    await frame();
-
    await dealAnimation(
     order.filter(id=>id!=null),true
    );
-
   }catch(error){
    console.error('BLOOM initial deal:',error);
    render(false);

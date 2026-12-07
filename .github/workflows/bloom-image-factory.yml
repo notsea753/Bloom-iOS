@@ -5,7 +5,12 @@ on:
       count:
         description: 'Gorsel sayisi (1-100)'
         required: true
-        default: '30'
+        default: '100'
+      mode:
+        description: 'Production mode'
+        type: choice
+        options: [review, automatic]
+        default: review
 permissions:
   contents: write
 concurrency:
@@ -27,6 +32,7 @@ jobs:
         env:
           FAL_KEY: ${{ secrets.FAL_KEY }}
           COUNT: ${{ inputs.count }}
+          MODE: ${{ inputs.mode }}
         run: |
           python - <<'PY'
           import os, random, io, pathlib, re, subprocess, time
@@ -35,7 +41,7 @@ jobs:
           n=int(os.environ['COUNT'])
           assert 1 <= n <= 100
           assert os.environ['FAL_KEY']
-          out=pathlib.Path('www/assets/bloom10')
+          out=pathlib.Path('www/assets/bloom10' if os.environ['MODE']=='automatic' else 'www/image-review/'+os.environ['GITHUB_RUN_ID'])
           out.mkdir(parents=True,exist_ok=True)
           ids=[int(m.group(1)) for p in out.iterdir() if (m:=re.fullmatch(r'bloom_(\d+)\.webp',p.name))]
           number=max(ids,default=0)+1

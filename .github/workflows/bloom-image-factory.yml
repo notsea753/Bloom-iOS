@@ -1,0 +1,58 @@
+name: BLOOM Image Factory
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'Gorsel sayisi (1-20)'
+        required: true
+        default: '20'
+permissions:
+  contents: read
+concurrency:
+  group: bloom-image-factory
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install fal-client pillow requests
+      - name: Generate review batch
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          COUNT: ${{ inputs.count }}
+        run: |
+          python - <<'PY'
+          import os, random, io, html, pathlib
+          import fal_client, requests
+          from PIL import Image, ImageOps
+          n=int(os.environ['COUNT'])
+          assert 1 <= n <= 20
+          assert os.environ['FAL_KEY']
+          out=pathlib.Path('review')
+          out.mkdir()
+          subjects=['French bakery with colorful pastries','Golden retriever in an autumn garden','Japanese Kyoto street with cherry blossoms','Egyptian temple courtyard','Dutch tulip market','Italian lakeside cafe','Scottish castle and heather','Colorful Moroccan ceramics market','Family picnic in a meadow','Vintage train interior with mountain views','Sea turtles among coral reefs','Strawberry tart and porcelain tea set','Viennese classical music room','Greek island harbor','Indian palace garden','Red fox in snowy woodland','Parisian flower shop','Peruvian mountain village','Classical still life of fruit and copper vessels','Friends at an outdoor book market']
+          random.shuffle(subjects)
+          cards=[]
+          try:
+              for i,subject in enumerate(subjects[:n],1):
+                  result=fal_client.subscribe('blackforestlabs/flux-3/klein/text-to-image',arguments={'prompt':subject+'. Semi-realistic digital oil painting, realistic natural lighting, refined subtle brushstrokes, highly detailed textures, warm nostalgic atmosphere, rich harmonious colors. Balance between photography and traditional fine art. Detailed distinct objects across all four quadrants. Portrait 3:4. No text, watermark or borders.','image_size':{'width':768,'height':1024},'num_images':1,'enable_safety_checker':True,'output_format':'webp'})
+                  if any(result.get('has_nsfw_concepts',[])): continue
+                  r=requests.get(result['images'][0]['url'],timeout=60)
+                  r.raise_for_status()
+                  im=ImageOps.fit(Image.open(io.BytesIO(r.content)).convert('RGB'),(768,1024))
+                  name=f'candidate_{i:03}.webp'
+                  im.save(out/name,'WEBP',quality=85)
+                  cards.append(f'<label><img src="{name}"><br><input type="checkbox" value="{name}" checked> {i}. {html.escape(subject)}</label>')
+          finally:
+              (out/'index.html').write_text('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#fff0d6;color:#392b20;font:16px system-ui}main{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}img{width:100%;border-radius:8px}button{padding:14px}</style><h1>BLOOM Image Factory</h1><p>Uncheck rejected images.</p><main>'+''.join(cards)+'</main><button onclick="document.querySelector(\'textarea\').value=Array.from(document.querySelectorAll(\'input:checked\')).map(x=>x.value).join(\',\')">Export approved list</button><textarea readonly></textarea>',encoding='utf-8')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bloom-review
+          path: review/
+          retention-days: 7

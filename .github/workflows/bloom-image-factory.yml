@@ -5,7 +5,7 @@ on:
       count:
         description: 'Gorsel sayisi (1-100)'
         required: true
-        default: '20'
+        default: '30'
 permissions:
   contents: write
 concurrency:
@@ -29,7 +29,7 @@ jobs:
           COUNT: ${{ inputs.count }}
         run: |
           python - <<'PY'
-          import os, random, io, pathlib, re, subprocess
+          import os, random, io, pathlib, re, subprocess, time
           import fal_client, requests
           from PIL import Image, ImageOps
           n=int(os.environ['COUNT'])
@@ -44,9 +44,23 @@ jobs:
           moods=['warm morning light','soft afternoon sunlight','golden evening light','bright spring daylight','gentle autumn sunlight']
           prompts=[s+', '+m for s in subjects for m in moods]
           random.shuffle(prompts)
+          def checkpoint():
+              def git(*args):
+                  subprocess.run(['git',*args],check=True)
+              git('config','user.name','bloom-image-factory[bot]')
+              git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
+              git('add','--',str(out))
+              if subprocess.run(['git','diff','--cached','--quiet']).returncode == 0: return
+              git('commit','-m','BLOOM: save generated image batch')
+              git('pull','--rebase','origin','bloom-12-test')
+              git('push','origin','HEAD:bloom-12-test')
           saved=0
           try:
-              for subject in prompts[:n]:
+              for index, subject in enumerate(prompts[:n]):
+                  if index and index % 10 == 0:
+                      checkpoint()
+                      print('Batch saved; waiting 60 seconds',flush=True)
+                      time.sleep(60)
                   result=fal_client.subscribe('blackforestlabs/flux-3/klein/text-to-image',arguments={'prompt':subject+'. Semi-realistic digital oil painting, realistic natural lighting, refined subtle brushstrokes, highly detailed textures, warm nostalgic atmosphere, rich harmonious colors. Balance between photography and traditional fine art. Detailed distinct objects across all four quadrants. Portrait 3:4. No text, watermark or borders.','image_size':{'width':768,'height':1024},'num_images':1,'enable_safety_checker':True,'output_format':'webp'})
                   if any(result.get('has_nsfw_concepts',[])): continue
                   r=requests.get(result['images'][0]['url'],timeout=60)
@@ -59,15 +73,6 @@ jobs:
                   saved+=1
                   print(f'Saved {target.name}',flush=True)
           finally:
+              checkpoint()
               print(f'Saved {saved} images',flush=True)
           PY
-      - name: Commit generated images
-        if: always()
-        run: |
-          git config user.name "bloom-image-factory[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- www/assets/bloom10/
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "BLOOM: add generated puzzle images"
-          git pull --rebase origin bloom-12-test
-          git push origin HEAD:bloom-12-test

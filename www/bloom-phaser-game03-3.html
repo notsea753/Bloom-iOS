@@ -1,0 +1,256 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>BLOOM Game 03.3</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#e8e5f5;touch-action:none}canvas{display:block}</style><script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script><body><div id="boot" style="position:fixed;top:40%;left:0;width:100%;text-align:center;font:18px Arial;color:#65518e;z-index:99;pointer-events:none">BLOOM yükleniyor…</div><script>window.addEventListener("error",e=>{document.getElementById("boot").style.display="block";if(document.getElementById("boot").textContent.startsWith("Create:")||document.getElementById("boot").textContent.startsWith("Preload:"))return;document.getElementById("boot").textContent="BLOOM: "+e.message+" ("+e.lineno+":"+e.colno+")"});window.addEventListener("unhandledrejection",e=>{document.getElementById("boot").style.display="block";document.getElementById("boot").textContent="BLOOM: "+String(e.reason)});</script><script>
+const COLUMN_GAP=35;
+const INITIAL_GAP=95;
+
+const PROGRESS19='bloom.phaser.test.level';
+let savedLevel=1;
+try{const v=Number(localStorage.getItem(PROGRESS19));if(Number.isSafeInteger(v)&&v>=1&&v<100000000)savedLevel=v;}catch(e){}
+const LEVEL=savedLevel;
+const SOPHIA_COUNT=114;
+let sophiaSeed;
+try{const v=localStorage.getItem('bloom.phaser.test.seed');if(v!==null)sophiaSeed=Number(v)>>>0;}catch(e){}
+if(sophiaSeed===undefined){sophiaSeed=Math.floor(Math.random()*4294967296)>>>0;try{localStorage.setItem('bloom.phaser.test.seed',String(sophiaSeed));}catch(e){}}
+function sophiaOrder(cycle){let state=(sophiaSeed^Math.imul(cycle+1,0x9e3779b9))>>>0;const arr=Array.from({length:SOPHIA_COUNT},(_,i)=>i+1);for(let i=arr.length-1;i>0;i--){state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);const j=Math.floor(((t^(t>>>14))>>>0)/4294967296*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+function sophiaId(level){const n=level-1;return sophiaOrder(Math.floor(n/SOPHIA_COUNT))[n%SOPHIA_COUNT];}
+const sophiaSrc=id=>'sophia_'+String(id).padStart(2,'0')+'.webp';
+
+const ARCHIVE_COUNT=895;
+const PHOTO_COUNT=945;
+const photoSrc=id=>id>ARCHIVE_COUNT?'sophia_'+String(id-ARCHIVE_COUNT).padStart(2,'0')+'.webp':'assets/bloom10/bloom_'+String(id).padStart(3,'0')+'.webp';
+// Alpha 23.1: deterministic level lengths, with migration from earlier saves.
+const LEVEL_PLAN=[[4,5],[4,7],[4,6],[4,8],[5,9],[4,6],[4,9],[5,8],[4,8],[5,9]];
+const PLAN_SUM=LEVEL_PLAN.reduce((n,p)=>n+p[1],0);
+const PLAN_KEY='bloom.phaser.test.origin';
+let origin={level:LEVEL,offset:(LEVEL-1)*6+Math.floor((LEVEL-1)/5)*3};
+try{
+  const saved=JSON.parse(localStorage.getItem(PLAN_KEY)||'null');
+  if(saved&&Number.isSafeInteger(saved.level)&&saved.level>=1&&saved.level<=LEVEL&&Number.isSafeInteger(saved.offset)&&saved.offset>=0)origin=saved;
+  else localStorage.setItem(PLAN_KEY,JSON.stringify(origin));
+}catch(e){}
+function planPrefix(n){return Math.floor(n/10)*PLAN_SUM+LEVEL_PLAN.slice(0,n%10).reduce((v,p)=>v+p[1],0);}
+const plan=LEVEL_PLAN[(LEVEL-1)%10];
+const SIZE=plan[0];
+const PHOTO_CURSOR=origin.offset+planPrefix(LEVEL-1)-planPrefix(origin.level-1);
+const PHOTO_OFFSET=PHOTO_CURSOR%PHOTO_COUNT;
+// Fixed interleaving: distribute neighboring archive IDs across distant levels.
+const PHOTO_ORDER=Array.from({length:ARCHIVE_COUNT},(_,i)=>(i*347+137)%ARCHIVE_COUNT+1);
+for(let i=49;i>=0;i--)PHOTO_ORDER.splice(Math.floor(i*ARCHIVE_COUNT/50),0,ARCHIVE_COUNT+i+1);
+const photoIdAt=i=>PHOTO_ORDER[(PHOTO_OFFSET+i)%PHOTO_COUNT];
+const N=SIZE*SIZE;
+const TOTAL=plan[1];
+
+const wait=ms=>new Promise(
+  r=>setTimeout(r,ms)
+);
+
+const frame=()=>new Promise(
+  r=>requestAnimationFrame(r)
+);
+
+const nextLevelPhotos=()=>Array.from({length:LEVEL_PLAN[LEVEL%10][1]},(_,i)=>photoSrc(PHOTO_ORDER[(PHOTO_OFFSET+TOTAL+i)%PHOTO_COUNT]));
+const photos=Array.from({length:TOTAL},(_,i)=>
+  photoSrc(photoIdAt(i))
+);
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* INITIAL DISTRIBUTION */
+
+let a=Array(N).fill(null);
+
+// Alpha 23: preserve the original photo sequence and deck membership.
+const DIFFICULTY=LEVEL<=5?'Kolay':LEVEL<=15?'Normal':LEVEL<=30?'Orta':LEVEL<=50?'Zor':'İleri';
+function initialDistribution(){
+  const ids=Array.from({length:N},(_,i)=>i);
+  if(LEVEL>30)return shuffle(ids);
+  // Place complete photo sets in neighboring 2x2 regions before scrambling.
+  const layout=Array(N).fill(null);
+  let id=0;
+  for(let y=0;y+1<SIZE;y+=2)for(let x=0;x+1<SIZE;x+=2){
+    const p=y*SIZE+x;
+    for(const q of [p,p+1,p+SIZE,p+SIZE+1])layout[q]=id++;
+  }
+  for(let p=0;p<N;p++)if(layout[p]===null)layout[p]=id++;
+  // Deal order is bottom to top. Scramble by swaps, not by changing IDs.
+  const deal=[];
+  for(let y=SIZE-1;y>=0;y--)for(let x=0;x<SIZE;x++)deal.push(layout[y*SIZE+x]);
+  const swaps=LEVEL<=5?Math.ceil(N*.65):LEVEL<=15?N:Math.ceil(N*1.8);
+  for(let i=0;i<swaps;i++){
+    const p=Math.floor(Math.random()*N);
+    let q=Math.floor(Math.random()*(N-1));if(q>=p)q++;
+    [deal[p],deal[q]]=[deal[q],deal[p]];
+  }
+  return deal;
+}
+const initial=LEVEL<=3?initialDistribution():controlledInitial();
+function controlledInitial(){
+ const ids=[0,1,2,3];
+ const candidates=shuffle(Array.from({length:TOTAL-1},(_,i)=>i+1).flatMap(f=>[f*4,f*4+1,f*4+2]));
+ ids.push(...candidates.slice(0,N-4));
+ return shuffle(ids);
+}
+
+const remaining=shuffle(
+  Array.from({length:TOTAL*4},(_,i)=>i).filter(id=>!initial.includes(id))
+);
+
+const queues=Array.from(
+  {length:SIZE},()=>[]
+);
+
+for(let p=0;p<N;p++){
+  queues[p%SIZE].push(initial[p]);
+}
+
+if(LEVEL<=3){
+ remaining.forEach((id,i)=>queues[i%SIZE].push(id));
+}else{
+ // Plan a chain of full sets, allocating each refill to two adjacent columns.
+ const visible=new Set(initial), pending=new Set(remaining), completed=new Set();
+ for(let step=0;step<TOTAL;step++){
+  const f=Array.from({length:TOTAL},(_,i)=>i).find(i=>!completed.has(i)&&[0,1,2,3].every(q=>visible.has(i*4+q)));
+  if(f===undefined)throw Error('Invalid deal plan');
+  completed.add(f);for(let q=0;q<4;q++)visible.delete(f*4+q);
+  const next=Array.from({length:TOTAL},(_,i)=>i).filter(i=>!completed.has(i)).sort((x,y)=>[0,1,2,3].filter(q=>visible.has(y*4+q)).length-[0,1,2,3].filter(q=>visible.has(x*4+q)).length)[0];
+  const incoming=next===undefined?[]:[0,1,2,3].map(q=>next*4+q).filter(id=>pending.has(id));
+  for(const id of pending)if(incoming.length<4&&!incoming.includes(id))incoming.push(id);
+  const col=step%(SIZE-1);
+  incoming.forEach((id,i)=>{queues[col+(i%2)].push(id);pending.delete(id);visible.add(id);});
+ }
+}
+
+
+function match(x,y,dx,dy){
+  return x!=null&&y!=null&&
+    (x>>2)===(y>>2)&&
+    y%2-x%2===dx&&
+    ((y%4)>>1)-((x%4)>>1)===dy;
+}
+
+function groups(layout=a){
+  const seen=new Set();
+  const out=[];
+
+  for(let p=0;p<N;p++){
+    if(layout[p]==null||seen.has(p))continue;
+
+    const g=[p];
+
+    seen.add(p);
+
+    for(const s of g){
+      for(const [dx,dy] of [
+        [1,0],[-1,0],[0,1],[0,-1]
+      ]){
+        const x=s%SIZE+dx;
+        const y=(Math.floor(s/SIZE))+dy;
+        const t=y*SIZE+x;
+
+        if(
+          x>=0&&x<SIZE&&
+          y>=0&&y<SIZE&&
+          !seen.has(t)&&
+          match(layout[s],layout[t],dx,dy)
+        ){
+          seen.add(t);
+          g.push(t);
+        }
+      }
+    }
+
+    out.push(g);
+  }
+
+  return out;
+}
+
+function proposal(g,dx,dy){
+  const m=new Map();
+  const targets=new Set();
+
+  for(const p of g){
+    const x=p%SIZE+dx;
+    const y=(Math.floor(p/SIZE))+dy;
+
+    if(
+      x<0||x>=SIZE||
+      y<0||y>=SIZE
+    )return null;
+
+    const t=y*SIZE+x;
+
+    m.set(p,t);
+    targets.add(t);
+  }
+
+  const b=a.slice();
+
+  for(const [p,t] of m){
+    b[t]=a[p];
+  }
+
+  for(const p of m.keys()){
+    if(!targets.has(p)){
+      let t=p;
+
+      while(m.has(t)){
+        t=m.get(t);
+      }
+
+      b[p]=a[t];
+    }
+  }
+
+  return b;
+}
+
+function planSafeRefill(){
+ const holes=Array.from({length:SIZE},(_,c)=>a.filter((v,p)=>p%SIZE===c&&v==null).length);
+ const visible=new Set(a.filter(v=>v!=null));
+ const projected=new Set(visible);
+ queues.forEach((q,c)=>q.slice(0,holes[c]).forEach(id=>projected.add(id)));
+ const sets=Array.from({length:TOTAL},(_,f)=>[0,1,2,3].map(q=>f*4+q));
+ const full=v=>sets.some(ids=>ids.every(id=>v.has(id)));
+ if(full(projected)||done===TOTAL)return;
+ const pending=queues.flat();
+ const available=new Set([...visible,...pending]);
+ const target=sets.filter(ids=>ids.every(id=>available.has(id))).sort((x,y)=>x.filter(id=>!visible.has(id)).length-y.filter(id=>!visible.has(id)).length)[0];
+ if(!target)return;
+ const needed=target.filter(id=>!visible.has(id));
+ const capacity=holes.reduce((x,y)=>x+y,0);
+ if(needed.length>capacity)throw Error('Insufficient refill capacity');
+ // Only unexposed reserve cards are reordered; no visible card is replaced.
+ const fill=[...needed,...pending.filter(id=>!needed.includes(id))];
+ const take=Math.min(capacity,fill.length);
+ const rest=fill.slice(take);
+ queues.forEach(q=>q.length=0);
+ let k=0;
+ for(let c=0;c<SIZE;c++)for(let j=0;j<holes[c]&&k<take;j++)queues[c].push(fill[k++]);
+ rest.forEach((id,i)=>queues[i%SIZE].push(id));
+}
+let done=0;const D=1,H=Math.max(640,390*innerHeight/innerWidth),cell=382/SIZE,top=Math.max(125,(H-382)/2-35);
+new Phaser.Game({type:Phaser.AUTO,width:390*D,height:Math.round(H*D),scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:{preload(){try{this.cameras.main.setZoom(D);s.cameras.main.centerOn(195,H/2);this.add.text(195,380,'BLOOM',{fontSize:48,color:'#65518e',resolution:D}).setOrigin(.5);photos.forEach((p,i)=>this.load.image('p'+i,p));this.load.image('story',sophiaSrc(sophiaId(LEVEL)));}catch(e){document.getElementById('boot').textContent='Preload: '+e.stack;throw e;}},create(){try{const s=this;s.children.removeAll(true);s.cameras.main.setZoom(D).centerOn(195,H/2);let busy=true,drag=null;const nodes=new Map();const borders=s.add.graphics().setDepth(3);function drawBorders(){borders.clear();borders.lineStyle(1.5,0xb5a7c7,1);a.forEach((id,i)=>{if(id==null)return;let n=nodes.get(id);if(!n)return;let x=n.x-cell/2,y=n.y-cell/2;const edges=[[0,-1,x,y,x+cell,y],[0,1,x,y+cell,x+cell,y+cell],[-1,0,x,y,x,y+cell],[1,0,x+cell,y,x+cell,y+cell]];for(const [dx,dy,x1,y1,x2,y2] of edges){let c=i%SIZE+dx,r=Math.floor(i/SIZE)+dy;if(c<0||c>=SIZE||r<0||r>=SIZE||!match(id,a[r*SIZE+c],dx,dy)){borders.beginPath();borders.moveTo(x1,y1);borders.lineTo(x2,y2);borders.strokePath()}}});}s.events.on("update",drawBorders);
+const bg=s.add.graphics();bg.fillStyle(0xe8e5f5,1);bg.fillRect(0,0,390,H);
+function txt(x,y,t,z=18,c='#4b4168'){return s.add.text(x,y,t,{fontFamily:'Arial',fontSize:z,fontStyle:'bold',color:c,resolution:D}).setOrigin(.5)}
+function panel(x,y,w,h,c=0xffffff){let g=s.add.graphics();g.fillStyle(0x5b487b,.15);g.fillRoundedRect(x,y+5,w,h,17);g.fillStyle(c);g.fillRoundedRect(x,y,w,h,17);return g}
+function btn(x,y,w,t,fn){let p=panel(x-w/2,y-25,w,50),l=txt(x,y,t,17),z=s.add.zone(x,y,w,50).setInteractive();z.on('pointerup',fn);return [p,l,z]}
+txt(195,75,'SEVİYE '+LEVEL,24);let score=txt(195,110,'',15);panel(2,top-2,386,386,0xcac1df);function pos(i){return {x:4+(i%SIZE+.5)*cell,y:top+(Math.floor(i/SIZE)+.5)*cell}}
+if(s.textures.exists('story'))s.add.image(195,top+191,'story').setDisplaySize(382,382).setAlpha(.3);
+let counts=[];for(let c=0;c<SIZE;c++){let x=4+(c+.5)*cell;panel(x-cell*.36,top+398,cell*.72,53);counts.push(txt(x,top+424,'',19))}
+for(let f=0;f<TOTAL;f++){if(!s.textures.exists('p'+f))continue;let im=s.textures.get('p'+f).getSourceImage(),side=Math.min(im.width,im.height),ox=(im.width-side)/2,oy=(im.height-side)/2;for(let q=0;q<4;q++){let t=s.textures.createCanvas('t'+(f*4+q),Math.round(cell*D),Math.round(cell*D)),c=t.getContext();c.drawImage(im,ox+q%2*side/2,oy+Math.floor(q/2)*side/2,side/2,side/2,0,0,t.width,t.height);t.refresh()}}
+function render(ms=170){for(const [id,n] of nodes)if(!a.includes(id)){n.destroy();nodes.delete(id)}a.forEach((id,i)=>{if(id==null)return;let p=pos(i),n=nodes.get(id);if(!n){n=s.add.image(p.x,155,s.textures.exists('t'+id)?'t'+id:'__MISSING').setDisplaySize(cell,cell).setInteractive();n.id=id;nodes.set(id,n)}n.setDepth(2);s.tweens.killTweensOf(n);s.tweens.add({targets:n,x:p.x,y:p.y,duration:ms,ease:'Cubic.Out'})});counts.forEach((t,c)=>t.setText(String(queues[c].length)));score.setText(done+' / '+TOTAL+' fotoğraf')}
+function refill(){planSafeRefill();for(let c=0;c<SIZE;c++){let ids=[];for(let y=SIZE-1;y>=0;y--)if(a[y*SIZE+c]!=null)ids.push(a[y*SIZE+c]);while(ids.length<SIZE&&queues[c].length)ids.push(queues[c].shift());for(let y=SIZE-1;y>=0;y--)a[y*SIZE+c]=ids[SIZE-1-y]??null}}
+async function resolve(){busy=true;try{while(true){let g=groups().find(g=>g.length===4);if(!g)break;let p=pos(g[0]);let m=txt(p.x,p.y,'Harika!',26,'#ffffff').setStroke('#529c86',5).setDepth(20);s.tweens.add({targets:m,y:p.y-50,alpha:0,duration:600,onComplete:()=>m.destroy()});await wait(500);g.forEach(i=>a[i]=null);done++;refill();render(250);await wait(280)}if(done===TOTAL){let b=btn(195,Math.min(H-35,top+540),260,'Sonraki seviye',()=>{localStorage.setItem('bloom.phaser.test.level',String(LEVEL+1));location.reload()});b.forEach(o=>o.setDepth(30));return}}catch(e){score.setText('Motor hatası: '+e.message)}busy=false}
+s.input.on('gameobjectdown',(p,n)=>{if(busy||drag||n.id===undefined)return;p.updateWorldPoint(s.cameras.main);let g=groups().find(g=>g.includes(a.indexOf(n.id)));if(!g)return;drag={g,x:p.worldX,y:p.worldY};borders.setDepth(11);g.forEach(i=>nodes.get(a[i]).setDepth(10))});
+s.input.on('pointermove',p=>{if(!drag)return;p.updateWorldPoint(s.cameras.main);drag.g.forEach(i=>{let n=nodes.get(a[i]),v=pos(i);n.setPosition(v.x+p.worldX-drag.x,v.y+p.worldY-drag.y)})});
+s.input.on("gameout",()=>{if(drag){drag=null;borders.setDepth(3);render()}});s.input.on('pointerup',async p=>{if(!drag)return;p.updateWorldPoint(s.cameras.main);let b=proposal(drag.g,Math.round((p.worldX-drag.x)/cell),Math.round((p.worldY-drag.y)/cell));drag=null;borders.setDepth(3);if(b)a=b;busy=true;render();await wait(190);resolve()});
+btn(100,Math.min(H-80,top+490),150,'Karıştır',async()=>{if(busy)return;busy=true;let ids=shuffle(a.filter(x=>x!=null));a=a.map(x=>x==null?null:ids.shift());render();await wait(190);resolve()});btn(290,Math.min(H-80,top+490),150,'Yeniden başlat',()=>location.reload());txt(195,H-18,'BLOOM • GAME 03.3',12);
+for(let c=0;c<SIZE;c++)for(let y=SIZE-1;y>=0;y--)a[y*SIZE+c]=queues[c].shift();render(350);s.time.delayedCall(400,resolve);document.getElementById("boot").style.display="none";}catch(e){document.getElementById("boot").textContent="Create: "+e.stack;document.getElementById("boot").style.display="block";}
+}}});
+</script></body></html>

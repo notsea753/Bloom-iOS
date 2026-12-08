@@ -138,6 +138,11 @@ workflows:
           npm install
           CAP_VERSION=$(node -p "require('@capacitor/core/package.json').version")
           npm install --no-save "@capacitor/android@$CAP_VERSION"
+      - name: Select Alpha 30.22
+        script: |
+          set -e
+          test -f www/bloom-alpha30-22-game.html
+          cp www/bloom-alpha30-22.html www/index.html
       - name: Create Android application
         script: |
           set -e

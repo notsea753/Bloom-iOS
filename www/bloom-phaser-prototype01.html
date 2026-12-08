@@ -1,0 +1,18 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>BLOOM • Phaser 01</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#172b50;touch-action:none}canvas{display:block}#error{position:absolute;color:white;font:16px system-ui;inset:40% 10%;text-align:center}</style><script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script></head><body><div id="error">BLOOM yükleniyor…</div><script>
+if(window.Phaser){document.getElementById('error').remove();
+new Phaser.Game({type:Phaser.AUTO,width:390,height:844,backgroundColor:'#172b50',scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:{preload(){this.load.image('photo','sophia_32.webp');},create(){
+const s=this;const g=s.add.graphics();g.fillGradientStyle(0x172b50,0x253c68,0x694b91,0x344b80,1);g.fillRect(0,0,390,844);
+for(let i=0;i<32;i++){let p=s.add.circle(Phaser.Math.Between(0,390),Phaser.Math.Between(0,844),Phaser.Math.Between(1,3),0xffe8b3,.35);s.tweens.add({targets:p,y:p.y-65,alpha:.05,duration:Phaser.Math.Between(1800,4200),yoyo:true,repeat:-1});}
+function label(x,y,t,size,color='#ffffff'){return s.add.text(x,y,t,{fontFamily:'Arial, sans-serif',fontSize:size+'px',fontStyle:'bold',color,align:'center'}).setOrigin(.5);}
+label(195,109,'BLOOM',65,'#ffe3a0').setStroke('#67452c',7).setShadow(0,6,'#101a35',0,true,true);
+label(195,162,'PARÇALARI BİRLEŞTİR',13,'#d7d9ef').setLetterSpacing(3);
+const group=s.add.container(195,365);const colors=[0xf6bd80,0x8dd8c3,0xb6a5ed,0xf2a6ba];
+for(let i=0;i<4;i++){let x=(i%2)*104-52,y=Math.floor(i/2)*104-52;let c=s.add.container(x+(i%2?19:-19),y+(i<2?-18:18));let b=s.add.graphics();b.fillStyle(0x14233f,.7);b.fillRoundedRect(-51,-45,102,104,13);b.fillStyle(colors[i]);b.fillRoundedRect(-51,-51,102,102,13);c.add(b);if(s.textures.exists('photo')){let tex=s.textures.get('photo').getSourceImage();let im=s.add.image(0,0,'photo').setCrop((i%2)*tex.width/2,Math.floor(i/2)*tex.height/2,tex.width/2,tex.height/2).setDisplaySize(184,184);im.setPosition((i%2? -46:46),(i<2?46:-46));c.add(im);}group.add(c);c.angle=i%2?8:-8;s.tweens.add({targets:c,x,y,angle:0,duration:1000,delay:600+i*120,hold:1600,yoyo:true,repeat:-1,repeatDelay:350,ease:'Sine.inOut'});}
+function button(x,y,w,h,t,color,action){let c=s.add.container(x,y);let b=s.add.graphics();b.fillStyle(0x14233f);b.fillRoundedRect(-w/2,-h/2+8,w,h,20);b.fillStyle(color);b.fillRoundedRect(-w/2,-h/2,w,h,20);b.fillStyle(0xffffff,.19);b.fillRoundedRect(-w/2+5,-h/2+5,w-10,12,6);c.add([b,label(0,0,t,26)]);c.setSize(w,h).setInteractive({useHandCursor:true});c.on('pointerdown',()=>c.setScale(.95));c.on('pointerout',()=>c.setScale(1));c.on('pointerup',()=>{c.setScale(1);action();});return c;}
+button(195,590,264,76,'OYNA',0x279b79,()=>{location.href='bloom-alpha30-22.html';});
+button(111,700,144,62,'ALBÜM',0x7162b0,()=>notice('Albüm bağlantısı sonraki aşamada'));
+button(279,700,144,62,'AYARLAR',0x47699e,()=>notice('Ayarlar bağlantısı sonraki aşamada'));
+let msg;function notice(t){if(msg)msg.destroy();msg=label(195,775,t,13);s.time.delayedCall(2200,()=>{if(msg){msg.destroy();msg=null;}});}
+label(195,815,'PHASER • PROTOTYPE 01',11,'#b4bfdc');
+}}});}else{document.getElementById('error').textContent='Phaser yüklenemedi. İnternet bağlantısını kontrol edin.';}
+</script></body></html>

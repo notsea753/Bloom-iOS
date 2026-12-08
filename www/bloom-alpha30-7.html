@@ -2898,10 +2898,10 @@ const tracks=['a-lovely-day','blooming-dreams','golden-afternoon','happy-moments
 const key='bloom.music307';let saved={};try{saved=JSON.parse(sessionStorage.getItem(key)||'{}')||{}}catch(e){}
 let volume=.25;try{const v=localStorage.getItem('bloom.music.volume');if(v!==null)volume=Math.max(0,Math.min(1,Number(v)||0))}catch(e){}
 let current=tracks.includes(saved.track)?saved.track:tracks[Math.floor(Math.random()*tracks.length)],queue=[],started=false,failed=0;
-const a=new Audio();a.preload='none';a.volume=volume;a.src='bloom-music/'+current+'.mp3';
+const a=new Audio();a.preload='none';a.volume=volume;a.src=current+'.mp3';
 a.addEventListener('loadedmetadata',()=>{if(saved.track===current&&Number.isFinite(saved.time)&&saved.time<a.duration){a.currentTime=saved.time;}saved={};});
 function save(){try{sessionStorage.setItem(key,JSON.stringify({track:current,time:a.currentTime||0}))}catch(e){}}
-function next(){if(!queue.length)queue=tracks.filter(t=>t!==current).sort(()=>Math.random()-.5);current=queue.pop();saved={};a.src='bloom-music/'+current+'.mp3';save();sync();}
+function next(){if(!queue.length)queue=tracks.filter(t=>t!==current).sort(()=>Math.random()-.5);current=queue.pop();saved={};a.src=current+'.mp3';save();sync();}
 function sync(){if(started&&audio21Settings.music&&!document.hidden){a.play().catch(()=>{});}else a.pause();}
 a.addEventListener('ended',next);a.addEventListener('playing',()=>{failed=0});a.addEventListener('error',()=>{if(started&&++failed<tracks.length)next();});
 a.addEventListener('timeupdate',save);window.addEventListener('pagehide',()=>{save();a.pause()});

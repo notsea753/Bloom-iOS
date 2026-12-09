@@ -1,24 +1,28 @@
 1950s pastel convertible at blue hour with warm amber lamps
 1950s pastel convertible in bright spring morning sunlight with fresh green accents
 1950s pastel convertible in clear winter sunshine with blue and cream accents
+1950s pastel convertible in late afternoon sunlight with long shadows and violet accents
 1950s pastel convertible in warm summer afternoon light with coral and turquoise accents
 1950s pastel convertible on a breezy autumn day with copper and teal accents
 1950s pastel convertible under soft overcast daylight with muted rose and sage accents
 1960s Italian sports coupe at blue hour with warm amber lamps
 1960s Italian sports coupe in bright spring morning sunlight with fresh green accents
 1960s Italian sports coupe in clear winter sunshine with blue and cream accents
+1960s Italian sports coupe in late afternoon sunlight with long shadows and violet accents
 1960s Italian sports coupe in warm summer afternoon light with coral and turquoise accents
 1960s Italian sports coupe on a breezy autumn day with copper and teal accents
 1960s Italian sports coupe under soft overcast daylight with muted rose and sage accents
 1970s American muscle car at blue hour with warm amber lamps
 1970s American muscle car in bright spring morning sunlight with fresh green accents
 1970s American muscle car in clear winter sunshine with blue and cream accents
+1970s American muscle car in late afternoon sunlight with long shadows and violet accents
 1970s American muscle car in warm summer afternoon light with coral and turquoise accents
 1970s American muscle car on a breezy autumn day with copper and teal accents
 1970s American muscle car under soft overcast daylight with muted rose and sage accents
 1980s rally hatchback at blue hour with warm amber lamps
 1980s rally hatchback in bright spring morning sunlight with fresh green accents
 1980s rally hatchback in clear winter sunshine with blue and cream accents
+1980s rally hatchback in late afternoon sunlight with long shadows and violet accents
 1980s rally hatchback in warm summer afternoon light with coral and turquoise accents
 1980s rally hatchback on a breezy autumn day with copper and teal accents
 1980s rally hatchback under soft overcast daylight with muted rose and sage accents
@@ -266,6 +270,7 @@ Scandinavian timber neighborhood in bright spring morning sunlight with fresh gr
 Scandinavian timber neighborhood in clear winter sunshine with blue and cream accents
 Scandinavian timber neighborhood in warm summer afternoon light with coral and turquoise accents
 Scandinavian timber neighborhood on a breezy autumn day with copper and teal accents
+Scandinavian timber neighborhood under soft overcast daylight with muted rose and sage accents
 Scottish tartan ceremonial outfit on mannequin
 Scrabble style letter tiles without readable words
 Sequined evening fabric detail
@@ -311,6 +316,7 @@ Turkish waterfront mansion in bright spring morning sunlight with fresh green ac
 Turkish waterfront mansion in clear winter sunshine with blue and cream accents
 Turkish waterfront mansion in warm summer afternoon light with coral and turquoise accents
 Turkish waterfront mansion on a breezy autumn day with copper and teal accents
+Turkish waterfront mansion under soft overcast daylight with muted rose and sage accents
 Turquoise silver cuff
 Ukrainian embroidered vyshyvanka
 Underground river with stalactites
@@ -357,6 +363,7 @@ ballet rehearsal under soft overcast daylight with muted rose and sage accents
 busy tram stop at blue hour with warm amber lamps
 busy tram stop in bright spring morning sunlight with fresh green accents
 busy tram stop in clear winter sunshine with blue and cream accents
+busy tram stop in late afternoon sunlight with long shadows and violet accents
 busy tram stop in warm summer afternoon light with coral and turquoise accents
 busy tram stop on a breezy autumn day with copper and teal accents
 busy tram stop under soft overcast daylight with muted rose and sage accents
@@ -381,12 +388,14 @@ ceramic artist demonstration under soft overcast daylight with muted rose and sa
 children flying kites with parents at blue hour with warm amber lamps
 children flying kites with parents in bright spring morning sunlight with fresh green accents
 children flying kites with parents in clear winter sunshine with blue and cream accents
+children flying kites with parents in late afternoon sunlight with long shadows and violet accents
 children flying kites with parents in warm summer afternoon light with coral and turquoise accents
 children flying kites with parents on a breezy autumn day with copper and teal accents
 children flying kites with parents under soft overcast daylight with muted rose and sage accents
 classic British roadster at blue hour with warm amber lamps
 classic British roadster in bright spring morning sunlight with fresh green accents
 classic British roadster in clear winter sunshine with blue and cream accents
+classic British roadster in late afternoon sunlight with long shadows and violet accents
 classic British roadster in warm summer afternoon light with coral and turquoise accents
 classic British roadster on a breezy autumn day with copper and teal accents
 classic British roadster under soft overcast daylight with muted rose and sage accents
@@ -399,6 +408,7 @@ classic cafe racer motorcycle under soft overcast daylight with muted rose and s
 coffee roaster at work at blue hour with warm amber lamps
 coffee roaster at work in bright spring morning sunlight with fresh green accents
 coffee roaster at work in clear winter sunshine with blue and cream accents
+coffee roaster at work in late afternoon sunlight with long shadows and violet accents
 coffee roaster at work in warm summer afternoon light with coral and turquoise accents
 coffee roaster at work on a breezy autumn day with copper and teal accents
 coffee roaster at work under soft overcast daylight with muted rose and sage accents
@@ -423,12 +433,14 @@ colorful vegetable stall under soft overcast daylight with muted rose and sage a
 community garden volunteers at blue hour with warm amber lamps
 community garden volunteers in bright spring morning sunlight with fresh green accents
 community garden volunteers in clear winter sunshine with blue and cream accents
+community garden volunteers in late afternoon sunlight with long shadows and violet accents
 community garden volunteers in warm summer afternoon light with coral and turquoise accents
 community garden volunteers on a breezy autumn day with copper and teal accents
 community garden volunteers under soft overcast daylight with muted rose and sage accents
 couple dancing at outdoor party at blue hour with warm amber lamps
 couple dancing at outdoor party in bright spring morning sunlight with fresh green accents
 couple dancing at outdoor party in clear winter sunshine with blue and cream accents
+couple dancing at outdoor party in late afternoon sunlight with long shadows and violet accents
 couple dancing at outdoor party in warm summer afternoon light with coral and turquoise accents
 couple dancing at outdoor party on a breezy autumn day with copper and teal accents
 couple dancing at outdoor party under soft overcast daylight with muted rose and sage accents
@@ -453,12 +465,14 @@ family dining room under soft overcast daylight with muted rose and sage accents
 family picnic at blue hour with warm amber lamps
 family picnic in bright spring morning sunlight with fresh green accents
 family picnic in clear winter sunshine with blue and cream accents
+family picnic in late afternoon sunlight with long shadows and violet accents
 family picnic in warm summer afternoon light with coral and turquoise accents
 family picnic on a breezy autumn day with copper and teal accents
 family picnic under soft overcast daylight with muted rose and sage accents
 farmers market shoppers at blue hour with warm amber lamps
 farmers market shoppers in bright spring morning sunlight with fresh green accents
 farmers market shoppers in clear winter sunshine with blue and cream accents
+farmers market shoppers in late afternoon sunlight with long shadows and violet accents
 farmers market shoppers in warm summer afternoon light with coral and turquoise accents
 farmers market shoppers on a breezy autumn day with copper and teal accents
 farmers market shoppers under soft overcast daylight with muted rose and sage accents
@@ -483,12 +497,14 @@ fresh pasta preparation under soft overcast daylight with muted rose and sage ac
 friends chatting at sidewalk cafe at blue hour with warm amber lamps
 friends chatting at sidewalk cafe in bright spring morning sunlight with fresh green accents
 friends chatting at sidewalk cafe in clear winter sunshine with blue and cream accents
+friends chatting at sidewalk cafe in late afternoon sunlight with long shadows and violet accents
 friends chatting at sidewalk cafe in warm summer afternoon light with coral and turquoise accents
 friends chatting at sidewalk cafe on a breezy autumn day with copper and teal accents
 friends chatting at sidewalk cafe under soft overcast daylight with muted rose and sage accents
 friends playing beach volleyball at blue hour with warm amber lamps
 friends playing beach volleyball in bright spring morning sunlight with fresh green accents
 friends playing beach volleyball in clear winter sunshine with blue and cream accents
+friends playing beach volleyball in late afternoon sunlight with long shadows and violet accents
 friends playing beach volleyball in warm summer afternoon light with coral and turquoise accents
 friends playing beach volleyball on a breezy autumn day with copper and teal accents
 friends playing beach volleyball under soft overcast daylight with muted rose and sage accents
@@ -561,6 +577,7 @@ modern electric motorcycle under soft overcast daylight with muted rose and sage
 modern electric sedan at blue hour with warm amber lamps
 modern electric sedan in bright spring morning sunlight with fresh green accents
 modern electric sedan in clear winter sunshine with blue and cream accents
+modern electric sedan in late afternoon sunlight with long shadows and violet accents
 modern electric sedan in warm summer afternoon light with coral and turquoise accents
 modern electric sedan on a breezy autumn day with copper and teal accents
 modern electric sedan under soft overcast daylight with muted rose and sage accents
@@ -591,12 +608,14 @@ mountain bike with helmet under soft overcast daylight with muted rose and sage 
 neighborhood bakery queue at blue hour with warm amber lamps
 neighborhood bakery queue in bright spring morning sunlight with fresh green accents
 neighborhood bakery queue in clear winter sunshine with blue and cream accents
+neighborhood bakery queue in late afternoon sunlight with long shadows and violet accents
 neighborhood bakery queue in warm summer afternoon light with coral and turquoise accents
 neighborhood bakery queue on a breezy autumn day with copper and teal accents
 neighborhood bakery queue under soft overcast daylight with muted rose and sage accents
 open air book fair at blue hour with warm amber lamps
 open air book fair in bright spring morning sunlight with fresh green accents
 open air book fair in clear winter sunshine with blue and cream accents
+open air book fair in late afternoon sunlight with long shadows and violet accents
 open air book fair in warm summer afternoon light with coral and turquoise accents
 open air book fair on a breezy autumn day with copper and teal accents
 open air book fair under soft overcast daylight with muted rose and sage accents
@@ -609,6 +628,7 @@ otters by river under soft overcast daylight with muted rose and sage accents
 outdoor cinema audience at blue hour with warm amber lamps
 outdoor cinema audience in bright spring morning sunlight with fresh green accents
 outdoor cinema audience in clear winter sunshine with blue and cream accents
+outdoor cinema audience in late afternoon sunlight with long shadows and violet accents
 outdoor cinema audience in warm summer afternoon light with coral and turquoise accents
 outdoor cinema audience on a breezy autumn day with copper and teal accents
 outdoor cinema audience under soft overcast daylight with muted rose and sage accents
@@ -633,6 +653,7 @@ outdoor seafood lunch under soft overcast daylight with muted rose and sage acce
 outdoor wedding reception at blue hour with warm amber lamps
 outdoor wedding reception in bright spring morning sunlight with fresh green accents
 outdoor wedding reception in clear winter sunshine with blue and cream accents
+outdoor wedding reception in late afternoon sunlight with long shadows and violet accents
 outdoor wedding reception in warm summer afternoon light with coral and turquoise accents
 outdoor wedding reception on a breezy autumn day with copper and teal accents
 outdoor wedding reception under soft overcast daylight with muted rose and sage accents
@@ -645,6 +666,7 @@ penguins on rocky shore under soft overcast daylight with muted rose and sage ac
 people strolling waterfront promenade at blue hour with warm amber lamps
 people strolling waterfront promenade in bright spring morning sunlight with fresh green accents
 people strolling waterfront promenade in clear winter sunshine with blue and cream accents
+people strolling waterfront promenade in late afternoon sunlight with long shadows and violet accents
 people strolling waterfront promenade in warm summer afternoon light with coral and turquoise accents
 people strolling waterfront promenade on a breezy autumn day with copper and teal accents
 people strolling waterfront promenade under soft overcast daylight with muted rose and sage accents
@@ -729,6 +751,7 @@ spice market stall under soft overcast daylight with muted rose and sage accents
 street florist serving customers at blue hour with warm amber lamps
 street florist serving customers in bright spring morning sunlight with fresh green accents
 street florist serving customers in clear winter sunshine with blue and cream accents
+street florist serving customers in late afternoon sunlight with long shadows and violet accents
 street florist serving customers in warm summer afternoon light with coral and turquoise accents
 street florist serving customers on a breezy autumn day with copper and teal accents
 street florist serving customers under soft overcast daylight with muted rose and sage accents
@@ -741,6 +764,7 @@ street mural artist under soft overcast daylight with muted rose and sage accent
 street musicians performing at blue hour with warm amber lamps
 street musicians performing in bright spring morning sunlight with fresh green accents
 street musicians performing in clear winter sunshine with blue and cream accents
+street musicians performing in late afternoon sunlight with long shadows and violet accents
 street musicians performing in warm summer afternoon light with coral and turquoise accents
 street musicians performing on a breezy autumn day with copper and teal accents
 street musicians performing under soft overcast daylight with muted rose and sage accents
@@ -783,6 +807,7 @@ vintage sidecar motorcycle under soft overcast daylight with muted rose and sage
 vintage wooden sided station wagon at blue hour with warm amber lamps
 vintage wooden sided station wagon in bright spring morning sunlight with fresh green accents
 vintage wooden sided station wagon in clear winter sunshine with blue and cream accents
+vintage wooden sided station wagon in late afternoon sunlight with long shadows and violet accents
 vintage wooden sided station wagon in warm summer afternoon light with coral and turquoise accents
 vintage wooden sided station wagon on a breezy autumn day with copper and teal accents
 vintage wooden sided station wagon under soft overcast daylight with muted rose and sage accents

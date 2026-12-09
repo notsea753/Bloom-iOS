@@ -79,7 +79,7 @@ workflows:
           import json
           import shutil
           from pathlib import Path
-          source = Path('icon-1024.png')
+          source = Path('BLOOM-AppIcon.png')
           target = Path('ios/App/App/Assets.xcassets/AppIcon.appiconset')
           if not source.is_file():
               raise SystemExit('App icon not found')
@@ -150,6 +150,28 @@ workflows:
             npx cap add android
           fi
           npx cap sync android
+      - name: Configure BLOOM Android icon
+        script: |
+          set -e
+          test -f BLOOM-AppIcon.png
+          python3 -m venv /tmp/bloom-icon-env
+          /tmp/bloom-icon-env/bin/pip install Pillow
+          /tmp/bloom-icon-env/bin/python <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          im = Image.open('BLOOM-AppIcon.png').convert('RGB')
+          root = Path('android/app/src/main/res')
+          for density, size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+              folder = root / ('mipmap-' + density)
+              folder.mkdir(parents=True, exist_ok=True)
+              for name in ('ic_launcher','ic_launcher_round'):
+                  for ext in ('webp','jpg'):
+                      (folder / (name + '.' + ext)).unlink(missing_ok=True)
+                  im.resize((size,size),Image.Resampling.LANCZOS).save(folder / (name + '.png'))
+          for folder in root.glob('mipmap-anydpi*'):
+              for name in ('ic_launcher.xml','ic_launcher_round.xml'):
+                  (folder / name).unlink(missing_ok=True)
+          PY
       - name: Build test APK
         script: |
           set -e

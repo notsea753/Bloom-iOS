@@ -1,0 +1,43 @@
+name: BLOOM Import 52 Approved V2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bloom-image-factory
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bloom-12-test
+      - name: Import approved images
+        run: |
+          python - <<'PY'
+          import pathlib, re, shutil
+          root=pathlib.Path('www')
+          src=root/'image-review'
+          out=root/'assets/bloom10'
+          marker=src/'imported-v2-52.txt'
+          if marker.exists(): raise SystemExit('Already imported')
+          ids=[1,2,4,3,5,6,8,7,10,9,12,11,14,13,16,15,18,17,20,19,24,26,25,28,27,32,34,33,31,36,35,37,39,40,41,42,43,44,45,47,48,50]
+          files=[src/'48390685577'/f'bloom_{i:03}.webp' for i in range(1,11)]+[src/'48392405915'/f'bloom_{i:03}.webp' for i in ids]
+          assert all(p.is_file() for p in files)
+          n=max(int(m.group(1)) for p in out.iterdir() if (m:=re.fullmatch(r'bloom_(\d+)\.webp',p.name)))
+          start=n+1
+          for p in files:
+              n+=1
+              target=out/f'bloom_{n:03}.webp'
+              assert not target.exists()
+              shutil.copyfile(p,target)
+          marker.write_text(f'{start}-{n}\n')
+          print(f'Imported {len(files)} images: {start}-{n}')
+          PY
+          git config user.name 'bloom-image-factory[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add www/assets/bloom10 www/image-review/imported-v2-52.txt
+          git commit -m "Import 52 approved BLOOM images"
+          git pull --rebase origin bloom-12-test
+          git push origin HEAD:bloom-12-test

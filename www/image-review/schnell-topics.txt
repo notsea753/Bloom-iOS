@@ -24,6 +24,7 @@ Archaeopteryx perched on branch
 Archery targets in meadow
 Art Nouveau railway station in bright spring morning sunlight with fresh green accents
 Art Nouveau railway station in warm summer afternoon light with coral and turquoise accents
+Art Nouveau railway station on a breezy autumn day with copper and teal accents
 Art deco emerald brooch
 Art deco perfume bottle collection
 Asteroid belt rocky bodies
@@ -77,6 +78,7 @@ Dragonfly on reed
 Drone mapping equipment display
 Dutch canal bridge in bright spring morning sunlight with fresh green accents
 Dutch canal bridge in warm summer afternoon light with coral and turquoise accents
+Dutch canal bridge on a breezy autumn day with copper and teal accents
 Egyptian excavation trench with tools
 Electric vehicle battery assembly
 Embroidered velvet swatches
@@ -99,6 +101,7 @@ Gold enamel bangles
 Golf green with sand bunkers
 Greek island village in bright spring morning sunlight with fresh green accents
 Greek island village in warm summer afternoon light with coral and turquoise accents
+Greek island village on a breezy autumn day with copper and teal accents
 Gymnastics apparatus in empty hall
 Hand printed block textiles
 Handmade pralines in ornate box
@@ -114,6 +117,7 @@ Iceland blue ice cave
 Iguanodon near lake
 Indian palace garden in bright spring morning sunlight with fresh green accents
 Indian palace garden in warm summer afternoon light with coral and turquoise accents
+Indian palace garden on a breezy autumn day with copper and teal accents
 Indian sari draped on mannequin
 Indigo milk cap in leaf litter
 Indigo shibori textile patterns
@@ -128,6 +132,7 @@ Japanese kimono textile display
 Japanese wagashi sweets
 Japanese wooden shopping street in bright spring morning sunlight with fresh green accents
 Japanese wooden shopping street in warm summer afternoon light with coral and turquoise accents
+Japanese wooden shopping street on a breezy autumn day with copper and teal accents
 Jasmine enfleurage trays
 Jupiter cloud bands and moon
 Kingfisher diving into stream
@@ -153,6 +158,7 @@ Medieval well excavation
 Mediterranean lemon orchard
 Mexican courtyard house in bright spring morning sunlight with fresh green accents
 Mexican courtyard house in warm summer afternoon light with coral and turquoise accents
+Mexican courtyard house on a breezy autumn day with copper and teal accents
 Mexican embroidered huipil
 Mexican giant gypsum crystal cave
 Miniature Japanese garden in a tray
@@ -192,6 +198,7 @@ Porcelain doll collection
 Porcini in pine needles
 Portuguese tiled townhouse in bright spring morning sunlight with fresh green accents
 Portuguese tiled townhouse in warm summer afternoon light with coral and turquoise accents
+Portuguese tiled townhouse on a breezy autumn day with copper and teal accents
 Precision CNC machine
 Prehistoric rock shelter excavation
 Provence lavender garden with stone cottage
@@ -262,6 +269,7 @@ Turkish bindalli ceremonial dress
 Turkish lokum assortment
 Turkish waterfront mansion in bright spring morning sunlight with fresh green accents
 Turkish waterfront mansion in warm summer afternoon light with coral and turquoise accents
+Turkish waterfront mansion on a breezy autumn day with copper and teal accents
 Turquoise silver cuff
 Ukrainian embroidered vyshyvanka
 Underground river with stalactites
@@ -292,6 +300,7 @@ balcony herb garden in warm summer afternoon light with coral and turquoise acce
 balcony herb garden on a breezy autumn day with copper and teal accents
 ballet rehearsal in bright spring morning sunlight with fresh green accents
 ballet rehearsal in warm summer afternoon light with coral and turquoise accents
+ballet rehearsal on a breezy autumn day with copper and teal accents
 busy tram stop in bright spring morning sunlight with fresh green accents
 busy tram stop in warm summer afternoon light with coral and turquoise accents
 busy tram stop on a breezy autumn day with copper and teal accents
@@ -300,8 +309,10 @@ cargo bicycle with flowers in warm summer afternoon light with coral and turquoi
 cargo bicycle with flowers on a breezy autumn day with copper and teal accents
 cats lounging in bright spring morning sunlight with fresh green accents
 cats lounging in warm summer afternoon light with coral and turquoise accents
+cats lounging on a breezy autumn day with copper and teal accents
 ceramic artist demonstration in bright spring morning sunlight with fresh green accents
 ceramic artist demonstration in warm summer afternoon light with coral and turquoise accents
+ceramic artist demonstration on a breezy autumn day with copper and teal accents
 children flying kites with parents in bright spring morning sunlight with fresh green accents
 children flying kites with parents in warm summer afternoon light with coral and turquoise accents
 children flying kites with parents on a breezy autumn day with copper and teal accents
@@ -334,6 +345,7 @@ cozy reading nook in warm summer afternoon light with coral and turquoise accent
 cozy reading nook on a breezy autumn day with copper and teal accents
 elephants near watering hole in bright spring morning sunlight with fresh green accents
 elephants near watering hole in warm summer afternoon light with coral and turquoise accents
+elephants near watering hole on a breezy autumn day with copper and teal accents
 family dining room in bright spring morning sunlight with fresh green accents
 family dining room in warm summer afternoon light with coral and turquoise accents
 family dining room on a breezy autumn day with copper and teal accents
@@ -348,6 +360,7 @@ fishing harbor at sunrise in warm summer afternoon light with coral and turquois
 fishing harbor at sunrise on a breezy autumn day with copper and teal accents
 folk dance festival in bright spring morning sunlight with fresh green accents
 folk dance festival in warm summer afternoon light with coral and turquoise accents
+folk dance festival on a breezy autumn day with copper and teal accents
 fresh pasta preparation in bright spring morning sunlight with fresh green accents
 fresh pasta preparation in warm summer afternoon light with coral and turquoise accents
 fresh pasta preparation on a breezy autumn day with copper and teal accents
@@ -362,6 +375,7 @@ fruit tart patisserie in warm summer afternoon light with coral and turquoise ac
 fruit tart patisserie on a breezy autumn day with copper and teal accents
 golden retriever playing in bright spring morning sunlight with fresh green accents
 golden retriever playing in warm summer afternoon light with coral and turquoise accents
+golden retriever playing on a breezy autumn day with copper and teal accents
 home greenhouse in bright spring morning sunlight with fresh green accents
 home greenhouse in warm summer afternoon light with coral and turquoise accents
 home greenhouse on a breezy autumn day with copper and teal accents
@@ -370,6 +384,7 @@ home pottery studio in warm summer afternoon light with coral and turquoise acce
 home pottery studio on a breezy autumn day with copper and teal accents
 horses grazing in bright spring morning sunlight with fresh green accents
 horses grazing in warm summer afternoon light with coral and turquoise accents
+horses grazing on a breezy autumn day with copper and teal accents
 ice cream shop in bright spring morning sunlight with fresh green accents
 ice cream shop in warm summer afternoon light with coral and turquoise accents
 ice cream shop on a breezy autumn day with copper and teal accents
@@ -411,13 +426,16 @@ open air book fair in warm summer afternoon light with coral and turquoise accen
 open air book fair on a breezy autumn day with copper and teal accents
 otters by river in bright spring morning sunlight with fresh green accents
 otters by river in warm summer afternoon light with coral and turquoise accents
+otters by river on a breezy autumn day with copper and teal accents
 outdoor cinema audience in bright spring morning sunlight with fresh green accents
 outdoor cinema audience in warm summer afternoon light with coral and turquoise accents
 outdoor cinema audience on a breezy autumn day with copper and teal accents
 outdoor orchestra in bright spring morning sunlight with fresh green accents
 outdoor orchestra in warm summer afternoon light with coral and turquoise accents
+outdoor orchestra on a breezy autumn day with copper and teal accents
 outdoor photography exhibition in bright spring morning sunlight with fresh green accents
 outdoor photography exhibition in warm summer afternoon light with coral and turquoise accents
+outdoor photography exhibition on a breezy autumn day with copper and teal accents
 outdoor seafood lunch in bright spring morning sunlight with fresh green accents
 outdoor seafood lunch in warm summer afternoon light with coral and turquoise accents
 outdoor seafood lunch on a breezy autumn day with copper and teal accents
@@ -426,6 +444,7 @@ outdoor wedding reception in warm summer afternoon light with coral and turquois
 outdoor wedding reception on a breezy autumn day with copper and teal accents
 penguins on rocky shore in bright spring morning sunlight with fresh green accents
 penguins on rocky shore in warm summer afternoon light with coral and turquoise accents
+penguins on rocky shore on a breezy autumn day with copper and teal accents
 people strolling waterfront promenade in bright spring morning sunlight with fresh green accents
 people strolling waterfront promenade in warm summer afternoon light with coral and turquoise accents
 people strolling waterfront promenade on a breezy autumn day with copper and teal accents
@@ -440,6 +459,7 @@ record player listening corner in warm summer afternoon light with coral and tur
 record player listening corner on a breezy autumn day with copper and teal accents
 red fox in meadow in bright spring morning sunlight with fresh green accents
 red fox in meadow in warm summer afternoon light with coral and turquoise accents
+red fox in meadow on a breezy autumn day with copper and teal accents
 retro camper van in bright spring morning sunlight with fresh green accents
 retro camper van in warm summer afternoon light with coral and turquoise accents
 retro camper van on a breezy autumn day with copper and teal accents
@@ -451,8 +471,10 @@ river cruise boat in warm summer afternoon light with coral and turquoise accent
 river cruise boat on a breezy autumn day with copper and teal accents
 rowing team in bright spring morning sunlight with fresh green accents
 rowing team in warm summer afternoon light with coral and turquoise accents
+rowing team on a breezy autumn day with copper and teal accents
 sea turtles swimming in bright spring morning sunlight with fresh green accents
 sea turtles swimming in warm summer afternoon light with coral and turquoise accents
+sea turtles swimming on a breezy autumn day with copper and teal accents
 seaside holiday terrace in bright spring morning sunlight with fresh green accents
 seaside holiday terrace in warm summer afternoon light with coral and turquoise accents
 seaside holiday terrace on a breezy autumn day with copper and teal accents
@@ -461,6 +483,7 @@ sewing room in warm summer afternoon light with coral and turquoise accents
 sewing room on a breezy autumn day with copper and teal accents
 skaters at park in bright spring morning sunlight with fresh green accents
 skaters at park in warm summer afternoon light with coral and turquoise accents
+skaters at park on a breezy autumn day with copper and teal accents
 spice market stall in bright spring morning sunlight with fresh green accents
 spice market stall in warm summer afternoon light with coral and turquoise accents
 spice market stall on a breezy autumn day with copper and teal accents
@@ -469,6 +492,7 @@ street florist serving customers in warm summer afternoon light with coral and t
 street florist serving customers on a breezy autumn day with copper and teal accents
 street mural artist in bright spring morning sunlight with fresh green accents
 street mural artist in warm summer afternoon light with coral and turquoise accents
+street mural artist on a breezy autumn day with copper and teal accents
 street musicians performing in bright spring morning sunlight with fresh green accents
 street musicians performing in warm summer afternoon light with coral and turquoise accents
 street musicians performing on a breezy autumn day with copper and teal accents
@@ -483,6 +507,7 @@ tea service with pastries in warm summer afternoon light with coral and turquois
 tea service with pastries on a breezy autumn day with copper and teal accents
 tennis doubles match in bright spring morning sunlight with fresh green accents
 tennis doubles match in warm summer afternoon light with coral and turquoise accents
+tennis doubles match on a breezy autumn day with copper and teal accents
 vintage pickup truck in bright spring morning sunlight with fresh green accents
 vintage pickup truck in warm summer afternoon light with coral and turquoise accents
 vintage pickup truck on a breezy autumn day with copper and teal accents

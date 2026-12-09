@@ -311,14 +311,17 @@ Wooden puzzle toy collection
 Wooden spinning tops
 artisan bread bakery at blue hour with warm amber lamps
 artisan bread bakery in bright spring morning sunlight with fresh green accents
+artisan bread bakery in clear winter sunshine with blue and cream accents
 artisan bread bakery in warm summer afternoon light with coral and turquoise accents
 artisan bread bakery on a breezy autumn day with copper and teal accents
 artist painting in attic at blue hour with warm amber lamps
 artist painting in attic in bright spring morning sunlight with fresh green accents
+artist painting in attic in clear winter sunshine with blue and cream accents
 artist painting in attic in warm summer afternoon light with coral and turquoise accents
 artist painting in attic on a breezy autumn day with copper and teal accents
 balcony herb garden at blue hour with warm amber lamps
 balcony herb garden in bright spring morning sunlight with fresh green accents
+balcony herb garden in clear winter sunshine with blue and cream accents
 balcony herb garden in warm summer afternoon light with coral and turquoise accents
 balcony herb garden on a breezy autumn day with copper and teal accents
 ballet rehearsal at blue hour with warm amber lamps
@@ -332,6 +335,7 @@ busy tram stop in warm summer afternoon light with coral and turquoise accents
 busy tram stop on a breezy autumn day with copper and teal accents
 cargo bicycle with flowers at blue hour with warm amber lamps
 cargo bicycle with flowers in bright spring morning sunlight with fresh green accents
+cargo bicycle with flowers in clear winter sunshine with blue and cream accents
 cargo bicycle with flowers in warm summer afternoon light with coral and turquoise accents
 cargo bicycle with flowers on a breezy autumn day with copper and teal accents
 cats lounging at blue hour with warm amber lamps
@@ -364,6 +368,7 @@ coffee roaster at work in warm summer afternoon light with coral and turquoise a
 coffee roaster at work on a breezy autumn day with copper and teal accents
 colorful beach umbrellas at blue hour with warm amber lamps
 colorful beach umbrellas in bright spring morning sunlight with fresh green accents
+colorful beach umbrellas in clear winter sunshine with blue and cream accents
 colorful beach umbrellas in warm summer afternoon light with coral and turquoise accents
 colorful beach umbrellas on a breezy autumn day with copper and teal accents
 colorful road bicycles at blue hour with warm amber lamps
@@ -387,6 +392,7 @@ couple dancing at outdoor party in warm summer afternoon light with coral and tu
 couple dancing at outdoor party on a breezy autumn day with copper and teal accents
 cozy reading nook at blue hour with warm amber lamps
 cozy reading nook in bright spring morning sunlight with fresh green accents
+cozy reading nook in clear winter sunshine with blue and cream accents
 cozy reading nook in warm summer afternoon light with coral and turquoise accents
 cozy reading nook on a breezy autumn day with copper and teal accents
 elephants near watering hole at blue hour with warm amber lamps
@@ -395,6 +401,7 @@ elephants near watering hole in warm summer afternoon light with coral and turqu
 elephants near watering hole on a breezy autumn day with copper and teal accents
 family dining room at blue hour with warm amber lamps
 family dining room in bright spring morning sunlight with fresh green accents
+family dining room in clear winter sunshine with blue and cream accents
 family dining room in warm summer afternoon light with coral and turquoise accents
 family dining room on a breezy autumn day with copper and teal accents
 family picnic at blue hour with warm amber lamps
@@ -409,6 +416,7 @@ farmers market shoppers in warm summer afternoon light with coral and turquoise 
 farmers market shoppers on a breezy autumn day with copper and teal accents
 fishing harbor at sunrise at blue hour with warm amber lamps
 fishing harbor at sunrise in bright spring morning sunlight with fresh green accents
+fishing harbor at sunrise in clear winter sunshine with blue and cream accents
 fishing harbor at sunrise in warm summer afternoon light with coral and turquoise accents
 fishing harbor at sunrise on a breezy autumn day with copper and teal accents
 folk dance festival at blue hour with warm amber lamps
@@ -439,10 +447,12 @@ golden retriever playing in warm summer afternoon light with coral and turquoise
 golden retriever playing on a breezy autumn day with copper and teal accents
 home greenhouse at blue hour with warm amber lamps
 home greenhouse in bright spring morning sunlight with fresh green accents
+home greenhouse in clear winter sunshine with blue and cream accents
 home greenhouse in warm summer afternoon light with coral and turquoise accents
 home greenhouse on a breezy autumn day with copper and teal accents
 home pottery studio at blue hour with warm amber lamps
 home pottery studio in bright spring morning sunlight with fresh green accents
+home pottery studio in clear winter sunshine with blue and cream accents
 home pottery studio in warm summer afternoon light with coral and turquoise accents
 home pottery studio on a breezy autumn day with copper and teal accents
 horses grazing at blue hour with warm amber lamps
@@ -455,6 +465,7 @@ ice cream shop in warm summer afternoon light with coral and turquoise accents
 ice cream shop on a breezy autumn day with copper and teal accents
 island ferry passengers at blue hour with warm amber lamps
 island ferry passengers in bright spring morning sunlight with fresh green accents
+island ferry passengers in clear winter sunshine with blue and cream accents
 island ferry passengers in warm summer afternoon light with coral and turquoise accents
 island ferry passengers on a breezy autumn day with copper and teal accents
 jazz quartet performing at blue hour with warm amber lamps
@@ -463,14 +474,17 @@ jazz quartet performing in warm summer afternoon light with coral and turquoise 
 jazz quartet performing on a breezy autumn day with copper and teal accents
 kayakers on calm water at blue hour with warm amber lamps
 kayakers on calm water in bright spring morning sunlight with fresh green accents
+kayakers on calm water in clear winter sunshine with blue and cream accents
 kayakers on calm water in warm summer afternoon light with coral and turquoise accents
 kayakers on calm water on a breezy autumn day with copper and teal accents
 lakeside camping at blue hour with warm amber lamps
 lakeside camping in bright spring morning sunlight with fresh green accents
+lakeside camping in clear winter sunshine with blue and cream accents
 lakeside camping in warm summer afternoon light with coral and turquoise accents
 lakeside camping on a breezy autumn day with copper and teal accents
 modern electric motorcycle at blue hour with warm amber lamps
 modern electric motorcycle in bright spring morning sunlight with fresh green accents
+modern electric motorcycle in clear winter sunshine with blue and cream accents
 modern electric motorcycle in warm summer afternoon light with coral and turquoise accents
 modern electric motorcycle on a breezy autumn day with copper and teal accents
 modern electric sedan at blue hour with warm amber lamps
@@ -495,6 +509,7 @@ modern touring motorcycle in warm summer afternoon light with coral and turquois
 modern touring motorcycle on a breezy autumn day with copper and teal accents
 mountain bike with helmet at blue hour with warm amber lamps
 mountain bike with helmet in bright spring morning sunlight with fresh green accents
+mountain bike with helmet in clear winter sunshine with blue and cream accents
 mountain bike with helmet in warm summer afternoon light with coral and turquoise accents
 mountain bike with helmet on a breezy autumn day with copper and teal accents
 neighborhood bakery queue at blue hour with warm amber lamps
@@ -548,10 +563,12 @@ pizza oven kitchen in warm summer afternoon light with coral and turquoise accen
 pizza oven kitchen on a breezy autumn day with copper and teal accents
 poolside resort garden at blue hour with warm amber lamps
 poolside resort garden in bright spring morning sunlight with fresh green accents
+poolside resort garden in clear winter sunshine with blue and cream accents
 poolside resort garden in warm summer afternoon light with coral and turquoise accents
 poolside resort garden on a breezy autumn day with copper and teal accents
 record player listening corner at blue hour with warm amber lamps
 record player listening corner in bright spring morning sunlight with fresh green accents
+record player listening corner in clear winter sunshine with blue and cream accents
 record player listening corner in warm summer afternoon light with coral and turquoise accents
 record player listening corner on a breezy autumn day with copper and teal accents
 red fox in meadow at blue hour with warm amber lamps
@@ -570,6 +587,7 @@ retro scrambler motorcycle in warm summer afternoon light with coral and turquoi
 retro scrambler motorcycle on a breezy autumn day with copper and teal accents
 river cruise boat at blue hour with warm amber lamps
 river cruise boat in bright spring morning sunlight with fresh green accents
+river cruise boat in clear winter sunshine with blue and cream accents
 river cruise boat in warm summer afternoon light with coral and turquoise accents
 river cruise boat on a breezy autumn day with copper and teal accents
 rowing team at blue hour with warm amber lamps
@@ -582,10 +600,12 @@ sea turtles swimming in warm summer afternoon light with coral and turquoise acc
 sea turtles swimming on a breezy autumn day with copper and teal accents
 seaside holiday terrace at blue hour with warm amber lamps
 seaside holiday terrace in bright spring morning sunlight with fresh green accents
+seaside holiday terrace in clear winter sunshine with blue and cream accents
 seaside holiday terrace in warm summer afternoon light with coral and turquoise accents
 seaside holiday terrace on a breezy autumn day with copper and teal accents
 sewing room at blue hour with warm amber lamps
 sewing room in bright spring morning sunlight with fresh green accents
+sewing room in clear winter sunshine with blue and cream accents
 sewing room in warm summer afternoon light with coral and turquoise accents
 sewing room on a breezy autumn day with copper and teal accents
 skaters at park at blue hour with warm amber lamps
@@ -612,10 +632,12 @@ street musicians performing in warm summer afternoon light with coral and turquo
 street musicians performing on a breezy autumn day with copper and teal accents
 sunlit kitchen breakfast at blue hour with warm amber lamps
 sunlit kitchen breakfast in bright spring morning sunlight with fresh green accents
+sunlit kitchen breakfast in clear winter sunshine with blue and cream accents
 sunlit kitchen breakfast in warm summer afternoon light with coral and turquoise accents
 sunlit kitchen breakfast on a breezy autumn day with copper and teal accents
 surfing beach at blue hour with warm amber lamps
 surfing beach in bright spring morning sunlight with fresh green accents
+surfing beach in clear winter sunshine with blue and cream accents
 surfing beach in warm summer afternoon light with coral and turquoise accents
 surfing beach on a breezy autumn day with copper and teal accents
 tea service with pastries at blue hour with warm amber lamps
@@ -633,6 +655,7 @@ vintage pickup truck in warm summer afternoon light with coral and turquoise acc
 vintage pickup truck on a breezy autumn day with copper and teal accents
 vintage sidecar motorcycle at blue hour with warm amber lamps
 vintage sidecar motorcycle in bright spring morning sunlight with fresh green accents
+vintage sidecar motorcycle in clear winter sunshine with blue and cream accents
 vintage sidecar motorcycle in warm summer afternoon light with coral and turquoise accents
 vintage sidecar motorcycle on a breezy autumn day with copper and teal accents
 vintage wooden sided station wagon at blue hour with warm amber lamps
@@ -642,9 +665,11 @@ vintage wooden sided station wagon in warm summer afternoon light with coral and
 vintage wooden sided station wagon on a breezy autumn day with copper and teal accents
 wooden sailing yacht at blue hour with warm amber lamps
 wooden sailing yacht in bright spring morning sunlight with fresh green accents
+wooden sailing yacht in clear winter sunshine with blue and cream accents
 wooden sailing yacht in warm summer afternoon light with coral and turquoise accents
 wooden sailing yacht on a breezy autumn day with copper and teal accents
 woodworking hobby bench at blue hour with warm amber lamps
 woodworking hobby bench in bright spring morning sunlight with fresh green accents
+woodworking hobby bench in clear winter sunshine with blue and cream accents
 woodworking hobby bench in warm summer afternoon light with coral and turquoise accents
 woodworking hobby bench on a breezy autumn day with copper and teal accents

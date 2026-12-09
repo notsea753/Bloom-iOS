@@ -1,4 +1,4 @@
-name: BLOOM Import Next 99 Approved
+name: BLOOM Import Next 92 Approved
 on:
   workflow_dispatch:
 permissions:
@@ -22,7 +22,7 @@ jobs:
           out=root/'assets/bloom10'
           marker=src/'imported-v2-99.txt'
           if marker.exists(): raise SystemExit('Already imported')
-          ids=[i for i in range(1,101) if i != 96]
+          ids=[i for i in range(1,101) if i not in {42,48,57,62,73,80,86,96}]
           files=[src/'48398044526'/f'bloom_{i:03}.webp' for i in ids]
           assert all(p.is_file() for p in files)
           n=max(int(m.group(1)) for p in out.iterdir() if (m:=re.fullmatch(r'bloom_(\d+)\.webp',p.name)))
@@ -38,6 +38,6 @@ jobs:
           git config user.name 'bloom-image-factory[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add www/assets/bloom10 www/image-review/imported-v2-99.txt
-          git commit -m "Import 99 approved BLOOM images"
+          git commit -m "Import 92 approved BLOOM images"
           git pull --rebase origin bloom-12-test
           git push origin HEAD:bloom-12-test

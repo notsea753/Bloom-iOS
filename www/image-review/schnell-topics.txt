@@ -12,6 +12,7 @@ Archery targets in meadow
 Art deco emerald brooch
 Art deco perfume bottle collection
 Asteroid belt rocky bodies
+Autonomous greenhouse robot
 Autumn maple garden with wooden bridge
 Backgammon board with dice
 Bald eagle above river
@@ -27,6 +28,7 @@ Buried stone foundation excavation
 Butterfly wing scales macro
 Carlsbad limestone cavern
 Carrom board with wooden discs
+Ceramic tile production line
 Chanterelles among moss
 Chessboard with carved ivory colored pieces
 Chinese checkers marbles
@@ -52,6 +54,7 @@ Diatom geometric silica forms
 Diecast racing car collection
 Dominoes arranged in pattern
 Dragonfly on reed
+Drone mapping equipment display
 Egyptian excavation trench with tools
 Empty clay tennis court at dawn
 Enoki cluster on decaying wood
@@ -65,6 +68,7 @@ Flamingos in shallow salt lake
 Fly agaric beneath birch
 Foraminifera shell patterns
 Giant ground sloth in woodland
+Glass factory conveyor
 Go board with black and white stones
 Gold enamel bangles
 Golf green with sand bunkers
@@ -82,6 +86,7 @@ Iguanodon near lake
 Indian sari draped on mannequin
 Indigo milk cap in leaf litter
 Indoor swimming lanes
+Industrial grain silos
 Jade carved pendant
 Japanese kimono textile display
 Jasmine enfleurage trays
@@ -145,6 +150,7 @@ Puffins on grassy sea cliff
 Pumpkin harvest field
 Radiolaria microscopic shells
 Rice terraces during harvest
+Robotic arm assembling circuit boards
 Roman mosaic being uncovered
 Rose attar glass vials
 Rotifer in pond water
@@ -161,11 +167,13 @@ Scale model lunar colony
 Scale model medieval harbor
 Scottish tartan ceremonial outfit on mannequin
 Scrabble style letter tiles without readable words
+Shipyard dry dock
 Smilodon in grassland
 Snowflake microscopic crystal
 Snowy owl on frosted branch
 Soap film interference patterns
 Solar prominence above sun limb
+Space rover prototype workshop
 Spring cherry blossoms beside a river
 Stag beetle on bark
 Steel railway roundhouse
@@ -205,6 +213,8 @@ Vintage toy soldiers arranged on shelf
 Volvox spherical algae colonies
 Waitomo glowworm cave
 Water lilies in a botanical garden
+Water treatment circular basins
+Wind turbine assembly hall
 Wooden labyrinth board game
 Wooden puzzle toy collection
 Wooden spinning tops

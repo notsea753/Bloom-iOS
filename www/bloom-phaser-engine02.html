@@ -1,0 +1,22 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BLOOM Engine 02</title><style>html,body{margin:0;background:#20233e;width:100%;height:100%;overflow:hidden}#status{position:fixed;inset:0;display:grid;place-items:center;color:white;font:16px system-ui;pointer-events:none}canvas{display:block}</style><script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script></head><body><div id="status">BLOOM yükleniyor…</div><script>
+const status=document.getElementById('status');
+const archive=Array.from({length:895},(_,i)=>'assets/bloom10/bloom_'+String(i+1).padStart(3,'0')+'.webp');
+const sophia=Array.from({length:114},(_,i)=>'sophia_'+String(i+1).padStart(2,'0')+'.webp');
+const pool=[...archive,...sophia];
+const selected=pool.slice().sort(()=>Math.random()-.5).slice(0,4);
+function fail(e){status.style.display='grid';status.textContent=String(e.message||e);}
+window.addEventListener('error',e=>fail(e.error||e.message));
+class Board extends Phaser.Scene{
+ preload(){selected.forEach((url,i)=>this.load.image('photo'+i,url));this.load.on('loaderror',f=>fail('Görsel yüklenemedi: '+f.key));}
+ create(){try{
+ const w=this.scale.width,h=this.scale.height;
+ const cell=Math.floor(Math.min(w-16,h-180)/4),left=(w-cell*4)/2,top=(h-cell*4)/2;
+ this.add.text(w/2,45,'BLOOM',{fontFamily:'Georgia',fontSize:32,color:'#f5d58e'}).setOrigin(.5);
+ this.add.text(w/2,85,'SEVİYE 1',{fontFamily:'Arial',fontSize:16,color:'#ffffff'}).setOrigin(.5);
+ const ids=Phaser.Utils.Array.Shuffle(Array.from({length:16},(_,i)=>i));
+ const tiles=[];let active=null;const point=p=>({x:left+(p%4+.5)*cell,y:top+(Math.floor(p/4)+.5)*cell});ids.forEach((id,p)=>{const f=Math.floor(id/4),q=id%4,key='photo'+f;if(!this.textures.exists(key))throw Error('Eksik görsel: '+selected[f]);const texture=this.textures.get(key),im=texture.getSourceImage(),side=Math.floor(Math.min(im.width,im.height)/2),name='part'+q;texture.add(name,0,Math.floor((im.width-side*2)/2)+(q%2)*side,Math.floor((im.height-side*2)/2)+Math.floor(q/2)*side,side,side);const tile=this.add.image(left+(p%4+.5)*cell,top+(Math.floor(p/4)+.5)*cell,key,name).setDisplaySize(cell-2,cell-2).setInteractive();tile.slot=p;tiles[p]=tile;this.input.setDraggable(tile);});
+ this.input.on('dragstart',(pointer,tile)=>{if(active)return;active=tile;this.tweens.killTweensOf(tile);tile.setDepth(10);});this.input.on('drag',(pointer,tile,x,y)=>{if(active===tile)tile.setPosition(x,y);});this.input.on('dragend',(pointer,tile)=>{if(active!==tile)return;const from=tile.slot,c=Math.floor((tile.x-left)/cell),r=Math.floor((tile.y-top)/cell);if(c>=0&&c<4&&r>=0&&r<4){const to=r*4+c;if(to!==from){const other=tiles[to];this.tweens.killTweensOf(other);tiles[from]=other;other.slot=from;tiles[to]=tile;tile.slot=to;this.tweens.add({targets:other,...point(from),duration:150});}}this.tweens.add({targets:tile,...point(tile.slot),duration:150,onComplete:()=>tile.setDepth(0)});active=null;});this.add.text(w/2,top+cell*4+38,'ENGINE 02 • Kart hareketi',{fontFamily:'Arial',fontSize:15,color:'#d9d6ef'}).setOrigin(.5);status.style.display='none';
+ }catch(e){fail(e);}}
+}
+try{new Phaser.Game({type:Phaser.CANVAS,width:Math.min(600,window.innerWidth),height:window.innerHeight,backgroundColor:'#20233e',scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[Board]});}catch(e){fail(e);}
+</script></body></html>

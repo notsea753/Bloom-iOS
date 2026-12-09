@@ -16,6 +16,7 @@ Backgammon board with dice
 Bald eagle above river
 Basalt lava tube
 Basketball court with geometric markings
+Bioluminescent mushrooms at night
 Blue morpho on rainforest leaf
 Brachiosaurus beside ancient river
 Bronze age burial artifacts laid out
@@ -23,6 +24,7 @@ Bumblebee on clover
 Buried stone foundation excavation
 Carlsbad limestone cavern
 Carrom board with wooden discs
+Chanterelles among moss
 Chessboard with carved ivory colored pieces
 Chinese checkers marbles
 Citrus perfume laboratory
@@ -32,6 +34,7 @@ Colorful Venetian canal houses
 Colorful building blocks
 Comet nucleus with dust jets
 Coral bead necklace
+Coral fungus among ferns
 Cranes in misty wetland
 Cricket pitch and pavilion
 Crokinole board
@@ -43,6 +46,7 @@ Dominoes arranged in pattern
 Dragonfly on reed
 Egyptian excavation trench with tools
 Empty clay tennis court at dawn
+Enoki cluster on decaying wood
 Europa fractured ice surface
 Excavation grid with pottery fragments
 Fencing equipment on bench
@@ -63,6 +67,7 @@ Ice hockey rink under lights
 Iceland blue ice cave
 Iguanodon near lake
 Indian sari draped on mannequin
+Indigo milk cap in leaf litter
 Indoor swimming lanes
 Jade carved pendant
 Japanese kimono textile display
@@ -74,6 +79,7 @@ Ladybird on dew covered grass
 Lavender essential oil preparation
 Leaf insect among foliage
 Limestone cenote with sunbeam
+Lion's mane fungus on trunk
 Luna moth on tree trunk
 Lunar crater at sunrise
 Macaws in rainforest canopy
@@ -105,6 +111,7 @@ Orchid mantis on blossom
 Orion nebula star nursery
 Ornate Moroccan courtyard fountain
 Oud wood and perfume bottles
+Oyster mushrooms on fallen log
 Peacock displaying feathers
 Pearl necklace on silk
 Perfume distillation apparatus with petals
@@ -112,9 +119,11 @@ Peruvian woven traditional garments
 Playing cards and poker chips still life
 Plesiosaur in ancient sea
 Porcelain doll collection
+Porcini in pine needles
 Prehistoric rock shelter excavation
 Provence lavender garden with stone cottage
 Pterosaurs above ancient coast
+Puffball mushrooms in meadow
 Puffins on grassy sea cliff
 Roman mosaic being uncovered
 Rose attar glass vials
@@ -151,6 +160,7 @@ Traditional mancala board
 Travertine cave pools
 Triceratops herd on prehistoric floodplain
 Trilobites on Cambrian seabed
+Turkey tail fungi on stump
 Turkish bindalli ceremonial dress
 Turquoise silver cuff
 Ukrainian embroidered vyshyvanka

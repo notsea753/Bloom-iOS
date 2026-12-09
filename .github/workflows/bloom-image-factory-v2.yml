@@ -1,0 +1,83 @@
+name: BLOOM Image Factory V2 - Schnell
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'Gorsel sayisi: 1-1000'
+        required: true
+        default: '1000'
+      mode:
+        description: 'Production mode'
+        type: choice
+        options: [review]
+        default: review
+permissions:
+  contents: write
+concurrency:
+  group: bloom-image-factory
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bloom-12-test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install fal-client pillow requests
+      - name: Generate and save images
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          COUNT: ${{ inputs.count }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          python - <<'PY'
+          import os, random, io, pathlib, re, subprocess, time
+          import fal_client, requests
+          from PIL import Image, ImageOps
+          n=int(os.environ['COUNT'])
+          assert 1 <= n <= 1000
+          assert os.environ['FAL_KEY']
+          out=pathlib.Path('www/assets/bloom10' if os.environ['MODE']=='automatic' else 'www/image-review/'+os.environ['GITHUB_RUN_ID'])
+          out.mkdir(parents=True,exist_ok=True)
+          ids=[int(m.group(1)) for p in out.iterdir() if (m:=re.fullmatch(r'bloom_(\d+)\.webp',p.name))]
+          number=max(ids,default=0)+1
+          prompts=["Miniature alpine railway diorama","Tiny Victorian dollhouse kitchen","Scale model medieval harbor","Miniature Japanese garden in a tray","Model airport terminal","Miniature desert oasis village","Scale model lunar colony","Tiny underground mouse home diorama","Miniature circus tent model","Scale model canal lock","Miniature tropical island terrarium","Tiny medieval bakery diorama","Amethyst geode cross section","Opal iridescent specimen","Malachite polished bands","Tourmaline crystal cluster","Labradorite blue flash stone","Garnet crystals on matrix","Fluorite cubic crystals","Aquamarine rough gemstone","Agate translucent slices","Pyrite golden cubes","Rose quartz crystal formation","Bismuth rainbow staircase crystals","Carlsbad limestone cavern","Waitomo glowworm cave","Mexican giant gypsum crystal cave","Iceland blue ice cave","Marble cave beside turquoise water","Basalt lava tube","Underground river with stalactites","Sandstone slot canyon","Salt mine crystalline chamber","Limestone cenote with sunbeam","Underground waterfall grotto","Travertine cave pools","Saturn rings from orbit","Jupiter cloud bands and moon","Mars canyon landscape","Europa fractured ice surface","Titan orange haze landscape","Neptune blue atmospheric storms","Lunar crater at sunrise","Comet nucleus with dust jets","Orion nebula star nursery","Andromeda galaxy spiral","Solar prominence above sun limb","Asteroid belt rocky bodies","Triceratops herd on prehistoric floodplain","Stegosaurus among cycads","Pterosaurs above ancient coast","Mammoths on snowy steppe","Smilodon in grassland","Ankylosaurus in fern woodland","Brachiosaurus beside ancient river","Iguanodon near lake","Plesiosaur in ancient sea","Giant ground sloth in woodland","Archaeopteryx perched on branch","Trilobites on Cambrian seabed","Excavation grid with pottery fragments","Roman mosaic being uncovered","Ancient shipwreck excavation underwater","Buried stone foundation excavation","Bronze age burial artifacts laid out","Egyptian excavation trench with tools","Terracotta fragments restoration table","Ancient coins archaeological sorting tray","Prehistoric rock shelter excavation","Cuneiform tablets on conservation bench","Ancient glass vessel fragments","Medieval well excavation","Japanese kimono textile display","Scottish tartan ceremonial outfit on mannequin","Korean hanbok fabric display","Indian sari draped on mannequin","Mexican embroidered huipil","Moroccan caftan on dress form","Mongolian deel garment display","Norwegian bunad embroidery","Turkish bindalli ceremonial dress","Peruvian woven traditional garments","Ukrainian embroidered vyshyvanka","Vietnamese ao dai on mannequin","Art deco emerald brooch","Pearl necklace on silk","Filigree silver earrings","Sapphire tiara on velvet","Amber pendant collection","Gold enamel bangles","Ruby cocktail ring","Turquoise silver cuff","Victorian cameo jewelry","Jade carved pendant","Diamond geometric bracelet","Coral bead necklace","Perfume distillation apparatus with petals","Art deco perfume bottle collection","Orange blossom fragrance ingredients","Sandalwood and incense fragrance still life","Lavender essential oil preparation","Rose attar glass vials","Citrus perfume laboratory","Vanilla fragrance ingredients","Vintage atomizer on marble","Jasmine enfleurage trays","Oud wood and perfume bottles","Modern minimalist fragrance display","Tin windup robot collection","Wooden spinning tops","Vintage toy soldiers arranged on shelf","Porcelain doll collection","Toy sailboats in display case","Colorful building blocks","Vintage rocking horse","Mechanical toy animals","Diecast racing car collection","Handmade sock puppets","Antique kaleidoscopes","Wooden puzzle toy collection","Chessboard with carved ivory colored pieces","Backgammon board with dice","Go board with black and white stones","Mahjong tiles on green felt","Dominoes arranged in pattern","Carrom board with wooden discs","Scrabble style letter tiles without readable words","Traditional mancala board","Crokinole board","Chinese checkers marbles","Playing cards and poker chips still life","Wooden labyrinth board game","Empty clay tennis court at dawn","Basketball court with geometric markings","Indoor swimming lanes","Velodrome banked track","Fencing equipment on bench","Archery targets in meadow","Ice hockey rink under lights","Gymnastics apparatus in empty hall","Cricket pitch and pavilion","Golf green with sand bunkers","Surfboards beside beach hut","Climbing wall with colorful holds","Kingfisher diving into stream","Flamingos in shallow salt lake","Puffins on grassy sea cliff","Peacock displaying feathers","Snowy owl on frosted branch","Macaws in rainforest canopy","Hummingbird feeding on trumpet flower","Heron stalking marsh water","Mandarin ducks on pond","Bald eagle above river","Toucan among tropical leaves","Cranes in misty wetland","Monarch butterfly on milkweed","Blue morpho on rainforest leaf","Dragonfly on reed","Ladybird on dew covered grass","Orchid mantis on blossom","Bumblebee on clover","Stag beetle on bark","Luna moth on tree trunk","Leaf insect among foliage","Damselfly beside pond","Swallowtail on wildflowers","Fireflies in summer meadow","Fly agaric beneath birch","Morels on woodland floor","Oyster mushrooms on fallen log","Chanterelles among moss","Porcini in pine needles","Enoki cluster on decaying wood","Lion's mane fungus on trunk","Turkey tail fungi on stump","Indigo milk cap in leaf litter","Coral fungus among ferns","Bioluminescent mushrooms at night","Puffball mushrooms in meadow","Radiolaria microscopic shells","Diatom geometric silica forms","Pollen grains under microscope","Snowflake microscopic crystal","Leaf stomata micrograph inspired scene","Butterfly wing scales macro","Foraminifera shell patterns","Rotifer in pond water","Volvox spherical algae colonies","Fern spores macro","Salt crystal microscopic landscape","Soap film interference patterns","Rice terraces during harvest","Tea plantation rows","Saffron crocus harvest baskets","Olive grove harvest crates","Cotton field with open bolls","Sunflower seed harvest","Cranberry flooded harvest bog","Coffee cherries on branches","Cocoa pods drying on racks","Sugarcane field","Hops drying barn","Pumpkin harvest field","Brick textile mill interior","Hydroelectric turbine hall","Steel railway roundhouse","Historic gasometer framework","Modern container port cranes","Abandoned brick kiln","Water treatment circular basins","Industrial grain silos","Shipyard dry dock","Glass factory conveyor","Wind turbine assembly hall","Ceramic tile production line","Robotic arm assembling circuit boards","Autonomous greenhouse robot","Space rover prototype workshop","Drone mapping equipment display","Server racks with fiber optic cables","Electric vehicle battery assembly","Precision CNC machine","3D printer building architectural model","Robotic underwater research vehicle","Solar panel testing laboratory","Modern satellite cleanroom","Optical fiber manufacturing equipment","Silk fabric bolts in jewel colors","Lace pattern sample collection","Batik wax dyed fabric","Indigo shibori textile patterns","Tailor pattern cutting table","Embroidered velvet swatches","Pleated couture fabric sculpture","Patchwork quilt on display","Hand printed block textiles","Jacquard woven fabric samples","Sequined evening fabric detail","Natural dye color sample rack","Handmade pralines in ornate box","Pulled sugar sculpture","Colorful French macarons","Marzipan fruit display","Japanese wagashi sweets","Turkish lokum assortment","Decorated gingerbread village","Caramel brittle on copper tray","Chocolate truffles dusted with cocoa","Fruit jelly candies in glass jars","Nougat with pistachios","Rock candy crystals on sticks","Historic ocean liner grand staircase","Wooden sailing ship captain cabin","Steamship engine room","Tall ship chart room","Vintage ferry passenger lounge","Historic yacht dining salon","Polar expedition ship bunk room","Victorian ship galley","Sailing ship rope storage room","Historic ship radio room","Ocean liner tiled swimming pool","Wooden ship cargo hold with barrels","Empty ballet stage with painted forest scenery","Opera stage with palace backdrop","Theater costume rack with feathered hats","Puppet theater miniature stage","Musical theater city street set","Stage lighting rig and colored gels","Period drama costume workshop","Theater prop room with faux columns","Shadow theater screen and puppets","Stage set of underwater fantasy","Empty circus performance ring","Concert stage with elaborate floral backdrop","Prismatic glass casting rainbow caustics","Kinetic geometric sculpture","Colorful tessellated ceramic wall","Mirror maze interior","Moiré patterned textile installation","Anamorphic geometric floor artwork","Spiral staircase optical composition","Colored translucent acrylic blocks","Origami geometric sculpture","Penrose tiling mosaic","Light tunnel with repeating arches","Sculptural interlocking wooden polygons"]
+          assert 1 <= n <= 1000 and os.environ['MODE'] == 'review'
+          assert len(prompts) == 288 and len(set(prompts)) == 288
+          def checkpoint():
+              def git(*args):
+                  subprocess.run(['git',*args],check=True)
+              git('config','user.name','bloom-image-factory[bot]')
+              git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
+              git('add','--',str(out))
+              if subprocess.run(['git','diff','--cached','--quiet']).returncode == 0: return
+              git('commit','-m','BLOOM: save generated image batch')
+              git('pull','--rebase','origin','bloom-12-test')
+              git('push','origin','HEAD:bloom-12-test')
+          saved=0
+          try:
+              for index in range(n):
+                  subject=prompts[index % 200]+', '+['wide scenic composition at golden hour','intimate composition with cool morning light','dramatic diagonal composition in vivid jewel tones','layered composition with warm afternoon light','asymmetric composition with rich contrasting colors'][index // 200]
+                  if index and index % 10 == 0:
+                      checkpoint()
+                      print('Batch saved; waiting 60 seconds',flush=True)
+                      time.sleep(2)
+                  result=fal_client.subscribe('fal-ai/flux/schnell',arguments={'prompt':subject+'. Romantic impressionist oil painting, rich impasto brushstrokes, vibrant harmonious colors, exquisite artistic details, one continuous full-frame scene with distinctive details throughout for a puzzle. Square composition. No recurring character, no posed human portrait, no collage, no split panels, no text, signatures, borders or watermarks. ','image_size':{'width':1024,'height':1024},'num_images':1,'enable_safety_checker':True,'output_format':'jpeg','num_inference_steps':4})
+                  if any(result.get('has_nsfw_concepts',[])): continue
+                  r=requests.get(result['images'][0]['url'],timeout=60)
+                  r.raise_for_status()
+                  im=ImageOps.fit(Image.open(io.BytesIO(r.content)).convert('RGB'),(1024,1024))
+                  target=out/f'bloom_{number:03}.webp'
+                  if target.exists(): raise RuntimeError('Filename collision')
+                  im.save(target,'WEBP',quality=85)
+                  number+=1
+                  saved+=1
+                  print(f'Saved {target.name}',flush=True)
+          finally:
+              checkpoint()
+              print(f'Saved {saved} images',flush=True)
+          PY

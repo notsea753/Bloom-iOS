@@ -5,7 +5,7 @@ on:
       count:
         description: 'Gorsel sayisi: 1-1000'
         required: true
-        default: '1000'
+        default: '50'
       mode:
         description: 'Production mode'
         type: choice
@@ -53,19 +53,26 @@ jobs:
                   subprocess.run(['git',*args],check=True)
               git('config','user.name','bloom-image-factory[bot]')
               git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
-              git('add','--',str(out))
+              git('add','--',str(out),str(ledger))
               if subprocess.run(['git','diff','--cached','--quiet']).returncode == 0: return
               git('commit','-m','BLOOM: save generated image batch')
               git('pull','--rebase','origin','bloom-12-test')
               git('push','origin','HEAD:bloom-12-test')
+          ledger=pathlib.Path('www/image-review/schnell-topics.txt')
+          used=set(ledger.read_text().splitlines()) if ledger.exists() else set()
+          used.update(prompts[:50])
+          available=[p for p in prompts if p not in used]
+          assert n <= len(available), f'Only {len(available)} unused topics remain'
           saved=0
           try:
               for index in range(n):
-                  subject=prompts[index % 200]+', '+['wide scenic composition at golden hour','intimate composition with cool morning light','dramatic diagonal composition in vivid jewel tones','layered composition with warm afternoon light','asymmetric composition with rich contrasting colors'][index // 200]
+                  subject=available[index]
                   if index and index % 10 == 0:
                       checkpoint()
                       print('Batch saved; waiting 2 seconds',flush=True)
                       time.sleep(2)
+                  used.add(subject)
+                  ledger.write_text('\n'.join(sorted(used))+'\n')
                   result=fal_client.subscribe('fal-ai/flux/schnell',arguments={'prompt':subject+'. Romantic impressionist oil painting, rich impasto brushstrokes, vibrant harmonious colors, exquisite artistic details, one continuous full-frame scene with distinctive natural details throughout the painting. Square composition. No recurring character, no posed human portrait, no collage, no split panels, no jigsaw pieces, no puzzle outlines, no interlocking shapes, no seams, no grids, no game interface, no text, signatures, borders or watermarks. ','image_size':{'width':1024,'height':1024},'num_images':1,'enable_safety_checker':True,'output_format':'jpeg','num_inference_steps':4})
                   if any(result.get('has_nsfw_concepts',[])): continue
                   r=requests.get(result['images'][0]['url'],timeout=60)

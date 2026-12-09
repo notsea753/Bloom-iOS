@@ -32,6 +32,7 @@ Archaeopteryx perched on branch
 Archery targets in meadow
 Art Nouveau railway station at blue hour with warm amber lamps
 Art Nouveau railway station in bright spring morning sunlight with fresh green accents
+Art Nouveau railway station in clear winter sunshine with blue and cream accents
 Art Nouveau railway station in warm summer afternoon light with coral and turquoise accents
 Art Nouveau railway station on a breezy autumn day with copper and teal accents
 Art deco emerald brooch
@@ -87,6 +88,7 @@ Dragonfly on reed
 Drone mapping equipment display
 Dutch canal bridge at blue hour with warm amber lamps
 Dutch canal bridge in bright spring morning sunlight with fresh green accents
+Dutch canal bridge in clear winter sunshine with blue and cream accents
 Dutch canal bridge in warm summer afternoon light with coral and turquoise accents
 Dutch canal bridge on a breezy autumn day with copper and teal accents
 Egyptian excavation trench with tools
@@ -111,6 +113,7 @@ Gold enamel bangles
 Golf green with sand bunkers
 Greek island village at blue hour with warm amber lamps
 Greek island village in bright spring morning sunlight with fresh green accents
+Greek island village in clear winter sunshine with blue and cream accents
 Greek island village in warm summer afternoon light with coral and turquoise accents
 Greek island village on a breezy autumn day with copper and teal accents
 Gymnastics apparatus in empty hall
@@ -128,6 +131,7 @@ Iceland blue ice cave
 Iguanodon near lake
 Indian palace garden at blue hour with warm amber lamps
 Indian palace garden in bright spring morning sunlight with fresh green accents
+Indian palace garden in clear winter sunshine with blue and cream accents
 Indian palace garden in warm summer afternoon light with coral and turquoise accents
 Indian palace garden on a breezy autumn day with copper and teal accents
 Indian sari draped on mannequin
@@ -146,6 +150,7 @@ Japanese kimono textile display
 Japanese wagashi sweets
 Japanese wooden shopping street at blue hour with warm amber lamps
 Japanese wooden shopping street in bright spring morning sunlight with fresh green accents
+Japanese wooden shopping street in clear winter sunshine with blue and cream accents
 Japanese wooden shopping street in warm summer afternoon light with coral and turquoise accents
 Japanese wooden shopping street on a breezy autumn day with copper and teal accents
 Jasmine enfleurage trays
@@ -173,6 +178,7 @@ Medieval well excavation
 Mediterranean lemon orchard
 Mexican courtyard house at blue hour with warm amber lamps
 Mexican courtyard house in bright spring morning sunlight with fresh green accents
+Mexican courtyard house in clear winter sunshine with blue and cream accents
 Mexican courtyard house in warm summer afternoon light with coral and turquoise accents
 Mexican courtyard house on a breezy autumn day with copper and teal accents
 Mexican embroidered huipil
@@ -214,6 +220,7 @@ Porcelain doll collection
 Porcini in pine needles
 Portuguese tiled townhouse at blue hour with warm amber lamps
 Portuguese tiled townhouse in bright spring morning sunlight with fresh green accents
+Portuguese tiled townhouse in clear winter sunshine with blue and cream accents
 Portuguese tiled townhouse in warm summer afternoon light with coral and turquoise accents
 Portuguese tiled townhouse on a breezy autumn day with copper and teal accents
 Precision CNC machine
@@ -244,6 +251,7 @@ Scale model lunar colony
 Scale model medieval harbor
 Scandinavian timber neighborhood at blue hour with warm amber lamps
 Scandinavian timber neighborhood in bright spring morning sunlight with fresh green accents
+Scandinavian timber neighborhood in clear winter sunshine with blue and cream accents
 Scandinavian timber neighborhood in warm summer afternoon light with coral and turquoise accents
 Scandinavian timber neighborhood on a breezy autumn day with copper and teal accents
 Scottish tartan ceremonial outfit on mannequin
@@ -288,6 +296,7 @@ Turkish bindalli ceremonial dress
 Turkish lokum assortment
 Turkish waterfront mansion at blue hour with warm amber lamps
 Turkish waterfront mansion in bright spring morning sunlight with fresh green accents
+Turkish waterfront mansion in clear winter sunshine with blue and cream accents
 Turkish waterfront mansion in warm summer afternoon light with coral and turquoise accents
 Turkish waterfront mansion on a breezy autumn day with copper and teal accents
 Turquoise silver cuff
@@ -334,6 +343,7 @@ busy tram stop in bright spring morning sunlight with fresh green accents
 busy tram stop in clear winter sunshine with blue and cream accents
 busy tram stop in warm summer afternoon light with coral and turquoise accents
 busy tram stop on a breezy autumn day with copper and teal accents
+busy tram stop under soft overcast daylight with muted rose and sage accents
 cargo bicycle with flowers at blue hour with warm amber lamps
 cargo bicycle with flowers in bright spring morning sunlight with fresh green accents
 cargo bicycle with flowers in clear winter sunshine with blue and cream accents
@@ -354,6 +364,7 @@ children flying kites with parents in bright spring morning sunlight with fresh 
 children flying kites with parents in clear winter sunshine with blue and cream accents
 children flying kites with parents in warm summer afternoon light with coral and turquoise accents
 children flying kites with parents on a breezy autumn day with copper and teal accents
+children flying kites with parents under soft overcast daylight with muted rose and sage accents
 classic British roadster at blue hour with warm amber lamps
 classic British roadster in bright spring morning sunlight with fresh green accents
 classic British roadster in clear winter sunshine with blue and cream accents
@@ -369,6 +380,7 @@ coffee roaster at work in bright spring morning sunlight with fresh green accent
 coffee roaster at work in clear winter sunshine with blue and cream accents
 coffee roaster at work in warm summer afternoon light with coral and turquoise accents
 coffee roaster at work on a breezy autumn day with copper and teal accents
+coffee roaster at work under soft overcast daylight with muted rose and sage accents
 colorful beach umbrellas at blue hour with warm amber lamps
 colorful beach umbrellas in bright spring morning sunlight with fresh green accents
 colorful beach umbrellas in clear winter sunshine with blue and cream accents
@@ -394,6 +406,7 @@ couple dancing at outdoor party in bright spring morning sunlight with fresh gre
 couple dancing at outdoor party in clear winter sunshine with blue and cream accents
 couple dancing at outdoor party in warm summer afternoon light with coral and turquoise accents
 couple dancing at outdoor party on a breezy autumn day with copper and teal accents
+couple dancing at outdoor party under soft overcast daylight with muted rose and sage accents
 cozy reading nook at blue hour with warm amber lamps
 cozy reading nook in bright spring morning sunlight with fresh green accents
 cozy reading nook in clear winter sunshine with blue and cream accents
@@ -414,11 +427,13 @@ family picnic in bright spring morning sunlight with fresh green accents
 family picnic in clear winter sunshine with blue and cream accents
 family picnic in warm summer afternoon light with coral and turquoise accents
 family picnic on a breezy autumn day with copper and teal accents
+family picnic under soft overcast daylight with muted rose and sage accents
 farmers market shoppers at blue hour with warm amber lamps
 farmers market shoppers in bright spring morning sunlight with fresh green accents
 farmers market shoppers in clear winter sunshine with blue and cream accents
 farmers market shoppers in warm summer afternoon light with coral and turquoise accents
 farmers market shoppers on a breezy autumn day with copper and teal accents
+farmers market shoppers under soft overcast daylight with muted rose and sage accents
 fishing harbor at sunrise at blue hour with warm amber lamps
 fishing harbor at sunrise in bright spring morning sunlight with fresh green accents
 fishing harbor at sunrise in clear winter sunshine with blue and cream accents
@@ -439,11 +454,13 @@ friends chatting at sidewalk cafe in bright spring morning sunlight with fresh g
 friends chatting at sidewalk cafe in clear winter sunshine with blue and cream accents
 friends chatting at sidewalk cafe in warm summer afternoon light with coral and turquoise accents
 friends chatting at sidewalk cafe on a breezy autumn day with copper and teal accents
+friends chatting at sidewalk cafe under soft overcast daylight with muted rose and sage accents
 friends playing beach volleyball at blue hour with warm amber lamps
 friends playing beach volleyball in bright spring morning sunlight with fresh green accents
 friends playing beach volleyball in clear winter sunshine with blue and cream accents
 friends playing beach volleyball in warm summer afternoon light with coral and turquoise accents
 friends playing beach volleyball on a breezy autumn day with copper and teal accents
+friends playing beach volleyball under soft overcast daylight with muted rose and sage accents
 fruit tart patisserie at blue hour with warm amber lamps
 fruit tart patisserie in bright spring morning sunlight with fresh green accents
 fruit tart patisserie in clear winter sunshine with blue and cream accents
@@ -529,13 +546,16 @@ neighborhood bakery queue in bright spring morning sunlight with fresh green acc
 neighborhood bakery queue in clear winter sunshine with blue and cream accents
 neighborhood bakery queue in warm summer afternoon light with coral and turquoise accents
 neighborhood bakery queue on a breezy autumn day with copper and teal accents
+neighborhood bakery queue under soft overcast daylight with muted rose and sage accents
 open air book fair at blue hour with warm amber lamps
 open air book fair in bright spring morning sunlight with fresh green accents
 open air book fair in clear winter sunshine with blue and cream accents
 open air book fair in warm summer afternoon light with coral and turquoise accents
 open air book fair on a breezy autumn day with copper and teal accents
+open air book fair under soft overcast daylight with muted rose and sage accents
 otters by river at blue hour with warm amber lamps
 otters by river in bright spring morning sunlight with fresh green accents
+otters by river in clear winter sunshine with blue and cream accents
 otters by river in warm summer afternoon light with coral and turquoise accents
 otters by river on a breezy autumn day with copper and teal accents
 outdoor cinema audience at blue hour with warm amber lamps
@@ -543,6 +563,7 @@ outdoor cinema audience in bright spring morning sunlight with fresh green accen
 outdoor cinema audience in clear winter sunshine with blue and cream accents
 outdoor cinema audience in warm summer afternoon light with coral and turquoise accents
 outdoor cinema audience on a breezy autumn day with copper and teal accents
+outdoor cinema audience under soft overcast daylight with muted rose and sage accents
 outdoor orchestra at blue hour with warm amber lamps
 outdoor orchestra in bright spring morning sunlight with fresh green accents
 outdoor orchestra in clear winter sunshine with blue and cream accents
@@ -563,6 +584,7 @@ outdoor wedding reception in bright spring morning sunlight with fresh green acc
 outdoor wedding reception in clear winter sunshine with blue and cream accents
 outdoor wedding reception in warm summer afternoon light with coral and turquoise accents
 outdoor wedding reception on a breezy autumn day with copper and teal accents
+outdoor wedding reception under soft overcast daylight with muted rose and sage accents
 penguins on rocky shore at blue hour with warm amber lamps
 penguins on rocky shore in bright spring morning sunlight with fresh green accents
 penguins on rocky shore in clear winter sunshine with blue and cream accents
@@ -573,6 +595,7 @@ people strolling waterfront promenade in bright spring morning sunlight with fre
 people strolling waterfront promenade in clear winter sunshine with blue and cream accents
 people strolling waterfront promenade in warm summer afternoon light with coral and turquoise accents
 people strolling waterfront promenade on a breezy autumn day with copper and teal accents
+people strolling waterfront promenade under soft overcast daylight with muted rose and sage accents
 pizza oven kitchen at blue hour with warm amber lamps
 pizza oven kitchen in bright spring morning sunlight with fresh green accents
 pizza oven kitchen in clear winter sunshine with blue and cream accents
@@ -643,6 +666,7 @@ street florist serving customers in bright spring morning sunlight with fresh gr
 street florist serving customers in clear winter sunshine with blue and cream accents
 street florist serving customers in warm summer afternoon light with coral and turquoise accents
 street florist serving customers on a breezy autumn day with copper and teal accents
+street florist serving customers under soft overcast daylight with muted rose and sage accents
 street mural artist at blue hour with warm amber lamps
 street mural artist in bright spring morning sunlight with fresh green accents
 street mural artist in clear winter sunshine with blue and cream accents
@@ -653,6 +677,7 @@ street musicians performing in bright spring morning sunlight with fresh green a
 street musicians performing in clear winter sunshine with blue and cream accents
 street musicians performing in warm summer afternoon light with coral and turquoise accents
 street musicians performing on a breezy autumn day with copper and teal accents
+street musicians performing under soft overcast daylight with muted rose and sage accents
 sunlit kitchen breakfast at blue hour with warm amber lamps
 sunlit kitchen breakfast in bright spring morning sunlight with fresh green accents
 sunlit kitchen breakfast in clear winter sunshine with blue and cream accents

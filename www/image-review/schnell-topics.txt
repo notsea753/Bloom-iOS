@@ -1,3 +1,4 @@
+3D printer building architectural model
 Abandoned brick kiln
 Alpine meadow with colorful wildflowers
 Amber pendant collection
@@ -56,6 +57,7 @@ Dominoes arranged in pattern
 Dragonfly on reed
 Drone mapping equipment display
 Egyptian excavation trench with tools
+Electric vehicle battery assembly
 Empty clay tennis court at dawn
 Enoki cluster on decaying wood
 Europa fractured ice surface
@@ -93,6 +95,7 @@ Jasmine enfleurage trays
 Jupiter cloud bands and moon
 Kingfisher diving into stream
 Korean hanbok fabric display
+Lace pattern sample collection
 Ladybird on dew covered grass
 Lavender essential oil preparation
 Leaf insect among foliage
@@ -120,6 +123,7 @@ Miniature tropical island terrarium
 Model airport terminal
 Modern container port cranes
 Modern minimalist fragrance display
+Modern satellite cleanroom
 Monarch butterfly on milkweed
 Mongolian deel garment display
 Morels on woodland floor
@@ -127,6 +131,7 @@ Moroccan caftan on dress form
 Neptune blue atmospheric storms
 Norwegian bunad embroidery
 Olive grove harvest crates
+Optical fiber manufacturing equipment
 Orange blossom fragrance ingredients
 Orchid mantis on blossom
 Orion nebula star nursery
@@ -142,6 +147,7 @@ Plesiosaur in ancient sea
 Pollen grains under microscope
 Porcelain doll collection
 Porcini in pine needles
+Precision CNC machine
 Prehistoric rock shelter excavation
 Provence lavender garden with stone cottage
 Pterosaurs above ancient coast
@@ -151,6 +157,7 @@ Pumpkin harvest field
 Radiolaria microscopic shells
 Rice terraces during harvest
 Robotic arm assembling circuit boards
+Robotic underwater research vehicle
 Roman mosaic being uncovered
 Rose attar glass vials
 Rotifer in pond water
@@ -167,11 +174,14 @@ Scale model lunar colony
 Scale model medieval harbor
 Scottish tartan ceremonial outfit on mannequin
 Scrabble style letter tiles without readable words
+Server racks with fiber optic cables
 Shipyard dry dock
+Silk fabric bolts in jewel colors
 Smilodon in grassland
 Snowflake microscopic crystal
 Snowy owl on frosted branch
 Soap film interference patterns
+Solar panel testing laboratory
 Solar prominence above sun limb
 Space rover prototype workshop
 Spring cherry blossoms beside a river

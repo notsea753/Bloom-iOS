@@ -18,7 +18,7 @@ const en=language==='en';
 const word=(tr,english)=>en?english:tr;
 document.documentElement.lang=language;
 
-const AVAILABLE_MEMORIES=150;
+const AVAILABLE_MEMORIES=2034;
 const DEV_UNLIMITED_HELP=true;
 const SETTINGS_KEY='bloom.v2.settings';
 const KEY='bloom.v7.level';

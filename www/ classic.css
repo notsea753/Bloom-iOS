@@ -1,9 +1,0 @@
-.classic-board{width:min(100%,440px,calc(48dvh * .75));aspect-ratio:3/4;overflow:hidden;background:#e5f3f9;outline:4px solid white;}
-.classic-fixed{position:absolute;pointer-events:none;}
-.classic-panel{max-width:440px;margin:14px auto 0;background:#fff5df;border:3px solid white;border-radius:18px;padding:8px;box-shadow:0 4px #d9bc8d;}
-.classic-count{text-align:center;font-weight:900;font-size:14px;}
-.classic-tray{display:flex;gap:8px;overflow-x:auto;min-height:90px;align-items:center;padding:8px;touch-action:pan-x;}
-.classic-loose{flex:none;width:78px;height:90px;object-fit:contain;touch-action:none;cursor:grab;filter:drop-shadow(0 2px 2px #21436b55);}
-.classic-controls{display:flex;justify-content:space-between;}.classic-controls .icon-button{height:32px;width:44px;font-size:24px;}
-.classic-ghost{position:fixed;z-index:1000;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 4px #21436b66);}
-#game:has(.classic-board) .game-actions{margin-top:12px;}

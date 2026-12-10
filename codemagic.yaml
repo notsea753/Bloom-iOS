@@ -21,11 +21,8 @@ workflows:
         script: |
           set -e
           test -f www/bloom-alpha30-68-game.html
-          cp www/bloom-alpha30-68.html www/index.html
-          # Keep historical builds and review images in Git, not in the app.
-          find www -maxdepth 1 -type f -name 'bloom-alpha*.html' ! -name 'bloom-alpha30-68.html' ! -name 'bloom-alpha30-68-game.html' -delete
-          rm -rf www/image-review
-          rm -f 'www/ classic.css' 'www/ classic.js'
+          python3 scripts/prepare-ios-release.py
+          test -f www-release/index.html
       - name: Create iOS application
         script: |
           set -e
@@ -148,11 +145,8 @@ workflows:
         script: |
           set -e
           test -f www/bloom-alpha30-68-game.html
-          cp www/bloom-alpha30-68.html www/index.html
-          # Keep historical builds and review images in Git, not in the app.
-          find www -maxdepth 1 -type f -name 'bloom-alpha*.html' ! -name 'bloom-alpha30-68.html' ! -name 'bloom-alpha30-68-game.html' -delete
-          rm -rf www/image-review
-          rm -f 'www/ classic.css' 'www/ classic.js'
+          python3 scripts/prepare-ios-release.py
+          test -f www-release/index.html
       - name: Create Android application
         script: |
           set -e

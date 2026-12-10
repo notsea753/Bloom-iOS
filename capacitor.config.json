@@ -1,7 +1,7 @@
 {
   "appId": "com.gncsmn.bloom",
   "appName": "BLOOM",
-  "webDir": "www",
+  "webDir": "www-release",
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#BCE7FA",

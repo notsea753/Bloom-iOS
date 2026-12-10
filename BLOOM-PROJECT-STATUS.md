@@ -22,3 +22,5 @@
 - Codemagic www-release hatası aa8de46 commit ile mevcut prepare-ios-release.py çağrılarak düzeltildi; kullanıcı build yeşil bildirdi. Cihaz ekranında seviye 42 buz teması görüldü. Seviye başlığı yukarı alındı, ortalandı ve koyu lacivert kalın yazı CSS ile uygulandı. Görsel doğrulama bekliyor.
 
 - Zafer ekranına hareketli konfeti, logo parlaması ve kart hareketi eklendi (ea8122c). Geçici QA yıldız kısayolu tek dokunuşla tamamlanabilir fotoğrafları ve yeni açılan setleri reklamsız çözer; yayın öncesi normal yıldız davranışı geri getirilmeli. Cihaz testi bekliyor.
+
+- Yeni kutlama logosu www/ice-victory-logo.PNG (büyük harf uzantı) yüklendi, zafer ekranına animasyonlu görsel olarak bağlandı ve prepare-ios-release.py paket listesine eklendi. Commit 3276218; cihaz görünümü henüz doğrulanmadı.

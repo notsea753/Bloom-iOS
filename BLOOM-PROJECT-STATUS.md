@@ -1,0 +1,14 @@
+# BLOOM — proje devam kaydı
+
+- Repo: notsea753/Bloom-iOS
+- Çalışma dalı: bloom-12-test. main üzerinde işlem yapma.
+- Kullanıcının son referans sürümü: ALPHA 30.68.
+- Doğru Safari giriş dosyası: www/bloom-alpha30-68.html; iframe: www/bloom-alpha30-68-game.html. İkisi de GitHub'da doğrulandı. www/index.html eski sürümdür; güncel oyun olarak kullanma.
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html (dosya doğrulandı, cihaz testi bekliyor).
+- GitHub Pages bloom-12-test / root üzerinden aktif (kullanıcı ekran görüntüsü).
+- 2034 sıralı puzzle görseli www/assets/bloom10 altında mevcut. Eski app.js ve index.html 150'den 2034'e güncellendi; bu değişikliklerin ALPHA 30.68'e uygulanmış olduğu varsayılmamalı. Doğru oyun dosyasını incele.
+- Yeni ikon doğru dala yüklendi; iOS build entegrasyonu doğrulanmadı.
+- image-review arşivini silme; paket dışında tutma planı henüz uygulanmadı.
+- TestFlight/Codemagic yeni build ve gerçek cihaz testi henüz doğrulanmadı.
+- Kullanıcı terminal komutu veya rutin onay istemiyor; mümkün olan işleri doğrudan GitHub üzerinden yap. Önce doğru sürümü doğrula. Her çalışma sonunda bu dosyayı güncelle.
+- Öncelik: ALPHA 30.68 Safari testi, ardından doğru sürümün ikon/görsel entegrasyonu ve TestFlight.

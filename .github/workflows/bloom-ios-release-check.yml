@@ -1,0 +1,23 @@
+name: BLOOM iOS Release Check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bloom-12-test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage and validate Alpha 30.68
+        run: python3 scripts/prepare-ios-release.py
+      - name: Upload clean web package
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloom-alpha30-68-web-release
+          path: www-release/
+          retention-days: 7

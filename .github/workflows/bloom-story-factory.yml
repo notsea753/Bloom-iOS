@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       count:
-        description: Pilot image count (1-10)
+        description: Scene count (1-10; two candidates each)
         required: true
         default: '1'
       start:
-        description: First scene (1-10)
+        description: First scene (1-150)
         required: true
         default: '1'
 permissions:
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install fal-client pillow requests
-      - name: Generate pilot
+      - name: Generate review candidates
         env:
           FAL_KEY: ${{ secrets.FAL_KEY }}
           COUNT: ${{ inputs.count }}
@@ -38,39 +38,31 @@ jobs:
           import fal_client, requests
           from PIL import Image, ImageOps
           start,n=int(os.environ['START']),int(os.environ['COUNT'])
-          assert 1<=start<=10 and 1<=n<=11-start
+          assert 1<=start<=150 and 1<=n<=10 and start+n<=151
           assert os.environ['FAL_KEY'], 'Missing FAL_KEY'
           refs=[pathlib.Path('story-references/atmosphere.jpeg'),pathlib.Path('story-references/sophia.jpeg')]
           for p in refs:
               assert p.is_file(), f'Missing reference: {p}'
               with Image.open(p) as im: im.verify()
           urls=[fal_client.upload_file(str(p)) for p in refs]
-          scenes=[
-              "A winter railway carriage at blue hour, viewed from inside across a table with a red scarf, brass lamp and a steaming cup. Elderly Sophia stands on the LEFT in profile, touching the tall rectangular frost-covered train window. Beyond the glass, a remembered summer meadow with a moving vintage bicycle and her 25-year-old self laughing; her translucent youthful face is woven into sunlit birch leaves and reflections on the glass. Cool indigo present versus luminous emerald and amber memory. No arch, no coast, no stone ledge, no seated woman.",
-              "From inside a rustic childhood home, elderly Sophia opens a wooden window onto a spring orchard where her seven-year-old self plays among blossoms; her childhood portrait subtly emerges from branches and sunlight.",
-              "An antique mirror in a warm sewing room reveals Sophia as a child embracing her mother, their memory blending into embroidered fabric and a sunlit garden.",
-              "Elderly Sophia beside a clear mountain lake sees her ten-year-old self in the water, the child's face merging with reflected clouds, reeds and colorful paper boats.",
-              "A flowering garden gate reveals teenage Sophia and her childhood friend cycling down a country lane, with a translucent youthful portrait woven into the flowers.",
-              "Inside a vintage train carriage, elderly Sophia watches her sixteen-year-old self through the window, her face blending into passing fields, mountains and morning light.",
-              "At the mouth of a turquoise sea cave, elderly Sophia remembers her twenty-year-old self running barefoot along a beach; her face emerges from sea spray and sunlight.",
-              "A rain-covered cafe window reflects elderly Sophia while her younger self meets her first love inside a luminous remembered street scene; reflections and portraits merge with rain.",
-              "An empty ornate ballroom doorway reveals young Sophia dancing with her partner, their memory merging with chandeliers, velvet curtains and golden light.",
-              "In an attic, elderly Sophia holds an antique photograph whose inner world expands into a remembered summer garden, young Sophia's face blending with roses and distant figures."
-          ]
+          scenes=[{"age":5,"event":"first garden seed"},{"age":5,"event":"mother braiding hair"},{"age":6,"event":"father repairing a wooden toy"},{"age":6,"event":"first school morning"},{"age":7,"event":"rain puddles in red boots"},{"age":7,"event":"birthday candle"},{"age":8,"event":"lost tooth under pillow"},{"age":8,"event":"orchard picnic"},{"age":9,"event":"first snowman"},{"age":9,"event":"bedtime story"},{"age":10,"event":"learning to swim"},{"age":10,"event":"paper boat race"},{"age":11,"event":"library discovery"},{"age":11,"event":"painting a bird"},{"age":11,"event":"first bicycle lesson"},{"age":12,"event":"school theater"},{"age":12,"event":"collecting shells"},{"age":12,"event":"planting a tree"},{"age":13,"event":"stargazing with father"},{"age":13,"event":"farewell to primary school"},{"age":14,"event":"first diary"},{"age":14,"event":"school friendship"},{"age":15,"event":"learning piano"},{"age":15,"event":"summer camp"},{"age":15,"event":"first solo train ride"},{"age":16,"event":"photography hobby"},{"age":16,"event":"school dance"},{"age":16,"event":"exam preparation"},{"age":17,"event":"graduation rehearsal"},{"age":17,"event":"leaving childhood home"},{"age":18,"event":"university arrival"},{"age":18,"event":"tiny rented room"},{"age":19,"event":"first art class"},{"age":19,"event":"city market"},{"age":19,"event":"mountain hike"},{"age":20,"event":"first paid job"},{"age":20,"event":"museum visit"},{"age":20,"event":"solo seaside holiday"},{"age":21,"event":"letter home"},{"age":21,"event":"graduation"},{"age":22,"event":"meeting future partner at bookshop"},{"age":22,"event":"first shared coffee"},{"age":23,"event":"walk in rain"},{"age":23,"event":"first dance together"},{"age":23,"event":"picnic by river"},{"age":24,"event":"exchange of letters"},{"age":24,"event":"meeting families"},{"age":24,"event":"shared summer bicycle ride"},{"age":25,"event":"proposal in garden"},{"age":25,"event":"wedding"},{"age":26,"event":"moving into first apartment"},{"age":26,"event":"painting walls together"},{"age":27,"event":"cooking first dinner"},{"age":27,"event":"saving coins for travel"},{"age":28,"event":"planting balcony flowers"},{"age":28,"event":"first anniversary"},{"age":29,"event":"road trip"},{"age":29,"event":"building a bookshelf"},{"age":30,"event":"adopting a dog"},{"age":30,"event":"choosing a family home"},{"age":31,"event":"expecting a child"},{"age":31,"event":"preparing nursery"},{"age":32,"event":"holding newborn"},{"age":32,"event":"first family walk"},{"age":33,"event":"child's first steps"},{"age":33,"event":"birthday cake"},{"age":34,"event":"family beach holiday"},{"age":34,"event":"reading bedtime story"},{"age":35,"event":"first school day as mother"},{"age":35,"event":"family garden harvest"},{"age":36,"event":"family camping"},{"age":37,"event":"teaching child bicycle"},{"age":37,"event":"hosting friends"},{"age":38,"event":"career milestone"},{"age":39,"event":"family music evening"},{"age":39,"event":"holiday baking"},{"age":40,"event":"child's school performance"},{"age":41,"event":"renewing wedding vows"},{"age":41,"event":"family mountain trip"},{"age":42,"event":"quiet anniversary breakfast"},{"age":43,"event":"child leaving for university"},{"age":44,"event":"empty bedroom"},{"age":44,"event":"changing career"},{"age":45,"event":"moving house"},{"age":45,"event":"caring for aging mother"},{"age":46,"event":"partner recovering from illness"},{"age":46,"event":"reconnecting with old friend"},{"age":47,"event":"storm damaged garden"},{"age":47,"event":"replanting garden"},{"age":48,"event":"finding peace on a walk"},{"age":49,"event":"mother's empty sewing chair"},{"age":50,"event":"father's old watch"},{"age":50,"event":"sorting family photographs"},{"age":51,"event":"partner's empty coat hook"},{"age":52,"event":"quiet solitary breakfast"},{"age":52,"event":"receiving letter from child"},{"age":53,"event":"visiting family grave with flowers"},{"age":54,"event":"first holiday alone"},{"age":54,"event":"friend bringing soup"},{"age":55,"event":"lighting a candle of remembrance"},{"age":56,"event":"joining pottery class"},{"age":56,"event":"first solo holiday after loss"},{"age":57,"event":"volunteering at library"},{"age":57,"event":"learning watercolor"},{"age":58,"event":"walking shelter dog"},{"age":58,"event":"new friendship"},{"age":59,"event":"planting community garden"},{"age":59,"event":"hosting family dinner"},{"age":60,"event":"returning to piano"},{"age":60,"event":"finishing a painting"},{"age":61,"event":"meeting grandchild"},{"age":61,"event":"teaching grandchild to plant seeds"},{"age":62,"event":"family picnic"},{"age":62,"event":"learning to use camera again"},{"age":63,"event":"visiting childhood town"},{"age":63,"event":"revisiting old school"},{"age":64,"event":"walking a forest trail"},{"age":64,"event":"sharing family recipes"},{"age":65,"event":"writing memoir"},{"age":65,"event":"exhibiting paintings"},{"age":66,"event":"retirement celebration"},{"age":66,"event":"slow morning garden"},{"age":67,"event":"repairing family quilt"},{"age":67,"event":"train journey through mountains"},{"age":68,"event":"reunion with school friend"},{"age":68,"event":"reading letters to grandchild"},{"age":69,"event":"watching family wedding"},{"age":69,"event":"collecting autumn leaves"},{"age":70,"event":"quiet seaside sunrise"},{"age":70,"event":"planting memorial tree"},{"age":71,"event":"returning to first apartment street"},{"age":71,"event":"opening childhood diary"},{"age":72,"event":"revisiting wedding garden"},{"age":72,"event":"forgiving an old disagreement through a letter"},{"age":73,"event":"sharing treasured heirloom"},{"age":73,"event":"looking at family portraits"},{"age":74,"event":"watching grandchild graduate"},{"age":74,"event":"walking with family"},{"age":75,"event":"organizing memory box"},{"age":75,"event":"closing an old chapter"},{"age":76,"event":"morning tea with family"},{"age":76,"event":"giving away favorite books"},{"age":77,"event":"teaching a final family recipe"},{"age":77,"event":"watching spring blossoms"},{"age":78,"event":"painting a garden from memory"},{"age":78,"event":"family reunion under tree"},{"age":79,"event":"passing on seed collection"},{"age":79,"event":"watching sunset with grandchild"},{"age":80,"event":"opening a window to spring"},{"age":80,"event":"elderly Sophia in a blooming garden embracing the present"}]
           master="Create one new original portrait 3:4 cinematic fine-art photograph. Use reference 1 ONLY for the abstract technique of environmental double exposure; use reference 2 ONLY for Sophia's facial identity at age 25 and 75. Invent a completely new photograph from scratch, not a variation or edit of either reference composition. Do not reproduce their architecture, landscape, pose, framing, camera angle, wardrobe or palette. No stone arches, coastal cliffs or seated woman on a stone ledge. The scene description takes precedence over all visual reference content. Preserve her recognizable features with realistic age changes. Two times coexist within a seamless composition: present-day elderly Sophia and a vivid memory, framed by a natural or architectural opening. Blend memory portraits organically with landscapes, light, plants, reflections or mist, never a pasted face or split screen. Vary framing, pose, viewpoint, palette and scale. Photorealistic magical realism, rich organic detail, distinct visual information in all four quadrants for a mobile puzzle, no text, logos, watermarks or digital borders. A small golden butterfly may appear subtly where natural. The output must be visibly different from both input images even at thumbnail size. "
+          master+=" Show exactly one present-day elderly Sophia and exactly one remembered Sophia at the specified age, never a second portrait or duplicate reflection of either. If the memory uses an environmental portrait, that portrait is the only remembered Sophia; otherwise show her as a single person inside the memory, without any additional face in nature. For late-life scenes distinguish present narrator (age 82) from remembered age. Keep chronology and age-appropriate appearance. "
           out=pathlib.Path('www/story-review')/os.environ['GITHUB_RUN_ID']
           out.mkdir(parents=True,exist_ok=True)
           cards=[]
           try:
               for i in range(start,start+n):
-                  prompt=master+scenes[i-1]
-                  result=fal_client.subscribe('fal-ai/nano-banana-pro/edit',arguments={'prompt':prompt,'image_urls':urls,'num_images':1,'aspect_ratio':'3:4','resolution':'2K','output_format':'webp'})
-                  r=requests.get(result['images'][0]['url'],timeout=120)
-                  r.raise_for_status()
-                  name=f'story_{i:03}.webp'
-                  im=ImageOps.fit(Image.open(io.BytesIO(r.content)).convert('RGB'),(768,1024))
-                  im.save(out/name,'WEBP',quality=90)
-                  cards.append(f'<figure><img src="{name}"><figcaption>{i:03} — {html.escape(scenes[i-1])}</figcaption></figure>')
+                  scene=scenes[i-1]
+                  for variant, direction in [('A','Use an intimate eye-level composition with a physical frame appropriate to the event, and a single remembered Sophia as a person within the memory.'),('B','Use a distinctly different camera angle, framing device and palette, with one environmental double-exposure portrait of remembered Sophia instead of a second person. Convey the event through surrounding objects and landscape.')]:
+                      prompt=master+f" Remembered Sophia age {scene['age']}. Story event: {scene['event']}. "+direction
+                      result=fal_client.subscribe('fal-ai/nano-banana-pro/edit',arguments={'prompt':prompt,'image_urls':urls,'num_images':1,'aspect_ratio':'3:4','resolution':'2K','output_format':'webp'})
+                      r=requests.get(result['images'][0]['url'],timeout=120)
+                      r.raise_for_status()
+                      name=f'story_{i:03}_{variant}.webp'
+                      im=ImageOps.fit(Image.open(io.BytesIO(r.content)).convert('RGB'),(768,1024))
+                      im.save(out/name,'WEBP',quality=90)
+                      cards.append(f'<figure><img src="{name}"><figcaption>{i:03} {variant} — age {scene["age"]} — {html.escape(scene["event"])}</figcaption></figure>')
           finally:
               (out/'index.html').write_text('<meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{background:#171717;color:white;font:16px system-ui}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0}img{width:100%}</style><h1>BLOOM Story Factory</h1><main>'+''.join(cards)+'</main>',encoding='utf-8')
           PY
@@ -81,7 +73,7 @@ jobs:
             git config user.name "bloom-story-factory[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add "www/story-review/$GITHUB_RUN_ID"
-            git commit -m "BLOOM: story pilot review"
+            git commit -m "BLOOM: story candidate review"
             git pull --rebase origin bloom-12-test
             git push origin HEAD:bloom-12-test
           fi

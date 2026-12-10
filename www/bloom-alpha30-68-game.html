@@ -923,7 +923,12 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 #victory16:not([hidden]) .iceVictoryLogo{animation:bloomLogoGlow 2.8s ease-in-out infinite}
 @keyframes bloomLogoGlow{0%,100%{text-shadow:0 0 8px #70e9df66}50%{text-shadow:0 0 18px #aafff5,0 0 28px #70e9df88}}
 @media(prefers-reduced-motion:reduce){#victory16 .bloom-celebration{display:none}#victory16 .v16fan,#victory16 .iceVictoryLogo{animation:none!important}}
-</style><style>#victory16 .iceVictoryLogo{width:100%;display:flex;justify-content:center;align-items:center}#victory16 .iceVictoryLogo img{display:block;width:min(62%,260px);height:clamp(36px,8dvh,72px);object-fit:contain;animation:bloomImageGlow 2.8s ease-in-out infinite}@keyframes bloomImageGlow{0%,100%{filter:drop-shadow(0 0 3px #70e9df44)}50%{filter:drop-shadow(0 0 9px #aafff599)}}@media(prefers-reduced-motion:reduce){#victory16 .iceVictoryLogo img{animation:none}}</style></head>
+</style><style>#victory16 .iceVictoryLogo{width:100%;display:flex;justify-content:center;align-items:center}#victory16 .iceVictoryLogo img{display:block;width:min(62%,260px);height:clamp(36px,8dvh,72px);object-fit:contain;animation:bloomImageGlow 2.8s ease-in-out infinite}@keyframes bloomImageGlow{0%,100%{filter:drop-shadow(0 0 3px #70e9df44)}50%{filter:drop-shadow(0 0 9px #aafff599)}}@media(prefers-reduced-motion:reduce){#victory16 .iceVictoryLogo img{animation:none}}</style><style>
+/* Matte turquoise deck artwork: preserve hue and card geometry. */
+#game #decks .deck{background-image:linear-gradient(#163c5055,#163c5055),url('ice-deck.webp')!important;border-color:#579b9c!important;box-shadow:0 2px 0 #32636e!important}
+#game #decks .deck.empty{box-shadow:none!important}
+.flight .back{background-image:linear-gradient(#163c5055,#163c5055),url('ice-deck.webp')!important;border-color:#579b9c!important;box-shadow:inset 0 0 0 1px #32636e!important}
+</style></head>
 
 <body>
 <section id="home17" hidden aria-label="Ana menü"><div class="royal263frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main><div class="home17ornament">✦ ─── ✿ ─── ✦</div><h1>BLOOM</h1><div class="home17fan"><div class="home17card" style="--angle:-22deg">✿</div><div class="home17card" style="--angle:22deg">✿</div><div class="home17card" style="--angle:0deg">✿</div></div><button id="home17Play" aria-label="Oyna">Oyna<small>Seviye 1</small></button><button id="home17Settings" aria-label="Ayarlar">⚙ Ayarlar</button><div class="home17version">BLOOM 12.0 · ALPHA 30.68</div></main></section>

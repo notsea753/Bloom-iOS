@@ -12,3 +12,9 @@
 - TestFlight/Codemagic yeni build ve gerçek cihaz testi henüz doğrulanmadı.
 - Kullanıcı terminal komutu veya rutin onay istemiyor; mümkün olan işleri doğrudan GitHub üzerinden yap. Önce doğru sürümü doğrula. Her çalışma sonunda bu dosyayı güncelle.
 - Öncelik: ALPHA 30.68 Safari testi, ardından doğru sürümün ikon/görsel entegrasyonu ve TestFlight.
+
+## Son güncelleme
+- ALPHA 30.68 oyun dosyasında ARCHIVE_COUNT=2034 doğrulandı.
+- BLOOM-AppIcon.png ve icon-1024.png aynı yeni görsel. Codemagic iOS ikon adımı 1024x1024 opak PNG üretecek şekilde güncellendi.
+- Codemagic iOS ve Android iş akışları eski 30.22 yerine 30.68 seçiyor; eski alpha HTML, image-review ve boşluklu iki classic dosyası yalnızca build çalışma kopyasından çıkarılıyor. Git arşivi korunuyor.
+- Commit 283092ce464cd037ef0882f0d232f3be17cb2347. Build henüz çalıştırılmadı. Codemagic bloom-ios-test / bloom-12-test başlatılmalı. TestFlight yükleme ve cihaz testi bekliyor.

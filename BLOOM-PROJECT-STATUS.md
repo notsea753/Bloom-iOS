@@ -18,3 +18,5 @@
 - BLOOM-AppIcon.png ve icon-1024.png aynı yeni görsel. Codemagic iOS ikon adımı 1024x1024 opak PNG üretecek şekilde güncellendi.
 - Codemagic iOS ve Android iş akışları eski 30.22 yerine 30.68 seçiyor; eski alpha HTML, image-review ve boşluklu iki classic dosyası yalnızca build çalışma kopyasından çıkarılıyor. Git arşivi korunuyor.
 - Commit 283092ce464cd037ef0882f0d232f3be17cb2347. Build henüz çalıştırılmadı. Codemagic bloom-ios-test / bloom-12-test başlatılmalı. TestFlight yükleme ve cihaz testi bekliyor.
+
+- Codemagic www-release hatası aa8de46 commit ile mevcut prepare-ios-release.py çağrılarak düzeltildi; kullanıcı build yeşil bildirdi. Cihaz ekranında seviye 42 buz teması görüldü. Seviye başlığı yukarı alındı, ortalandı ve koyu lacivert kalın yazı CSS ile uygulandı. Görsel doğrulama bekliyor.

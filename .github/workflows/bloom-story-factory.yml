@@ -1,0 +1,87 @@
+name: BLOOM Story Factory
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: Pilot image count (1-10)
+        required: true
+        default: '1'
+      start:
+        description: First scene (1-10)
+        required: true
+        default: '1'
+permissions:
+  contents: write
+concurrency:
+  group: bloom-story-factory
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bloom-12-test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install fal-client pillow requests
+      - name: Generate pilot
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          COUNT: ${{ inputs.count }}
+          START: ${{ inputs.start }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, io, html
+          import fal_client, requests
+          from PIL import Image, ImageOps
+          start,n=int(os.environ['START']),int(os.environ['COUNT'])
+          assert 1<=start<=10 and 1<=n<=11-start
+          assert os.environ['FAL_KEY'], 'Missing FAL_KEY'
+          refs=[pathlib.Path('story-references/atmosphere.jpeg'),pathlib.Path('story-references/sophia.jpeg')]
+          for p in refs:
+              assert p.is_file(), f'Missing reference: {p}'
+              with Image.open(p) as im: im.verify()
+          urls=[fal_client.upload_file(str(p)) for p in refs]
+          scenes=[
+              "Ancient ivy arch at dusk, elderly Sophia on a ledge sees her 25-year-old face dissolving into a coastal sunset and flowering trees.",
+              "From inside a rustic childhood home, elderly Sophia opens a wooden window onto a spring orchard where her seven-year-old self plays among blossoms; her childhood portrait subtly emerges from branches and sunlight.",
+              "An antique mirror in a warm sewing room reveals Sophia as a child embracing her mother, their memory blending into embroidered fabric and a sunlit garden.",
+              "Elderly Sophia beside a clear mountain lake sees her ten-year-old self in the water, the child's face merging with reflected clouds, reeds and colorful paper boats.",
+              "A flowering garden gate reveals teenage Sophia and her childhood friend cycling down a country lane, with a translucent youthful portrait woven into the flowers.",
+              "Inside a vintage train carriage, elderly Sophia watches her sixteen-year-old self through the window, her face blending into passing fields, mountains and morning light.",
+              "At the mouth of a turquoise sea cave, elderly Sophia remembers her twenty-year-old self running barefoot along a beach; her face emerges from sea spray and sunlight.",
+              "A rain-covered cafe window reflects elderly Sophia while her younger self meets her first love inside a luminous remembered street scene; reflections and portraits merge with rain.",
+              "An empty ornate ballroom doorway reveals young Sophia dancing with her partner, their memory merging with chandeliers, velvet curtains and golden light.",
+              "In an attic, elderly Sophia holds an antique photograph whose inner world expands into a remembered summer garden, young Sophia's face blending with roses and distant figures."
+          ]
+          master="Create one new original portrait 3:4 cinematic fine-art photograph. Reference 1 defines subtle environmental double exposure and atmospheric depth; reference 2 defines Sophia's facial identity at age 25 and 75. Preserve her recognizable features with realistic age changes. Two times coexist within a seamless composition: present-day elderly Sophia and a vivid memory, framed by a natural or architectural opening. Blend memory portraits organically with landscapes, light, plants, reflections or mist, never a pasted face or split screen. Vary framing, pose, viewpoint, palette and scale. Photorealistic magical realism, rich organic detail, distinct visual information in all four quadrants for a mobile puzzle, no text, logos, watermarks or digital borders. A small golden butterfly may appear subtly where natural. "
+          out=pathlib.Path('www/story-review')/os.environ['GITHUB_RUN_ID']
+          out.mkdir(parents=True,exist_ok=True)
+          cards=[]
+          try:
+              for i in range(start,start+n):
+                  prompt=master+scenes[i-1]
+                  result=fal_client.subscribe('fal-ai/nano-banana-pro/edit',arguments={'prompt':prompt,'image_urls':urls,'num_images':1,'aspect_ratio':'3:4','resolution':'2K','output_format':'webp'})
+                  r=requests.get(result['images'][0]['url'],timeout=120)
+                  r.raise_for_status()
+                  name=f'story_{i:03}.webp'
+                  im=ImageOps.fit(Image.open(io.BytesIO(r.content)).convert('RGB'),(768,1024))
+                  im.save(out/name,'WEBP',quality=90)
+                  cards.append(f'<figure><img src="{name}"><figcaption>{i:03} — {html.escape(scenes[i-1])}</figcaption></figure>')
+          finally:
+              (out/'index.html').write_text('<meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{background:#171717;color:white;font:16px system-ui}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0}img{width:100%}</style><h1>BLOOM Story Factory</h1><main>'+''.join(cards)+'</main>',encoding='utf-8')
+          PY
+      - name: Save review gallery
+        if: always()
+        run: |
+          if [ -d "www/story-review/$GITHUB_RUN_ID" ]; then
+            git config user.name "bloom-story-factory[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "www/story-review/$GITHUB_RUN_ID"
+            git commit -m "BLOOM: story pilot review"
+            git pull --rebase origin bloom-12-test
+            git push origin HEAD:bloom-12-test
+          fi

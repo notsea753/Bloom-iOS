@@ -20,3 +20,5 @@
 - Commit 283092ce464cd037ef0882f0d232f3be17cb2347. Build henüz çalıştırılmadı. Codemagic bloom-ios-test / bloom-12-test başlatılmalı. TestFlight yükleme ve cihaz testi bekliyor.
 
 - Codemagic www-release hatası aa8de46 commit ile mevcut prepare-ios-release.py çağrılarak düzeltildi; kullanıcı build yeşil bildirdi. Cihaz ekranında seviye 42 buz teması görüldü. Seviye başlığı yukarı alındı, ortalandı ve koyu lacivert kalın yazı CSS ile uygulandı. Görsel doğrulama bekliyor.
+
+- Zafer ekranına hareketli konfeti, logo parlaması ve kart hareketi eklendi (ea8122c). Geçici QA yıldız kısayolu tek dokunuşla tamamlanabilir fotoğrafları ve yeni açılan setleri reklamsız çözer; yayın öncesi normal yıldız davranışı geri getirilmeli. Cihaz testi bekliyor.

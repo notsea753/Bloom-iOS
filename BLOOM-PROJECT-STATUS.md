@@ -24,3 +24,5 @@
 - Zafer ekranına hareketli konfeti, logo parlaması ve kart hareketi eklendi (ea8122c). Geçici QA yıldız kısayolu tek dokunuşla tamamlanabilir fotoğrafları ve yeni açılan setleri reklamsız çözer; yayın öncesi normal yıldız davranışı geri getirilmeli. Cihaz testi bekliyor.
 
 - Yeni kutlama logosu www/ice-victory-logo.PNG (büyük harf uzantı) yüklendi, zafer ekranına animasyonlu görsel olarak bağlandı ve prepare-ios-release.py paket listesine eklendi. Commit 3276218; cihaz görünümü henüz doğrulanmadı.
+
+- 11.12.2026 devam kontrolü: bloom-12-test HEAD 3e3df3b üzerinden proje kaydı okundu; güncel oyun HTML dosyasında ice-victory-logo.PNG referansı ve ARCHIVE_COUNT=2034 yeniden doğrulandı. 3276218 paket listesi değişikliği kontrol edildi. Yeni cihaz testi/build sonucu alınmadı; oyun kodu değiştirilmedi.

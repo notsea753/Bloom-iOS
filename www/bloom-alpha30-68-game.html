@@ -2325,31 +2325,26 @@ async function start(){
   let pending=false;
   button.addEventListener('click',async function(){
     if(pending||busy||drag||!modal.hidden)return;
-    if(!plan()){status.textContent='Tahtada birleştirilebilecek uygun parçalar yok.';return;}
     pending=true;
     try{
-      if(!await requestAd24('Yıldız'))return;
-      if(busy||drag||!modal.hidden)return;
-      const next=plan();
-      if(!next)return;
       setBusy(true);
-      try{
+      // Temporary QA shortcut: solve complete visible sets, including refills.
+      for(let step=0;step<TOTAL*4 && done<TOTAL;step++){
+        const next=plan();
+        if(!next || next.count!==4){status.textContent='Test: tamamlanabilir fotoğraf kalmadı.';break;}
+        const before=done;
         a=next.b;
-        render(350);
-        await wait(390);
-        if(next.count===4){
-          combo=0;
-          await removeCompleted(next.targets);
-          await processBoard();
-          await resolve();
-        }else{
-          updateBorders();
-          await resolve();
-          if(done!==TOTAL)status.textContent='Tahtadaki parçalar birleştirildi.';
-        }
-      }finally{setBusy(false);}
+        render(120);
+        await wait(150);
+        combo=0;
+        await removeCompleted(next.targets);
+        await processBoard();
+        await resolve();
+        if(done<=before)break;
+        if(done<TOTAL)setBusy(true);
+      }
     }catch(error){status.textContent='Tamamlama hatası: '+error.message;}
-    finally{pending=false;}
+    finally{pending=false;setBusy(false);}
   });
   const observer=new MutationObserver(sync);
   observer.observe(restart,{attributes:true,attributeFilter:['disabled']});

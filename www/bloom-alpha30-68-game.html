@@ -913,6 +913,16 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 #royalHeader .bloom-level-display .level-label,#royalHeader .bloom-level-display .level-number{font-family:Arial,Helvetica,sans-serif!important;font-weight:900!important;color:#102b40!important;-webkit-text-stroke:.45px #102b40!important;text-shadow:none!important;line-height:1!important;margin:0!important}
 #royalHeader .bloom-level-display .level-label{font-size:clamp(15px,4.2vw,24px)!important}
 #royalHeader .bloom-level-display .level-number{font-size:clamp(23px,6.5vw,36px)!important}
+</style><style>
+#victory16 .bloom-celebration{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+#victory16 .bloom-celebration i{position:absolute;left:var(--x);top:-8%;width:var(--w);height:var(--w);background:var(--c);border-radius:2px;opacity:0;animation:bloomConfetti var(--t) var(--d) linear infinite}
+#victory16 .bloom-celebration i:nth-child(3n){clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);border-radius:0}
+@keyframes bloomConfetti{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}10%{opacity:.85}75%{opacity:.65}100%{opacity:0;transform:translate3d(var(--drift),108vh,0) rotate(540deg)}}
+#victory16:not([hidden]) .v16fan{animation:bloomCelebrateFloat 3.6s 1.4s ease-in-out infinite}
+@keyframes bloomCelebrateFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#victory16:not([hidden]) .iceVictoryLogo{animation:bloomLogoGlow 2.8s ease-in-out infinite}
+@keyframes bloomLogoGlow{0%,100%{text-shadow:0 0 8px #70e9df66}50%{text-shadow:0 0 18px #aafff5,0 0 28px #70e9df88}}
+@media(prefers-reduced-motion:reduce){#victory16 .bloom-celebration{display:none}#victory16 .v16fan,#victory16 .iceVictoryLogo{animation:none!important}}
 </style></head>
 
 <body>
@@ -2348,7 +2358,7 @@ async function start(){
 })();
 </script>
 
-<section id="victory16" hidden aria-label="Bölüm tamamlandı">
+<section id="victory16" hidden aria-label="Bölüm tamamlandı"><div class="bloom-celebration" aria-hidden="true"><i style="--x:9%;--w:5px;--c:#8eece9;--t:4s;--d:0s;--drift:-18px"></i><i style="--x:46%;--w:7px;--c:#d9ffff;--t:4.7s;--d:0.19s;--drift:27px"></i><i style="--x:83%;--w:9px;--c:#3bb4cc;--t:5.4s;--d:0.38s;--drift:-36px"></i><i style="--x:20%;--w:11px;--c:#e1c58b;--t:6.1s;--d:0.5700000000000001s;--drift:45px"></i><i style="--x:57%;--w:13px;--c:#8eece9;--t:4s;--d:0.76s;--drift:-54px"></i><i style="--x:94%;--w:5px;--c:#d9ffff;--t:4.7s;--d:0.95s;--drift:63px"></i><i style="--x:31%;--w:7px;--c:#3bb4cc;--t:5.4s;--d:1.1400000000000001s;--drift:-18px"></i><i style="--x:68%;--w:9px;--c:#e1c58b;--t:6.1s;--d:1.33s;--drift:27px"></i><i style="--x:5%;--w:11px;--c:#8eece9;--t:4s;--d:1.52s;--drift:-36px"></i><i style="--x:42%;--w:13px;--c:#d9ffff;--t:4.7s;--d:1.71s;--drift:45px"></i><i style="--x:79%;--w:5px;--c:#3bb4cc;--t:5.4s;--d:1.9s;--drift:-54px"></i><i style="--x:16%;--w:7px;--c:#e1c58b;--t:6.1s;--d:2.09s;--drift:63px"></i><i style="--x:53%;--w:9px;--c:#8eece9;--t:4s;--d:2.2800000000000002s;--drift:-18px"></i><i style="--x:90%;--w:11px;--c:#d9ffff;--t:4.7s;--d:2.47s;--drift:27px"></i><i style="--x:27%;--w:13px;--c:#3bb4cc;--t:5.4s;--d:2.66s;--drift:-36px"></i><i style="--x:64%;--w:5px;--c:#e1c58b;--t:6.1s;--d:2.85s;--drift:45px"></i><i style="--x:1%;--w:7px;--c:#8eece9;--t:4s;--d:3.04s;--drift:-54px"></i><i style="--x:38%;--w:9px;--c:#d9ffff;--t:4.7s;--d:3.23s;--drift:63px"></i><i style="--x:75%;--w:11px;--c:#3bb4cc;--t:5.4s;--d:3.42s;--drift:-18px"></i><i style="--x:12%;--w:13px;--c:#e1c58b;--t:6.1s;--d:3.61s;--drift:27px"></i><i style="--x:49%;--w:5px;--c:#8eece9;--t:4s;--d:3.8s;--drift:-36px"></i><i style="--x:86%;--w:7px;--c:#d9ffff;--t:4.7s;--d:3.99s;--drift:45px"></i><i style="--x:23%;--w:9px;--c:#3bb4cc;--t:5.4s;--d:4.18s;--drift:-54px"></i><i style="--x:60%;--w:11px;--c:#e1c58b;--t:6.1s;--d:4.37s;--drift:63px"></i></div>
 <main>
 <div class="iceVictoryLogo">BLOOM</div><div class="v16fan"><div class="v16card" style="--angle:-28deg"></div><div class="v16card" style="--angle:28deg"></div><div class="v16card" style="--angle:-14deg"></div><div class="v16card" style="--angle:14deg"></div><div class="v16card" style="--angle:0deg"></div><div class="v16ribbon"><img src="ice-victory.webp" alt="Tebrikler!"></div></div>
 <div id="level19Victory" style="letter-spacing:2px">SEVİYE 1

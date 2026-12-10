@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Stage only BLOOM 30.68 runtime assets; leave development archive intact."""
+from pathlib import Path
+import shutil, re, subprocess
+root=Path(__file__).resolve().parent.parent
+src=root/'www'
+dst=root/'www-release'
+game=(src/'bloom-alpha30-68-game.html').read_text()
+wrapper=(src/'bloom-alpha30-68.html').read_text().replace('Anılar birleştiriliyor...','Oyun hazırlanıyor...')
+game=game.replace(',sophiaSrc(sophiaId(LEVEL))','')
+files=["logo_hd.webp","photo_stack.webp","play.webp","album.webp","bloom-bg262.webp","bloom-portrait262.webp","bloom-game270.webp","floral_blank.webp","back.webp","close.webp","floral.webp","locked.webp","music.webp","sound.webp","vibration.webp","on.webp","off.webp","plain_blank.webp","cover.webp","trophy.webp","next.webp","bloom-sophia226.webp","bloom-victory-sophia.webp","bloom-header-sophia.webp","bloom-game-frame.webp","ice-bg.webp","ice-header.webp","ice-settings.webp","ice-star.webp","ice-hint.webp","ice-deck.webp","ice-banner.webp","ice-victory-card.webp","ice-completed.webp","ice-stat.webp","ice-victory.webp","ice-time.webp","ice-moves.webp","loading-bg.webp","loading-bar-empty.webp","loading-bar-fill.webp","loading-logo.webp","loading-sophia.webp"]
+files += [f'assets/bloom10/bloom_{i:03}.webp' for i in range(1,2035)]
+files += [f'sophia_{i:02}.webp' for i in range(1,115)]
+files += [x+'.mp3' for x in ['Blooming Puzzle','Whimsical Puzzle Time','Whimsical Puzzle Time_2','Whimsical Puzzle Time_3','Whimsical Puzzle Time_4','Whimsical Puzzle Time_5']]
+missing=[x for x in files if not (src/x).is_file()]
+if missing: raise SystemExit('Missing runtime assets: '+', '.join(missing))
+for html in (game,wrapper):
+    for js in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',html,re.S|re.I):
+        subprocess.run(['node','--check','-'],input=js,text=True,check=True)
+if dst.exists(): shutil.rmtree(dst)
+dst.mkdir()
+for x in files:
+    p=dst/x
+    p.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(src/x,p)
+(dst/'index.html').write_text(wrapper)
+(dst/'bloom-alpha30-68-game.html').write_text(game)
+print('Release files:',sum(p.is_file() for p in dst.rglob('*')))
+print('Release bytes:',sum(p.stat().st_size for p in dst.rglob('*') if p.is_file()))

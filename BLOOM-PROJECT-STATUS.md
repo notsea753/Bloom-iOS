@@ -78,3 +78,5 @@ Safari test branch: uploaded 11 PNG assets verified; level label and dynamic dig
 - 11.12.2026: Kullanıcı 150 seviyenin tamamını sorunsuz tamamladığını bildirdi. Gerçek cihaz uçtan uca ilerleme testi başarılı (kullanıcı beyanı). Final ekranında 151'e geçişin engellendiği ayrıca teyit edilmeli. Görsel arşivi ilk 150 seviyede 24 tekrar içeriyor.
 
 - BLOOM MEMORY TEST 1: separate www/bloom-memory.html prototype, eight existing archive photos, 16 cards, four initial hints, consecutive four-piece match, wrong tap reduces hints to minimum one, gravity refill. Pages-only publication added; ALPHA 30.68 and native package unchanged. Device and deployment verification pending.
+
+- 11.12.2026 20:57 TRT: MEMORY TEST 1 HTML ve Pages workflow kopyalama adımı doğrulandı. b68cc687 commit için Pages run 48841758455 in_progress; canlı URL erişim kontrolü araç hatası nedeniyle sonuçsuz, Safari cihaz testi bekliyor. ALPHA 30.68 UI5, main ve görsel arşivi değiştirilmedi. Kullanıcı 150 seviyenin tamamını sorunsuz oynadığını teyit etti. Oyun kodu değiştirilmedi.

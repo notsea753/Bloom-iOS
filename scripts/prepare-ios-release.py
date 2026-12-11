@@ -12,6 +12,7 @@ files=["ice-victory-logo.PNG","logo_hd.webp","photo_stack.webp","play.webp","alb
 files += [f'assets/bloom10/bloom_{i:03}.webp' for i in range(1,2035)]
 files += [f'sophia_{i:02}.webp' for i in range(1,115)]
 files += [x+'.mp3' for x in ['Blooming Puzzle','Whimsical Puzzle Time','Whimsical Puzzle Time_2','Whimsical Puzzle Time_3','Whimsical Puzzle Time_4','Whimsical Puzzle Time_5']]
+files += ["level-label.PNG"] + [f"level-{i}.PNG" for i in range(10)]
 missing=[x for x in files if not (src/x).is_file()]
 if missing: raise SystemExit('Missing runtime assets: '+', '.join(missing))
 for html in (game,wrapper):

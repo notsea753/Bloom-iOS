@@ -928,6 +928,13 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 #game #decks .deck{background-image:linear-gradient(#163c5055,#163c5055),url('ice-deck.webp')!important;border-color:#579b9c!important;box-shadow:0 2px 0 #32636e!important}
 #game #decks .deck.empty{box-shadow:none!important}
 .flight .back{background-image:linear-gradient(#163c5055,#163c5055),url('ice-deck.webp')!important;border-color:#579b9c!important;box-shadow:inset 0 0 0 1px #32636e!important}
+</style><style>
+#royalHeader .toolbar > .bloom-level-display{top:50%!important;transform:translate(-50%,-50%)!important;height:100%;width:40%;box-sizing:border-box;padding:3px 0!important;gap:0!important}
+#royalHeader .bloom-level-display .level-label,#royalHeader .bloom-level-display .level-number{display:flex;align-items:center;justify-content:center;width:100%;min-height:0;line-height:0!important}
+#royalHeader .bloom-level-display .level-label{height:32%}
+#royalHeader .bloom-level-display .level-number{height:62%;gap:0}
+#royalHeader .bloom-level-display img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+#royalHeader .bloom-level-display .level-number img{min-width:0;flex:0 1 auto}
 </style></head>
 
 <body>
@@ -946,8 +953,8 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
     </div>
 
     <div class="bloom-level-display">
-      <div class="level-label">Seviye</div>
-      <div class="level-number">1</div>
+      <div class="level-label"><img src="level-label.PNG" alt="SEVİYE"></div>
+      <div class="level-number" aria-label="1"><img src="level-1.PNG" alt=""></div>
     </div>
 
     <div class="toolbar-right">
@@ -1047,7 +1054,7 @@ function mixedPhotoOrder(){
 }
 const PHOTO_ORDER=mixedPhotoOrder();
 const photoIdAt=i=>PHOTO_ORDER[(PHOTO_OFFSET+i)%PHOTO_COUNT];
-document.querySelector('.level-number').textContent=LEVEL;
+{const el=document.querySelector('.level-number');el.setAttribute('aria-label',String(LEVEL));el.replaceChildren(...String(LEVEL).split('').map(d=>{const img=new Image();img.src='level-'+d+'.PNG';img.alt='';return img;}));}
 document.querySelector('#home17Play small').textContent='Seviye '+LEVEL;
 const N=SIZE*SIZE;
 const TOTAL=plan[1];
@@ -1086,7 +1093,7 @@ let a=Array(N).fill(null);
 
 // Alpha 23: preserve the original photo sequence and deck membership.
 const DIFFICULTY=LEVEL<=5?'Kolay':LEVEL<=15?'Normal':LEVEL<=30?'Orta':LEVEL<=50?'Zor':'İleri';
-document.querySelector('.level-label').textContent='SEVİYE';
+// Level label is rendered by level-label.PNG.
 function initialDistribution(){
   const ids=Array.from({length:N},(_,i)=>i);
   if(LEVEL>30)return shuffle(ids);

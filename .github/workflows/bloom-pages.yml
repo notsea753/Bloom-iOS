@@ -24,7 +24,7 @@ jobs:
           python3 scripts/prepare-ios-release.py
           mkdir -p _site/www
           cp -a www-release/. _site/www/
-          cp www/bloom-alpha30-68.html www/bloom-alpha30-68-game.html _site/www/
+          cp www/bloom-alpha30-68.html www/bloom-alpha30-68-game.html www/bloom-memory.html _site/www/
           printf '<meta http-equiv="refresh" content="0; url=www/bloom-alpha30-68.html">' > _site/index.html
           du -sh _site
           test "$(du -sb _site | cut -f1)" -lt 1000000000

@@ -28,3 +28,5 @@
 - 11.12.2026 devam kontrolü: bloom-12-test HEAD 3e3df3b üzerinden proje kaydı okundu; güncel oyun HTML dosyasında ice-victory-logo.PNG referansı ve ARCHIVE_COUNT=2034 yeniden doğrulandı. 3276218 paket listesi değişikliği kontrol edildi. Yeni cihaz testi/build sonucu alınmadı; oyun kodu değiştirilmedi.
 
 - Seviye 55 cihaz ekranı geri bildirimi: üst desteler ve kapalı kart arkaları fazla parlak. ALPHA 30.68 CSS üzerinde turkuaz görsele %33 koyu mavi-turkuaz katman, mat kenar ve gölge uygulandı (fc082f5). Cihaz doğrulaması bekliyor. Tebrikler animasyonlarının görünmediği de bildirildi; Reduce Motion olası neden, henüz doğrulanmadı veya değiştirilmedi.
+
+- 11.12.2026: yatay ekran düzeni bozulduğu bildirildi. Codemagic iOS workflow içinde cap sync sonrasında Info.plist portrait-only (iPhone/iPad) ve UIRequiresFullScreen yapılandırması eklendi (4f178c0). Safari ve Android değiştirilmedi. Yeni iOS build ve cihaz testi bekliyor.

@@ -931,10 +931,11 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 </style><style>
 #royalHeader .toolbar > .bloom-level-display{top:50%!important;transform:translate(-50%,-50%)!important;height:100%;width:40%;box-sizing:border-box;padding:3px 0!important;gap:0!important}
 #royalHeader .bloom-level-display .level-label,#royalHeader .bloom-level-display .level-number{display:flex;align-items:center;justify-content:center;width:100%;min-height:0;line-height:0!important}
-#royalHeader .bloom-level-display .level-label{height:48%}
-#royalHeader .bloom-level-display .level-number{height:46.5%;gap:0}
+#royalHeader .bloom-level-display .level-label{height:56%;overflow:visible}
+#royalHeader .bloom-level-display .level-number{height:35%;gap:0}
 #royalHeader .bloom-level-display img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
-#royalHeader .bloom-level-display .level-number img{min-width:0;flex:0 1 auto;filter:brightness(.36) saturate(1.65)}
+#royalHeader .bloom-level-display .level-label img{height:120%;max-width:100%;object-fit:contain}
+#royalHeader .bloom-level-display .level-number .level-digit{display:block;height:100%;aspect-ratio:3/4;min-width:0;flex:0 1 auto;background:#142e40;-webkit-mask:var(--digit) center/contain no-repeat;mask:var(--digit) center/contain no-repeat}
 </style></head>
 
 <body>
@@ -1054,7 +1055,7 @@ function mixedPhotoOrder(){
 }
 const PHOTO_ORDER=mixedPhotoOrder();
 const photoIdAt=i=>PHOTO_ORDER[(PHOTO_OFFSET+i)%PHOTO_COUNT];
-{const el=document.querySelector('.level-number');el.setAttribute('aria-label',String(LEVEL));el.replaceChildren(...String(LEVEL).split('').map(d=>{const img=new Image();img.src='level-'+d+'.PNG';img.alt='';return img;}));}
+{const el=document.querySelector('.level-number');el.setAttribute('aria-label',String(LEVEL));el.replaceChildren(...String(LEVEL).split('').map(d=>{const digit=document.createElement('span');digit.className='level-digit';digit.style.setProperty('--digit','url("level-'+d+'.PNG")');digit.setAttribute('aria-hidden','true');return digit;}));}
 document.querySelector('#home17Play small').textContent='Seviye '+LEVEL;
 const N=SIZE*SIZE;
 const TOTAL=plan[1];

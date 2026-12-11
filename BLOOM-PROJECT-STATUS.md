@@ -68,3 +68,5 @@ Safari test branch: uploaded 11 PNG assets verified; level label and dynamic dig
 - 11.12.2026: kullanıcı 11 seviye PNG dosyasını www/ altına yükledi (de3d9e5). ALPHA 30.68 üst seviye göstergesi PNG etiket ve dinamik rakamlara geçirildi; orijinal buz çerçevesi korunarak toolbar içinde ortalandı. Paket allowlist güncellendi (2ce6b4d / 116d119). ARCHIVE_COUNT=2034 ve kutlama logosu referansı korundu. Pages build, JS kontrolü ve gerçek cihaz görsel doğrulaması bekliyor. main değiştirilmedi.
 
 - 11.12.2026 cihaz ekranı: PNG seviye göstergesi çalışıyor; kurdele küçük, rakam büyük ve parlak. Kurdele alanı %32→48, rakam alanı %62→46.5, rakamlara brightness(.36) saturate(1.65) uygulandı. Mevcut ALPHA HTML çifti kullanıldı, iframe ui=2; görseller yeniden yüklenmedi. Cihaz ve Pages doğrulaması bekliyor.
+
+- 11.12.2026 seviye 38 cihaz geri bildirimi: UI2 rakamlar gri, kurdele hâlâ küçük. UI3 PNG rakam alfa maskesi ile sabit #142e40 koyu lacivert-turkuaz, rakam alanı %35, kurdele alanı %56 ve görsel yüksekliği %120. Orijinal buz çerçevesi ve mevcut görseller korundu, iframe ui=3. Pages ve cihaz doğrulaması bekliyor.

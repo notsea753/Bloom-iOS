@@ -52,3 +52,5 @@ Safari test branch: uploaded 11 PNG assets verified; level label and dynamic dig
 - Layers V8: cihazda seviye 1 ve 38 etiketi üstten kesiliyor. Orijinal buz çerçevesi ve PNG görselleri korunarak toolbar içinde tam yükseklikli, iç boşluklu yerleşim eklendi. Önbellek ihtimaline karşı ayrı www/bloom-layers-v8.html ve www/bloom-layers-v8-game.html, PNG v8 sorguları oluşturuldu (8c97886 / 3cd20b3). ALPHA 30.68 ve V7 değişmedi. Pages ve cihaz doğrulaması bekliyor.
 
 - Layers V8 cihaz ekran görüntüsü (seviye 38): yeni PNG kurdele ve rakamlar görünür, üstten kesilme giderilmiş, orijinal buz çerçevesi korunmuş. Görsel değerlendirme: kurdele küçük, rakamlar arası boşluk geniş, açık zeminde kontrast düşük. Sonraki tasarım ayarı kullanıcı tercihi bekliyor.
+
+- Layers V9: kullanıcı onayıyla kurdele CSS ölçüleri %50 artırıldı, rakamlar negatif yatay margin ile yaklaştırıldı, CSS filtreleriyle turkuaz kontrast güçlendirildi. Orijinal buz çerçevesi, oyun mekaniği ve ALPHA 30.68 korunuyor. Ayrı www/bloom-layers-v9.html ve www/bloom-layers-v9-game.html oluşturuldu (c2ae85f / e6fcd20). Pages ve cihaz görsel doğrulaması bekliyor.

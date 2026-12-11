@@ -54,3 +54,5 @@ Safari test branch: uploaded 11 PNG assets verified; level label and dynamic dig
 - Layers V8 cihaz ekran görüntüsü (seviye 38): yeni PNG kurdele ve rakamlar görünür, üstten kesilme giderilmiş, orijinal buz çerçevesi korunmuş. Görsel değerlendirme: kurdele küçük, rakamlar arası boşluk geniş, açık zeminde kontrast düşük. Sonraki tasarım ayarı kullanıcı tercihi bekliyor.
 
 - Layers V9: kullanıcı onayıyla kurdele CSS ölçüleri %50 artırıldı, rakamlar negatif yatay margin ile yaklaştırıldı, CSS filtreleriyle turkuaz kontrast güçlendirildi. Orijinal buz çerçevesi, oyun mekaniği ve ALPHA 30.68 korunuyor. Ayrı www/bloom-layers-v9.html ve www/bloom-layers-v9-game.html oluşturuldu (c2ae85f / e6fcd20). Pages ve cihaz görsel doğrulaması bekliyor.
+
+- Pages run 711 failed: artifact 1175272023 bytes, deploy timeout. User switched Pages source to GitHub Actions. Custom workflow .github/workflows/bloom-pages.yml (52e050c) publishes www excluding image-review and old alpha/layers HTML, retains ALPHA 30.68 and V9, checks package <1 GB. No repository files deleted; deployment and device verification pending.

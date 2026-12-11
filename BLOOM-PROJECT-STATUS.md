@@ -82,3 +82,12 @@ Safari test branch: uploaded 11 PNG assets verified; level label and dynamic dig
 - 11.12.2026 20:57 TRT: MEMORY TEST 1 HTML ve Pages workflow kopyalama adımı doğrulandı. b68cc687 commit için Pages run 48841758455 in_progress; canlı URL erişim kontrolü araç hatası nedeniyle sonuçsuz, Safari cihaz testi bekliyor. ALPHA 30.68 UI5, main ve görsel arşivi değiştirilmedi. Kullanıcı 150 seviyenin tamamını sorunsuz oynadığını teyit etti. Oyun kodu değiştirilmedi.
 
 - MEMORY TEST 2 (7315bc3): ALPHA ice assets reused, full-width board with viewport-height rectangular cards, four deck strips and footer. Refill selects maximally diverse four-card subsets from remaining 16 cards subject to at least one complete photo remaining on board; randomizes chosen subset. Initial four hints and eight-photo goal unchanged. Pages workflow ignores status-only pushes (70ad9dc); previous run 48841758455 cancelled, replacement run 48841960247 was in progress before changes. Safari v2 and device verification pending; ALPHA, main and archive unchanged.
+
+## MEMORY — bekleyen tasarım notları (11.12.2026)
+Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşturma; tüm fikirler toplandıktan sonra tek sürümde uygula.
+1. Her tamamlanan puzzle sonrası yeni kartlar düştüğünde tüm oyun alanını rastgele yeniden karıştır.
+2. Her zaman en az üç rastgele kart açık kalsın.
+3. Bölüm geçiş ekranlarını kaldır; kısa BÖLÜM 2, BÖLÜM 3 vb. bildirimi ile kesintisiz ilerleme.
+4. İpucu açık bir kartın aynı fotoğrafa ait kapalı parçasını kalıcı açsın; ilk ipucunda dört açık kart.
+5. Yıldız tüm kartları üç saniye açık göstersin, sonra önceki açık/kapalı durumlarına dönsün.
+Öneriler (henüz kullanıcı onayı yok): üç açık kart mümkünse farklı fotoğraflardan ve en az biri tamamlanabilir gruptan; yanlış seçim kalıcı açık kartları kapatmasın; kısa birleşme animasyonu; bölüm ve tahta durumunu kaydet. Şimdilik süre/can/puan ekleme önerilmiyor. Oyun kodu, ALPHA, main ve arşiv değiştirilmedi.

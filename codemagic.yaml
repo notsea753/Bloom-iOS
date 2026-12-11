@@ -30,6 +30,22 @@ workflows:
             npx cap add ios
           fi
           npx cap sync ios
+      - name: Lock iOS orientation to portrait
+        script: |
+          set -e
+          python3 <<'PY'
+          import plistlib
+          from pathlib import Path
+          path = Path('ios/App/App/Info.plist')
+          with path.open('rb') as f:
+              info = plistlib.load(f)
+          for key in ('UISupportedInterfaceOrientations', 'UISupportedInterfaceOrientations~ipad', 'UISupportedInterfaceOrientations~iphone'):
+              info[key] = ['UIInterfaceOrientationPortrait']
+          info['UIRequiresFullScreen'] = True
+          with path.open('wb') as f:
+              plistlib.dump(info, f, sort_keys=False)
+          print('BLOOM portrait orientation configured')
+          PY
       - name: Integrate BLOOM StoreKit
         script: |
           set -e

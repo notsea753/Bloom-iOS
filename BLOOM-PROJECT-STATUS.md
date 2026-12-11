@@ -42,3 +42,7 @@
 - Layers V5: kullanıcı orijinal buz çerçevesini korumak istedi. V4 ek rozet CSS kaldırıldı; yalnızca seviye etiketi ve sayı tipografisi değiştirildi, koyu lacivert korundu (488b6b9 / c74bfe5). Safari v5, cihaz doğrulaması bekliyor.
 
 - Layers V6: V5 farkı kullanıcıya görünmedi. Orijinal çerçeve korunarak yalnızca seviye yazılarına turkuaz dolgu, koyu kontur, kabartma gölge ve daha büyük sayı uygulandı (9167a99 / acfc229). Safari v6; yayın ve cihaz doğrulaması bekliyor.
+
+
+## Layers V7 — 2026-12-11
+Safari test branch: uploaded 11 PNG assets verified; level label and dynamic digits use images, centered in existing ice frame. Gameplay unchanged. Device visual test pending. Experimental branch mirror pending.

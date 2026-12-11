@@ -101,3 +101,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - Tamamlanan puzzle tam fotoğraf olarak ortaya geldiğinde 'Albüme at' ve 'Kapat' seçenekleri gösterilsin. Oyuncu beğendiği fotoğrafları mevcut albüm sekmesine ekleyebilsin. Kapat ile oyuna devam edilsin. Albüm entegrasyonu henüz uygulanmadı.
 
 - TEST 5 bekleyen UI talebi: Albüme at ve Kapat tuşları düz/basit görünmesin; BLOOM buz temasına uygun kabartmalı fiziksel düğme görünümü ve dokununca içeri çökme, bırakınca geri yükselme animasyonu olsun. Henüz uygulanmadı.
+
+- TEST 5 düzeltmesi: fotoğraf önizlemesinde 'Kapat' yerine 'Devam' yazacak. İki kabartmalı tuş: 'Albüme At' ve 'Devam'. Devam oyuna döndürür. Albüme At fotoğrafı kaydeder; devam için ayrı tuş kullanılması önerilen davranıştır. Henüz uygulanmadı.

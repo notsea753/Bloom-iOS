@@ -2,6 +2,8 @@ name: BLOOM Pages
 on:
   push:
     branches: [bloom-12-test]
+    paths-ignore:
+      - BLOOM-PROJECT-STATUS.md
   workflow_dispatch:
 permissions:
   contents: read

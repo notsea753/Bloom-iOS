@@ -30,3 +30,5 @@
 - Seviye 55 cihaz ekranı geri bildirimi: üst desteler ve kapalı kart arkaları fazla parlak. ALPHA 30.68 CSS üzerinde turkuaz görsele %33 koyu mavi-turkuaz katman, mat kenar ve gölge uygulandı (fc082f5). Cihaz doğrulaması bekliyor. Tebrikler animasyonlarının görünmediği de bildirildi; Reduce Motion olası neden, henüz doğrulanmadı veya değiştirilmedi.
 
 - 11.12.2026: yatay ekran düzeni bozulduğu bildirildi. Codemagic iOS workflow içinde cap sync sonrasında Info.plist portrait-only (iPhone/iPad) ve UIRequiresFullScreen yapılandırması eklendi (4f178c0). Safari ve Android değiştirilmedi. Yeni iOS build ve cihaz testi bekliyor.
+
+- Safari Layers denemesi: ayrı www/bloom-layers.html ve www/bloom-layers-game.html dosyaları eklendi (f4fd7b7, accaa51). Mevcut ALPHA giriş ve oyun dosyaları değiştirilmedi. Pages yayın doğrulaması ve cihaz testi bekliyor.

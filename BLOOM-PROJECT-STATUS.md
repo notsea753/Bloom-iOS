@@ -76,3 +76,5 @@ Safari test branch: uploaded 11 PNG assets verified; level label and dynamic dig
 - 11.12.2026: kullanıcı 149. seviyeyi cihazda kilitlenmeden geçtiğini bildirdi. ALPHA 30.68 UI5: MAX_LEVEL=150, kayıt okuma/yazma üst sınırı, son zafer ekranında BLOOM TAMAMLANDI ve sonraki seviye butonu gizli, iki next handler korumalı, sonraki seviye görsel ön yüklemesi durduruldu. ice-header.webp üzerine %22 aynı renk ailesinde mat katman uygulandı. PNG ve oyun mekanikleri korundu. Cihaz ve yayın doğrulaması bekliyor.
 
 - 11.12.2026: Kullanıcı 150 seviyenin tamamını sorunsuz tamamladığını bildirdi. Gerçek cihaz uçtan uca ilerleme testi başarılı (kullanıcı beyanı). Final ekranında 151'e geçişin engellendiği ayrıca teyit edilmeli. Görsel arşivi ilk 150 seviyede 24 tekrar içeriyor.
+
+- BLOOM MEMORY TEST 1: separate www/bloom-memory.html prototype, eight existing archive photos, 16 cards, four initial hints, consecutive four-piece match, wrong tap reduces hints to minimum one, gravity refill. Pages-only publication added; ALPHA 30.68 and native package unchanged. Device and deployment verification pending.

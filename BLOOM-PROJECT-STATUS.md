@@ -66,3 +66,5 @@ Safari test branch: uploaded 11 PNG assets verified; level label and dynamic dig
 - 11.12.2026 17:04 TRT devam kontrolü: HEAD c3dd9dc, ALPHA 30.68 oyun kodunda ARCHIVE_COUNT=2034 ve ice-victory-logo.PNG referansı doğrulandı. Pages workflow runtime allowlist, 1 GB sınırı ve 30 dakika deployment timeout doğrulandı. Run #26 (48797940144) in_progress; canlı yayın ve gerçek cihaz testi henüz doğrulanmadı. Oyun kodu ve main değiştirilmedi.
 
 - 11.12.2026: kullanıcı 11 seviye PNG dosyasını www/ altına yükledi (de3d9e5). ALPHA 30.68 üst seviye göstergesi PNG etiket ve dinamik rakamlara geçirildi; orijinal buz çerçevesi korunarak toolbar içinde ortalandı. Paket allowlist güncellendi (2ce6b4d / 116d119). ARCHIVE_COUNT=2034 ve kutlama logosu referansı korundu. Pages build, JS kontrolü ve gerçek cihaz görsel doğrulaması bekliyor. main değiştirilmedi.
+
+- 11.12.2026 cihaz ekranı: PNG seviye göstergesi çalışıyor; kurdele küçük, rakam büyük ve parlak. Kurdele alanı %32→48, rakam alanı %62→46.5, rakamlara brightness(.36) saturate(1.65) uygulandı. Mevcut ALPHA HTML çifti kullanıldı, iframe ui=2; görseller yeniden yüklenmedi. Cihaz ve Pages doğrulaması bekliyor.

@@ -56,3 +56,5 @@ Safari test branch: uploaded 11 PNG assets verified; level label and dynamic dig
 - Layers V9: kullanıcı onayıyla kurdele CSS ölçüleri %50 artırıldı, rakamlar negatif yatay margin ile yaklaştırıldı, CSS filtreleriyle turkuaz kontrast güçlendirildi. Orijinal buz çerçevesi, oyun mekaniği ve ALPHA 30.68 korunuyor. Ayrı www/bloom-layers-v9.html ve www/bloom-layers-v9-game.html oluşturuldu (c2ae85f / e6fcd20). Pages ve cihaz görsel doğrulaması bekliyor.
 
 - Pages run 711 failed: artifact 1175272023 bytes, deploy timeout. User switched Pages source to GitHub Actions. Custom workflow .github/workflows/bloom-pages.yml (52e050c) publishes www excluding image-review and old alpha/layers HTML, retains ALPHA 30.68 and V9, checks package <1 GB. No repository files deleted; deployment and device verification pending.
+
+- Custom Pages run 2 (48793986474): package size check and upload succeeded; deployment stuck syncing_files and timed out at 10 minutes. Workflow timeout raised to 30 minutes (cfe5da4). No game files changed or deleted. Retry outcome pending.

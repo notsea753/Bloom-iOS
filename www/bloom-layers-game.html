@@ -935,7 +935,13 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 </style><style>
 #royalHeader .bloom-level-display .level-label{font-family:Arial,Helvetica,sans-serif!important;font-size:clamp(13px,3.8vw,19px)!important;font-weight:900!important;letter-spacing:1.2px!important;color:#36818d!important;-webkit-text-stroke:.45px #205766!important;text-shadow:0 -1px 0 #e9ffff,0 1px 0 #164d60,0 2px 2px #276d7855!important;transform:perspective(100px) rotateX(-12deg)!important}
 #royalHeader .bloom-level-display .level-number{font-family:Arial,Helvetica,sans-serif!important;font-size:clamp(30px,8.5vw,43px)!important;font-weight:900!important;color:#4a9da8!important;-webkit-text-stroke:1px #205766!important;text-shadow:0 -1px 0 #eaffff,0 2px 0 #205766,0 3px 2px #174e6066!important}
-</style></head>
+</style><style>
+#royalHeader .toolbar > .bloom-level-display{transform:translate(-50%,-50%)!important;gap:1px!important;width:86px!important}
+#royalHeader .bloom-level-display .level-label,#royalHeader .bloom-level-display .level-number{transform:none!important;display:flex!important;align-items:center;justify-content:center;line-height:1!important;gap:0!important;padding:0!important}
+#royalHeader .bloom-level-display .level-label img{display:block;width:68px;height:19px;object-fit:contain}
+#royalHeader .bloom-level-display .level-number img{display:block;width: min(22px, calc(82px / var(--digits,1)));height:29px;object-fit:contain}
+</style>
+</head>
 
 <body>
 <section id="home17" hidden aria-label="Ana menü"><div class="royal263frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main><div class="home17ornament">✦ ─── ✿ ─── ✦</div><h1>BLOOM</h1><div class="home17fan"><div class="home17card" style="--angle:-22deg">✿</div><div class="home17card" style="--angle:22deg">✿</div><div class="home17card" style="--angle:0deg">✿</div></div><button id="home17Play" aria-label="Oyna">Oyna<small>Seviye 1</small></button><button id="home17Settings" aria-label="Ayarlar">⚙ Ayarlar</button><div class="home17version">BLOOM 12.0 · ALPHA 30.68</div></main></section>
@@ -1054,7 +1060,7 @@ function mixedPhotoOrder(){
 }
 const PHOTO_ORDER=mixedPhotoOrder();
 const photoIdAt=i=>PHOTO_ORDER[(PHOTO_OFFSET+i)%PHOTO_COUNT];
-document.querySelector('.level-number').textContent=LEVEL;
+{const el=document.querySelector('.level-number');const digits=String(LEVEL);el.setAttribute('aria-label',digits);el.style.setProperty('--digits',digits.length);el.replaceChildren(...Array.from(digits,d=>{const img=new Image();img.src='level-'+d+'.PNG';img.alt=d;return img;}));}
 document.querySelector('#home17Play small').textContent='Seviye '+LEVEL;
 const N=SIZE*SIZE;
 const TOTAL=plan[1];
@@ -1093,7 +1099,7 @@ let a=Array(N).fill(null);
 
 // Alpha 23: preserve the original photo sequence and deck membership.
 const DIFFICULTY=LEVEL<=5?'Kolay':LEVEL<=15?'Normal':LEVEL<=30?'Orta':LEVEL<=50?'Zor':'İleri';
-document.querySelector('.level-label').textContent='SEVİYE';
+{const el=document.querySelector('.level-label');const img=new Image();img.src='level-label.PNG';img.alt='SEVİYE';el.replaceChildren(img);}
 function initialDistribution(){
   const ids=Array.from({length:N},(_,i)=>i);
   if(LEVEL>30)return shuffle(ids);

@@ -103,3 +103,6 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - TEST 5 bekleyen UI talebi: Albüme at ve Kapat tuşları düz/basit görünmesin; BLOOM buz temasına uygun kabartmalı fiziksel düğme görünümü ve dokununca içeri çökme, bırakınca geri yükselme animasyonu olsun. Henüz uygulanmadı.
 
 - TEST 5 düzeltmesi: fotoğraf önizlemesinde 'Kapat' yerine 'Devam' yazacak. İki kabartmalı tuş: 'Albüme At' ve 'Devam'. Devam oyuna döndürür. Albüme At fotoğrafı kaydeder; devam için ayrı tuş kullanılması önerilen davranıştır. Henüz uygulanmadı.
+
+- TEST 5 bekleyen mekanik: üç yanlış kart seçiminde bir önceki resme geri dönülsün. Geri dönüşün tahta/ilerleme ayrıntıları henüz netleşmedi.
+- Kullanıcı görsel geri bildirimi: mevcut fotoğraflar aynı renk/temada, ayırt etmek zor. MEMORY fotoğrafları yenilenmeli; aynı tahtadaki dört fotoğrafın renk, konu ve kompozisyon kontrastı yüksek olmalı. Mevcut ALPHA arşivi korunacak; yeni koleksiyon kapsamı henüz belirlenmedi. Kod değişikliği yok.

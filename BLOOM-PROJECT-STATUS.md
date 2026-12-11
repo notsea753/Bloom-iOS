@@ -106,3 +106,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 
 - TEST 5 bekleyen mekanik: üç yanlış kart seçiminde bir önceki resme geri dönülsün. Geri dönüşün tahta/ilerleme ayrıntıları henüz netleşmedi.
 - Kullanıcı görsel geri bildirimi: mevcut fotoğraflar aynı renk/temada, ayırt etmek zor. MEMORY fotoğrafları yenilenmeli; aynı tahtadaki dört fotoğrafın renk, konu ve kompozisyon kontrastı yüksek olmalı. Mevcut ALPHA arşivi korunacak; yeni koleksiyon kapsamı henüz belirlenmedi. Kod değişikliği yok.
+
+- TEST 5 bekleyen kesin kural: başlangıç hedef parçası ve doğru bulunan tüm eş parçalar açık/seçili kalır; yanlış seçim yalnızca bir hata hakkı tüketir, doğru zinciri sıfırlamaz veya parçaları ayırmaz. Yanlış kart tekrar kapanır. Üçüncü hatada önceki puzzle'a dönüş kuralı geçerlidir. Henüz uygulanmadı.

@@ -48,3 +48,5 @@
 Safari test branch: uploaded 11 PNG assets verified; level label and dynamic digits use images, centered in existing ice frame. Gameplay unchanged. Device visual test pending. Experimental branch mirror pending.
 
 - 11.12.2026 devam kontrolü: HEAD 33ab559 doğrulandı. ALPHA 30.68 oyun HTML dosyasında ARCHIVE_COUNT=2034 ve ice-victory-logo.PNG referansı mevcut. Layers giriş iframe v7 doğrulandı. Pages canlı yayın, yeni build ve gerçek cihaz sonucu henüz doğrulanmadı. Oyun kodu değiştirilmedi.
+
+- Layers V8: cihazda seviye 1 ve 38 etiketi üstten kesiliyor. Orijinal buz çerçevesi ve PNG görselleri korunarak toolbar içinde tam yükseklikli, iç boşluklu yerleşim eklendi. Önbellek ihtimaline karşı ayrı www/bloom-layers-v8.html ve www/bloom-layers-v8-game.html, PNG v8 sorguları oluşturuldu (8c97886 / 3cd20b3). ALPHA 30.68 ve V7 değişmedi. Pages ve cihaz doğrulaması bekliyor.

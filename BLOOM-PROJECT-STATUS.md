@@ -72,3 +72,5 @@ Safari test branch: uploaded 11 PNG assets verified; level label and dynamic dig
 - 11.12.2026 seviye 38 cihaz geri bildirimi: UI2 rakamlar gri, kurdele hâlâ küçük. UI3 PNG rakam alfa maskesi ile sabit #142e40 koyu lacivert-turkuaz, rakam alanı %35, kurdele alanı %56 ve görsel yüksekliği %120. Orijinal buz çerçevesi ve mevcut görseller korundu, iframe ui=3. Pages ve cihaz doğrulaması bekliyor.
 
 - 11.12.2026 UI3 cihaz ekranı: kurdele daha iyi fakat yatay genişlik artırılmalı; rakam alt kenara yakın ve lacivert renk beğenilmedi. UI4 kurdele scaleX(1.2), rakam translateY(-4px), PNG alfa maskesi rengi #328b98 (kurdeleye yakın tahmini turkuaz). Mevcut HTML çifti ve PNG dosyaları korundu; iframe ui=4. Pages ve cihaz doğrulaması bekliyor.
+
+- 11.12.2026: kullanıcı 149. seviyeyi cihazda kilitlenmeden geçtiğini bildirdi. ALPHA 30.68 UI5: MAX_LEVEL=150, kayıt okuma/yazma üst sınırı, son zafer ekranında BLOOM TAMAMLANDI ve sonraki seviye butonu gizli, iki next handler korumalı, sonraki seviye görsel ön yüklemesi durduruldu. ice-header.webp üzerine %22 aynı renk ailesinde mat katman uygulandı. PNG ve oyun mekanikleri korundu. Cihaz ve yayın doğrulaması bekliyor.

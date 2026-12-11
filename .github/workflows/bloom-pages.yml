@@ -23,7 +23,7 @@ jobs:
         run: |
           mkdir -p _site/www
           rsync -a --exclude='image-review/' --exclude='bloom-alpha*.html' --exclude='bloom-layers*.html' www/ _site/www/
-          cp www/bloom-alpha30-68*.html www/bloom-layers-v9*.html _site/www/
+          cp www/bloom-alpha30-68*.html _site/www/
           printf '<meta http-equiv="refresh" content="0; url=www/bloom-alpha30-68.html">' > _site/index.html
           du -sh _site
           test "$(du -sb _site | cut -f1)" -lt 1000000000

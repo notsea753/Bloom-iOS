@@ -22,7 +22,7 @@ jobs:
       - name: Prepare web package
         run: |
           mkdir -p _site/www
-          rsync -a --exclude='image-review/' --exclude='bloom-alpha*.html' --exclude='bloom-layers*.html' www/ _site/www/
+          rsync -a --exclude='image-review/' --exclude='level-label.PNG' --exclude='level-[0-9].PNG' --exclude='bloom-alpha*.html' --exclude='bloom-layers*.html' www/ _site/www/
           cp www/bloom-alpha30-68*.html _site/www/
           printf '<meta http-equiv="refresh" content="0; url=www/bloom-alpha30-68.html">' > _site/index.html
           du -sh _site

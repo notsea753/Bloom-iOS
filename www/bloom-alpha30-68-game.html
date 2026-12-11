@@ -1651,8 +1651,30 @@ async function revealLayer(id,p,delay=0,initialDeal=false){
 async function initialDeal(){
   render(0);
   await frame();
-  const jobs=initial.map((id,p)=>revealLayer(id,p,(Math.floor(p/SIZE)+p%SIZE)*85,true));
-  await Promise.all(jobs);
+  const flights=initial.map((id,p)=>{
+    a[p]=id;
+    hidden.add(id);
+    const tile=createTile(id,p);
+    tile.style.visibility='hidden';
+    const f=createFlight(id,p%SIZE);
+    f.el.style.left=f.to.left+'px';
+    f.el.style.top=f.to.top+'px';
+    f.el.style.opacity='0';
+    f.el.style.transform='scale(.78)';
+    return f;
+  });
+  await Promise.all(flights.map(async(f,i)=>{
+    await wait(i*70);
+    audio21Event('card-deal');
+    f.el.style.opacity='1';
+    await animate(f.el,{transform:'scale(1)'},320,'ease-out');
+    audio21Event('card-land');
+  }));
+  await wait(160);
+  await Promise.all(flights.map(async(f,i)=>{
+    await wait((Math.floor(i/SIZE)+i%SIZE)*90);
+    await flipFlight(f);
+  }));
   render(0);
 }
 

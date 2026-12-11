@@ -31,7 +31,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      - name: Wait for artifact metadata
+        run: sleep 20
       - uses: actions/deploy-pages@v4
         id: deployment
         with:
-          timeout: 1800000
+          timeout: 600000

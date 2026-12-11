@@ -38,3 +38,5 @@
 - Layers: birleşmiş kartlarda yatay turkuaz çizgi bildirildi. updateBorders kenar mantığını ezen !important alt gölge kaldırıldı (ab4882a / d8ae523). Safari iframe v2; cihaz doğrulaması bekliyor.
 
 - Layers V3: ilk dağıtım iki aşamaya ayrıldı; kapalı kartlar 70ms aralıkla 320ms ölçek animasyonu, 160ms bekleme, 90ms dalga aralıklı flip. İlk yerleşimde mevcut card-deal ve card-land sesleri eklendi. Sonraki açılışlar aynı. 293032a / ad28836; JS sözdizimi kontrolü geçti, cihaz ve ses doğrulaması bekliyor.
+
+- Layers V4: kullanıcı referansına göre CSS turkuaz seviye rozeti, kavisli etiket, çift çerçeve, yıldızlar ve açık renk büyük sayı eklendi (8da0551 / bf68a1d). Safari v4; cihazda yerleşim doğrulaması bekliyor.

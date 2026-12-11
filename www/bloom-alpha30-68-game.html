@@ -928,6 +928,10 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 #game #decks .deck{background-image:linear-gradient(#163c5055,#163c5055),url('ice-deck.webp')!important;border-color:#579b9c!important;box-shadow:0 2px 0 #32636e!important}
 #game #decks .deck.empty{box-shadow:none!important}
 .flight .back{background-image:linear-gradient(#163c5055,#163c5055),url('ice-deck.webp')!important;border-color:#579b9c!important;box-shadow:inset 0 0 0 1px #32636e!important}
+</style><style>
+#game #decks{display:none!important}
+#game #board.layers-pending .iceSlots i{background:linear-gradient(#163c5055,#163c5055),url('ice-deck.webp') center/100% 100% no-repeat;border-color:#579b9c!important}
+#game #board.layers-pending .tile{box-shadow:inset 0 -3px 0 #32636e!important}
 </style></head>
 
 <body>
@@ -1244,15 +1248,7 @@ function groups(layout=a){
 /* RENDERING */
 
 function updateDecks(){
-  [...decks.children].forEach((d,i)=>{
-    const count=queues[i].length;
-
-    d.querySelector('.count').textContent=count;
-
-    d.classList.toggle(
-      'empty',count===0
-    );
-  });
+  board.classList.toggle('layers-pending',pendingCards.size>0);
 }
 
 function updateStatus(){
@@ -1516,8 +1512,7 @@ async function settleColumn(col){
 function createFlight(id,col){
   const tile=nodes.get(id);
 
-  const from=decks.children[col]
-    .getBoundingClientRect();
+  const from=tile.getBoundingClientRect();
 
   const to=tile.getBoundingClientRect();
 
@@ -1630,53 +1625,34 @@ function reserveCard(col){
 
 /* INITIAL FAST DEAL */
 
-async function initialDeal(){
-  const flights=[];
-
-  for(let row=SIZE-1;row>=0;row--){
-    for(let col=0;col<SIZE;col++){
-      const card=reserveCard(col);
-
-      if(!card)continue;
-
-      const f=createFlight(
-        card.id,col
-      );
-
-      flights.push({
-        flight:f,
-        row:Math.floor(card.p/SIZE),
-        col
-      });
-
-      f.landing=landFlight(f);
-
-      await wait(35);
+async function revealLayer(id,p,delay=0,initialDeal=false){
+  a[p]=id;
+  hidden.add(id);
+  const tile=createTile(id,p);
+  tile.style.visibility='hidden';
+  const f=createFlight(id,p%SIZE);
+  f.el.style.left=f.to.left+'px';
+  f.el.style.top=f.to.top+'px';
+  f.el.style.opacity='0';
+  await wait(delay);
+  try{
+    f.el.style.opacity='1';
+    if(initialDeal){
+      f.el.style.transform='scale(.78)';
+      await animate(f.el,{transform:'scale(1)'},260,'ease-out');
     }
-
-    await wait(INITIAL_GAP);
+    await flipFlight(f);
+  }finally{
+    f.el.remove();
+    hidden.delete(id);
+    tile.style.visibility='visible';
   }
-
-  await Promise.all(
-    flights.map(x=>x.flight.landing)
-  );
-
-  const flips=[];
-
-  flights.sort((x,y)=>
-    y.row-x.row||x.col-y.col
-  );
-
-  for(const item of flights){
-    flips.push(
-      flipFlight(item.flight)
-    );
-
-    await wait(25);
-  }
-
-  await Promise.all(flips);
-
+}
+async function initialDeal(){
+  render(0);
+  await frame();
+  const jobs=initial.map((id,p)=>revealLayer(id,p,(Math.floor(p/SIZE)+p%SIZE)*85,true));
+  await Promise.all(jobs);
   render(0);
 }
 
@@ -1711,49 +1687,18 @@ async function processColumn(col,delay=0){
 
 // Settle first, then plan a single shared reveal order without moving deck slots.
 async function processBoard(){
-  const cols=Array.from({length:SIZE},(_,c)=>c);
-  await Promise.all(cols.map(c=>settleColumn(c)));
-  const capacity=cols.reduce((sum,c)=>sum+Math.min(queues[c].length,a.filter((v,p)=>p%SIZE===c&&v==null).length),0);
-  plannedReveal=planReveal(a.filter(v=>v!=null),pendingCards,capacity,TOTAL);
-  await Promise.all(cols.filter(c=>a[c]==null&&queues[c].length).map(c=>processColumn(c,c*COLUMN_GAP)));
-  if(plannedReveal.length)throw Error('Unused planned cards');
+  const vacancies=a.map((v,p)=>v==null?p:-1).filter(p=>p>=0);
+  const ids=planReveal(a.filter(v=>v!=null),pendingCards,vacancies.length,TOTAL);
+  ids.forEach(id=>{if(!pendingCards.delete(id))throw Error('Duplicate layer card');});
+  await Promise.all(ids.map((id,i)=>revealLayer(id,vacancies[i],i*85)));
   render(0);
 }
 
 /* BOARD VALIDATION */
 
-function hasFloatingCards(){
-  for(let p=0;p<N-SIZE;p++){
-    if(
-      a[p]!=null&&
-      a[p+SIZE]==null
-    ){
-      return true;
-    }
-  }
-
-  return false;
-}
-
-function hasAvailableDelivery(){
-  for(let col=0;col<SIZE;col++){
-    if(
-      a[col]==null&&
-      queues[col].length
-    ){
-      return true;
-    }
-  }
-
-  return false;
-}
-
-function needsGravity(){
-  return (
-    hasFloatingCards()||
-    hasAvailableDelivery()
-  );
-}
+function hasFloatingCards(){return false;}
+function hasAvailableDelivery(){return pendingCards.size>0&&a.some(v=>v==null);}
+function needsGravity(){return hasAvailableDelivery();}
 
 function hasFullSet(){
   for(let f=0;f<TOTAL;f++){
@@ -2012,7 +1957,7 @@ async function resolve(){
     }else if(!hasFullSet()){
       status.textContent=
         'Tamamlanan: '+done+'/'+TOTAL+
-        ' · Desteler için yer aç';
+        ' · Puzzle parçalarını birleştir';
     }
 
   }catch(error){

@@ -34,3 +34,5 @@
 ## BLOOM Layers deneysel dalı
 - Bu dal bloom-layers-test; kaynak bloom-12-test ALPHA 30.68 korunuyor. Kullanıcı mevcut sistemi 112. seviyeye kadar kilitlenmeden test ettiğini bildirdi.
 - 2a66d87: üst desteler gizlendi, yerçekimi kapatıldı, ilk kartlar hücrelerinde ölçeklenip dönerek açılıyor; tamamlanan fotoğrafın boş hücreleri ortak anonim kart havuzundan mevcut planReveal algoritmasıyla dolduruluyor. Fotoğraf sırası ve seviye planı korunuyor. Sabit hücre başına bağımsız kart destesi değil, görsel katman prototipi. Inline JS sözdizimi kontrolü geçti; gerçek cihaz ve oyun çözüm testleri bekliyor.
+
+- Layers: birleşmiş kartlarda yatay turkuaz çizgi bildirildi. updateBorders kenar mantığını ezen !important alt gölge kaldırıldı (ab4882a / d8ae523). Safari iframe v2; cihaz doğrulaması bekliyor.

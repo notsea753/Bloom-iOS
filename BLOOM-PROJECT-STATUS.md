@@ -99,3 +99,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 ## MEMORY TEST 4 sonrası bekleyen revizyonlar
 - Kullanıcı talebi: henüz uygulama veya yeni test sayfası oluşturma; tüm revizyonlar toplandıktan sonra birlikte uygula.
 - Tamamlanan puzzle tam fotoğraf olarak ortaya geldiğinde 'Albüme at' ve 'Kapat' seçenekleri gösterilsin. Oyuncu beğendiği fotoğrafları mevcut albüm sekmesine ekleyebilsin. Kapat ile oyuna devam edilsin. Albüm entegrasyonu henüz uygulanmadı.
+
+- TEST 5 bekleyen UI talebi: Albüme at ve Kapat tuşları düz/basit görünmesin; BLOOM buz temasına uygun kabartmalı fiziksel düğme görünümü ve dokununca içeri çökme, bırakınca geri yükselme animasyonu olsun. Henüz uygulanmadı.

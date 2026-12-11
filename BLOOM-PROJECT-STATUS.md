@@ -38,3 +38,5 @@
 - Layers V3: ilk dağıtım iki aşamaya ayrıldı; kapalı kartlar 70ms aralıkla 320ms ölçek animasyonu, 160ms bekleme, 90ms dalga aralıklı flip. İlk yerleşimde mevcut card-deal ve card-land sesleri eklendi. Sonraki açılışlar aynı. 293032a / ad28836; JS sözdizimi kontrolü geçti, cihaz ve ses doğrulaması bekliyor.
 
 - Layers V4: kullanıcı referansına göre CSS turkuaz seviye rozeti, kavisli etiket, çift çerçeve, yıldızlar ve açık renk büyük sayı eklendi (8da0551 / bf68a1d). Safari v4; cihazda yerleşim doğrulaması bekliyor.
+
+- Layers V5: kullanıcı orijinal buz çerçevesini korumak istedi. V4 ek rozet CSS kaldırıldı; yalnızca seviye etiketi ve sayı tipografisi değiştirildi, koyu lacivert korundu (488b6b9 / c74bfe5). Safari v5, cihaz doğrulaması bekliyor.

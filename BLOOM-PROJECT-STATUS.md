@@ -34,3 +34,5 @@
 - Safari Layers denemesi: ayrı www/bloom-layers.html ve www/bloom-layers-game.html dosyaları eklendi (f4fd7b7, accaa51). Mevcut ALPHA giriş ve oyun dosyaları değiştirilmedi. Pages yayın doğrulaması ve cihaz testi bekliyor.
 
 - Layers: birleşmiş kartlarda yatay turkuaz çizgi bildirildi. updateBorders kenar mantığını ezen !important alt gölge kaldırıldı (ab4882a / d8ae523). Safari iframe v2; cihaz doğrulaması bekliyor.
+
+- Layers V3: ilk dağıtım iki aşamaya ayrıldı; kapalı kartlar 70ms aralıkla 320ms ölçek animasyonu, 160ms bekleme, 90ms dalga aralıklı flip. İlk yerleşimde mevcut card-deal ve card-land sesleri eklendi. Sonraki açılışlar aynı. 293032a / ad28836; JS sözdizimi kontrolü geçti, cihaz ve ses doğrulaması bekliyor.

@@ -945,6 +945,12 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 #royal15Complete.bloom11pulse svg,#royal13Hint.bloom11pulse svg{animation:bloom11pulse .65s ease-out}
 @keyframes bloom11pulse{0%{scale:1}35%{scale:1.24;filter:drop-shadow(0 0 7px #caffff)}100%{scale:1}}
 @media(prefers-reduced-motion:reduce){.toolbar-icon::after,.bloom-level-display::after{animation:none;background-position:50% 0;opacity:.35}.toolbar-icon:active:not(:disabled){scale:1}#royal15Complete.bloom11pulse svg,#royal13Hint.bloom11pulse svg{animation:none}}
+</style><style>
+.completion{isolation:isolate;outline:2px solid rgba(211,255,255,.95)!important;box-shadow:0 0 0 4px rgba(105,195,211,.55),0 12px 28px rgba(0,25,42,.65),0 0 22px rgba(145,240,255,.65)!important}
+.completion::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.8),inset 0 0 14px rgba(145,235,255,.6)}
+.completion::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(230,255,255,.48) 48%,transparent 65%);background-size:300% 100%;animation:bloom13sweep 1.1s ease-out both}
+@keyframes bloom13sweep{from{background-position:100% 0}to{background-position:0% 0}}
+@media(prefers-reduced-motion:reduce){.completion::after{animation:none;opacity:.15}}
 </style></head>
 
 <body>
@@ -3305,6 +3311,29 @@ const canvas=document.createElement('canvas');Object.assign(canvas.style,{positi
 const ctx=canvas.getContext('2d');if(!ctx){original?.call(next,e);return;}const w=canvas.width=innerWidth,h=canvas.height=innerHeight;const start=performance.now();let finished=false;function finish(){if(finished)return;finished=true;original?.call(next,e);}setTimeout(finish,850);
 function frame(now){if(finished)return;const t=Math.min(1,(now-start)/650);ctx.clearRect(0,0,w,h);const x=-w+2*w*t;const grad=ctx.createLinearGradient(x-w*.7,0,x+w*.7,h);grad.addColorStop(0,'rgba(15,48,70,0)');grad.addColorStop(.45,'rgba(150,230,250,.85)');grad.addColorStop(.55,'rgba(235,255,255,.98)');grad.addColorStop(1,'rgba(15,48,70,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);ctx.strokeStyle='rgba(220,255,255,'+(Math.sin(t*Math.PI)*.7)+')';ctx.lineWidth=1.5;for(let i=0;i<14;i++){const y=h*i/14;ctx.beginPath();ctx.moveTo(x-w*.3,y);ctx.lineTo(x,y+25);ctx.lineTo(x+w*.3,y-20);ctx.stroke();}ctx.fillStyle='rgba(17,53,73,'+Math.max(0,(t-.65)/.35)+')';ctx.fillRect(0,0,w,h);if(t<1)requestAnimationFrame(frame);else finish();}requestAnimationFrame(frame);
 };
+})();
+</script><script>
+(function(){
+const board=document.getElementById('board');if(!board)return;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas=document.createElement('canvas');const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});if(!gl)return;
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+try{
+const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,'attribute vec2 pos; varying vec2 uv; void main(){uv=pos*.5+.5;gl_Position=vec4(pos,0.,1.);}'));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,`
+precision mediump float;
+varying vec2 uv;uniform sampler2D photo;uniform float phase;uniform float time;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){vec2 cell=floor(uv*12.);vec2 f=fract(uv*12.);float edge=1.;vec2 offset=vec2(0.);float nearest=9.;float second=9.;
+for(int y=-1;y<=1;y++){for(int x=-1;x<=1;x++){vec2 n=vec2(float(x),float(y));vec2 r=n+vec2(hash(cell+n),hash(cell+n+19.))-f;float d=dot(r,r);if(d<nearest){second=nearest;nearest=d;offset=r;}else if(d<second){second=d;}}}
+edge=1.-smoothstep(.015,.09,second-nearest);float ice=1.-smoothstep(.0,1.,phase);vec2 q=clamp(uv+offset*.035*ice+vec2(sin(uv.y*35.+time),cos(uv.x*29.))*.006*ice,0.,1.);vec3 c=texture2D(photo,vec2(q.x,1.-q.y)).rgb;float frost=hash(floor(uv*260.));c=mix(c,vec3(.65,.85,.94),.30*ice+edge*.30*ice+frost*.12*ice);gl_FragColor=vec4(c,ice*.88);}
+`));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(p,'pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+let loaded=false;const img=new Image();img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);loaded=true;};img.src=finalPhoto;
+Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'79',borderRadius:'inherit',display:'none'});board.append(canvas);
+const phase=gl.getUniformLocation(p,'phase'),time=gl.getUniformLocation(p,'time');let token=0;
+new MutationObserver(()=>{if(!board.classList.contains('sophia-reveal')){token++;canvas.style.display='none';return;}if(!loaded||reduced||gl.isContextLost())return;const id=++token;canvas.width=Math.max(1,Math.min(768,board.clientWidth*2));canvas.height=Math.max(1,Math.min(768,board.clientHeight*2));gl.viewport(0,0,canvas.width,canvas.height);canvas.style.display='block';const start=performance.now();function draw(now){if(id!==token)return;const t=Math.min(1,(now-start)/1150);gl.uniform1f(phase,t);gl.uniform1f(time,t*2.);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(t<1)requestAnimationFrame(draw);else canvas.style.display='none';}requestAnimationFrame(draw);}).observe(board,{attributes:true,attributeFilter:['class']});
+}catch(e){console.warn('BLOOM shader fallback',e);}
 })();
 </script></body>
 </html>

@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI5. iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI6 (test; UI5 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia entegrasyonu henüz teknik olarak doğrulanmadı.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=5
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=6
 - Bu oturumda yalnızca durum kaydı güncellendi; oyun kodu, fotoğraflar ve build ayarları değiştirilmedi. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -126,3 +126,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - TEST 5 bekleyen kesin kural: başlangıç hedef parçası ve doğru bulunan tüm eş parçalar açık/seçili kalır; yanlış seçim yalnızca bir hata hakkı tüketir, doğru zinciri sıfırlamaz veya parçaları ayırmaz. Yanlış kart tekrar kapanır. Üçüncü hatada önceki puzzle'a dönüş kuralı geçerlidir. Henüz uygulanmadı.
 
 - 12.12.2026: Kullanıcı tahta arkası fotoğraflarına dönmek istedi. ALPHA 30.68 içinde Sophia arka plan altyapısı mevcut; son CSS kuralı ::before katmanını kapatıyor. Görsel uç dosyaları kontrol edildi; tam envanter ve paket doğrulaması bekliyor. Oyun kodu değiştirilmedi.
+
+- 12.12.2026 UI6: Sophia arka planı yeniden etkinleştirildi; normal puzzle dağıtımı korunur. Son normal puzzle sonrası 1.2 sn buz çözülmesi, ardından mevcut tahta boyutunda karışık Sophia parçaları, mevcut grup sürükleme/birleştirme motoru. Zafer yalnızca final puzzle sonrası. QA yıldızı normal aşama sonunda durur; ikinci dokunuş finali çözer. Oyun commit c7161805. Safari iframe ui=6. JS çalışma testi, Pages ve cihaz doğrulaması bekliyor. Fotoğraf yüklenmedi, main değişmedi.

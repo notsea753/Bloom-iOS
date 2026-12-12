@@ -2615,7 +2615,7 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
 
 (() => {
 
-  let context = null;
+  let context = null, sharedContext=false, stateListener=null;
   let effectsGain = null;
   let musicGain = null;
 
@@ -2649,14 +2649,19 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
 
     try {
 
-      context = new AudioContext();
+      let host=null;try{if(window.parent!==window)host=window.parent.bloomEffectsContext?.();}catch(e){}
+      sharedContext=!!host;
+      context = host || new AudioContext();
       const created = context;
-      context.addEventListener("statechange", () => {
+      stateListener=() => {
         if (context !== created) return;
         unlocked = context.state === "running";
         if (unlocked && !document.hidden) { everUnlocked = true; startMusic(); }
         else stopMusic();
-      });
+      };
+      context.addEventListener('statechange',stateListener);
+      unlocked=context.state==='running';
+      if(unlocked)everUnlocked=true;
 
       effectsGain = context.createGain();
       effectsGain.gain.value =
@@ -2837,6 +2842,8 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
   function play(name) {
 
     if(!soundEnabled||document.hidden)return;
+    if(!context||context.state!=="running"){unlock();}
+    if(context?.state==='running')unlocked=true;
     if(!unlocked||!context||context.state!=="running"){
       if(name==="card-deal"||name==="card-land"||name==="card-flip"){try{window.parent.bloomCardAudio?.(name);}catch(e){}}
       return;
@@ -3111,9 +3118,11 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
   function resetContext() {
     stopMusic();
     unlocked = false;
-    const old = context;
-    context = null; effectsGain = null; musicGain = null;cardNoiseBuffers.clear();lastCardSound.clear();
-    if (old && old.state !== "closed") old.close().catch(() => {});
+    const old = context, wasShared=sharedContext;
+    if(old&&stateListener)old.removeEventListener('statechange',stateListener);
+    try{effectsGain?.disconnect();musicGain?.disconnect();}catch(e){}
+    context = null; effectsGain = null; musicGain = null;sharedContext=false;stateListener=null;cardNoiseBuffers.clear();lastCardSound.clear();
+    if (old && !wasShared && old.state !== "closed") old.close().catch(() => {});
   }
   function pause() {
     clearTimeout(recoveryTimer);

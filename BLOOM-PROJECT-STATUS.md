@@ -146,3 +146,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - User confirmed UI11 visually. Combined UI12/13: WebGL procedural Voronoi refraction/frost shader over Sophia reveal only, existing 1200ms timing and fallback preserved; completion crystal frame, shadow depth and CSS light sweep within existing 1300ms. No actual 3D geometry or persistent board shader. Reduced motion skips shader animation. Pages/device and shader compilation on target pending.
 
 - User approved UI13. UI14 modifies entry wrapper only: existing logo and Sophia assets retained, Canvas 2D crystal particles and logo light sweep during actual loading, 280ms ready fade, reduced motion immediate reveal. No artificial minimum loading time. Game file unchanged. Pages/device verification pending.
+
+- UI14 optional preview=1 holds loading screen until at least 6 seconds after initialization, only after real game readiness. Normal link unchanged; deployment pending.

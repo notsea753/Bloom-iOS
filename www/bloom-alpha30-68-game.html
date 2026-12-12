@@ -936,7 +936,7 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 #royalHeader .bloom-level-display img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
 #royalHeader .bloom-level-display .level-label img{height:120%;max-width:100%;object-fit:contain;transform:scaleX(1.2);transform-origin:center}
 #royalHeader .bloom-level-display .level-number .level-digit{display:block;height:100%;aspect-ratio:3/4;min-width:0;flex:0 1 auto;background:#328b98;transform:translateY(-4px);-webkit-mask:var(--digit) center/contain no-repeat;mask:var(--digit) center/contain no-repeat}
-</style><style>#victory16 #v16next[hidden]{display:none!important}</style></head>
+</style><style>#victory16 #v16next[hidden]{display:none!important}</style><style>#game #board::before{content:""!important;background:var(--sophia-board-image) center/100% 100% no-repeat!important}#game #board.sophia-reveal .iceSlots{opacity:0!important}#game #board.sophia-final::before{opacity:0!important}</style></head>
 
 <body>
 <section id="home17" hidden aria-label="Ana menü"><div class="royal263frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main><div class="home17ornament">✦ ─── ✿ ─── ✦</div><h1>BLOOM</h1><div class="home17fan"><div class="home17card" style="--angle:-22deg">✿</div><div class="home17card" style="--angle:22deg">✿</div><div class="home17card" style="--angle:0deg">✿</div></div><button id="home17Play" aria-label="Oyna">Oyna<small>Seviye 1</small></button><button id="home17Settings" aria-label="Ayarlar">⚙ Ayarlar</button><div class="home17version">BLOOM 12.0 · ALPHA 30.68</div></main></section>
@@ -1059,10 +1059,15 @@ const photoIdAt=i=>PHOTO_ORDER[(PHOTO_OFFSET+i)%PHOTO_COUNT];
 {const el=document.querySelector('.level-number');el.setAttribute('aria-label',String(LEVEL));el.replaceChildren(...String(LEVEL).split('').map(d=>{const digit=document.createElement('span');digit.className='level-digit';digit.style.setProperty('--digit','url("level-'+d+'.PNG")');digit.setAttribute('aria-hidden','true');return digit;}));}
 document.querySelector('#home17Play small').textContent='Seviye '+LEVEL;
 const N=SIZE*SIZE;
-const TOTAL=plan[1];
+const NORMAL_TOTAL=plan[1];
+const TOTAL=NORMAL_TOTAL+1;
+const FINAL_BASE=NORMAL_TOTAL*4;
+let finalPhase=false;
 document.documentElement.style.setProperty('--grid',SIZE);
 
 const board=document.querySelector('#board');
+const finalPhoto=sophiaSrc(sophiaId(LEVEL));
+board.style.setProperty('--sophia-board-image',`url("${finalPhoto}")`);
 const decks=document.querySelector('#decks');
 const status=document.querySelector('#status');
 const restart=document.querySelector('#restart');
@@ -1076,10 +1081,9 @@ const frame=()=>new Promise(
   r=>requestAnimationFrame(r)
 );
 
-const nextLevelPhotos=()=>LEVEL>=MAX_LEVEL?[]:Array.from({length:planForLevel(LEVEL+1)[1]},(_,i)=>photoSrc(PHOTO_ORDER[(PHOTO_OFFSET+TOTAL+i)%PHOTO_COUNT]));
-const photos=Array.from({length:TOTAL},(_,i)=>
-  photoSrc(photoIdAt(i))
-);
+const nextLevelPhotos=()=>LEVEL>=MAX_LEVEL?[]:Array.from({length:planForLevel(LEVEL+1)[1]},(_,i)=>photoSrc(PHOTO_ORDER[(PHOTO_OFFSET+NORMAL_TOTAL+i)%PHOTO_COUNT]));
+const photos=Array.from({length:NORMAL_TOTAL},(_,i)=>photoSrc(photoIdAt(i)));
+photos.push(finalPhoto);
 
 function shuffle(a){
   for(let i=a.length-1;i>0;i--){
@@ -1121,7 +1125,7 @@ function initialDistribution(){
 const initial=controlledInitial();
 function controlledInitial(){
  const ids=[0,1,2,3];
- for(const f of shuffle(Array.from({length:TOTAL-1},(_,i)=>i+1))){
+ for(const f of shuffle(Array.from({length:NORMAL_TOTAL-1},(_,i)=>i+1))){
    const parts=shuffle([0,1,2,3]);
    for(const q of parts.slice(0,Math.min(3,N-ids.length)))ids.push(f*4+q);
    if(ids.length===N)break;
@@ -1129,7 +1133,7 @@ function controlledInitial(){
  return shuffle(ids);
 }
 // Closed cards are anonymous slots until revealed; column counts never transfer.
-const pendingCards=new Set(Array.from({length:TOTAL*4},(_,i)=>i).filter(id=>!initial.includes(id)));
+const pendingCards=new Set(Array.from({length:NORMAL_TOTAL*4},(_,i)=>i).filter(id=>!initial.includes(id)));
 const queues=Array.from({length:SIZE},()=>[]);
 for(let p=0;p<N;p++)queues[p%SIZE].push(initial[p]);
 for(let i=0;i<pendingCards.size;i++)queues[i%SIZE].push(null);
@@ -1193,10 +1197,11 @@ function setBusy(value){
 }
 
 function image(id){
-  return 'url("'+photos[id>>2]+'")';
+  return 'url("'+photos[id>=FINAL_BASE?NORMAL_TOTAL:id>>2]+'")';
 }
 
 function position(id){
+  if(id>=FINAL_BASE){const q=id-FINAL_BASE;return `${q%SIZE*100/(SIZE-1)}% ${Math.floor(q/SIZE)*100/(SIZE-1)}%`;}
   return `${id%2*100}% ${((id%4)>>1)*100}%`;
 }
 
@@ -1207,6 +1212,8 @@ function transform(p){
 /* MATCHING */
 
 function match(x,y,dx,dy){
+  if(x==null||y==null)return false;
+  if(x>=FINAL_BASE||y>=FINAL_BASE){if(x<FINAL_BASE||y<FINAL_BASE)return false;const p=x-FINAL_BASE,q=y-FINAL_BASE;return q%SIZE-p%SIZE===dx&&Math.floor(q/SIZE)-Math.floor(p/SIZE)===dy;}
   return x!=null&&y!=null&&
     (x>>2)===(y>>2)&&
     y%2-x%2===dx&&
@@ -1280,6 +1287,7 @@ function createTile(id,p){
 
   n.style.backgroundImage=image(id);
   n.style.backgroundPosition=position(id);
+  if(id>=FINAL_BASE)n.style.setProperty("background-size",`${SIZE*100}% ${SIZE*100}%`,"important");
   n.style.transition='none';
   n.style.transform=transform(p);
 
@@ -1723,7 +1731,7 @@ async function processBoard(){
   const cols=Array.from({length:SIZE},(_,c)=>c);
   await Promise.all(cols.map(c=>settleColumn(c)));
   const capacity=cols.reduce((sum,c)=>sum+Math.min(queues[c].length,a.filter((v,p)=>p%SIZE===c&&v==null).length),0);
-  plannedReveal=planReveal(a.filter(v=>v!=null),pendingCards,capacity,TOTAL);
+  plannedReveal=planReveal(a.filter(v=>v!=null),pendingCards,capacity,NORMAL_TOTAL);
   await Promise.all(cols.filter(c=>a[c]==null&&queues[c].length).map(c=>processColumn(c,c*COLUMN_GAP)));
   if(plannedReveal.length)throw Error('Unused planned cards');
   render(0);
@@ -1765,6 +1773,7 @@ function needsGravity(){
 }
 
 function hasFullSet(){
+  if(finalPhase)return a.every(id=>id!=null);
   for(let f=0;f<TOTAL;f++){
     const ids=[
       f*4,
@@ -1869,8 +1878,8 @@ async function celebrate(g){
   const r=tile.getBoundingClientRect();
   const br=board.getBoundingClientRect();
 
-  const width=r.width*2;
-  const height=r.height*2;
+  const width=r.width*(finalPhase?SIZE:2);
+  const height=r.height*(finalPhase?SIZE:2);
 
   const cx=br.left+br.width/2;
   const cy=br.top+br.height/2;
@@ -1981,6 +1990,19 @@ async function removeCompleted(g){
 
 /* GAME LOOP */
 
+async function beginFinal(){
+  finalPhase=true;
+  board.classList.add("sophia-reveal");
+  status.textContent="Buzlar çözülüyor…";
+  await wait(1200);
+  const ids=Array.from({length:N},(_,i)=>FINAL_BASE+i);
+  do{a=shuffle(ids.slice());}while(groups().some(g=>g.length===N));
+  board.classList.remove("sophia-reveal");
+  board.classList.add("sophia-final");
+  previousConnections.clear();
+  render(0);
+  status.textContent="Son büyük puzzle";
+}
 async function resolve(){
   setBusy(true);
 
@@ -1994,12 +2016,12 @@ async function resolve(){
         render(0);
       }
       const complete=groups().find(
-        g=>g.length===4
+        g=>g.length===(finalPhase?N:4)
       );
 
       if(complete){
         await removeCompleted(complete);
-
+        if(done===NORMAL_TOTAL&&!finalPhase){await beginFinal();break;}
         await processBoard();
 
         continue;
@@ -2305,6 +2327,7 @@ async function start(){
   const modal=document.getElementById('royal12Modal');
   function sync(){button.disabled=busy||done===TOTAL||!modal.hidden;}
   function plan(){
+    if(finalPhase)return {b:Array.from({length:N},(_,i)=>FINAL_BASE+i),targets:Array.from({length:N},(_,i)=>i),count:N};
     let best=null;
     const existing=groups();
     for(let f=0;f<TOTAL;f++){
@@ -2345,13 +2368,14 @@ async function start(){
       // Temporary QA shortcut: solve complete visible sets, including refills.
       for(let step=0;step<TOTAL*4 && done<TOTAL;step++){
         const next=plan();
-        if(!next || next.count!==4){status.textContent='Test: tamamlanabilir fotoğraf kalmadı.';break;}
+        if(!next || next.count!==(finalPhase?N:4)){status.textContent='Test: tamamlanabilir fotoğraf kalmadı.';break;}
         const before=done;
         a=next.b;
         render(120);
         await wait(150);
         combo=0;
         await removeCompleted(next.targets);
+        if(done===NORMAL_TOTAL&&!finalPhase){await beginFinal();break;}
         await processBoard();
         await resolve();
         if(done<=before)break;
@@ -2384,7 +2408,7 @@ let moves=0,peak=0,started=null,shown=false;
 const completed=[];
 const originalRemove=removeCompleted;
 removeCompleted=async function(g){
-  const id=a[g[0]]>>2;
+  const id=finalPhase?NORMAL_TOTAL:a[g[0]]>>2;
   await originalRemove(g);
   completed.push(id);
   peak=Math.max(peak,combo);
@@ -2412,7 +2436,7 @@ function show(){
   const gallery=document.getElementById('v16gallery');
   for(const id of completed){
     const b=document.createElement('button');
-    const img=document.createElement('img');img.src=photos[id];img.alt='Fotoğraf '+photoIdAt(id);
+    const img=document.createElement('img');img.src=photos[id];img.alt=id===NORMAL_TOTAL?"Sophia":'Fotoğraf '+photoIdAt(id);
     b.append(img);gallery.append(b);
     b.onclick=()=>{document.getElementById('v16large').src=photos[id];photo.hidden=false;};
   }

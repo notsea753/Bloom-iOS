@@ -1,0 +1,20 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BLOOM Celebration Lab 01</title><style>html,body{margin:0;background:#061a30;color:#fff;font:16px system-ui;overflow:hidden}canvas{display:block}button{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#d5f9f6;color:#12394a;border:0;border-radius:24px;padding:14px 28px;font:600 16px system-ui}#note{position:fixed;top:12px;left:12px;font-size:12px;color:#b9e9ed}</style><div id="note">BLOOM · Celebration Lab 01</div><button id="replay">Tekrar oynat</button><script src="https://cdn.jsdelivr.net/npm/pixi.js@8.9.2/dist/pixi.min.js"></script><script>
+(async()=>{try{
+const app=new PIXI.Application();await app.init({resizeTo:window,background:0x061a30,antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true,preference:'webgl'});document.body.prepend(app.canvas);
+const scene=new PIXI.Container(),fx=new PIXI.Container();app.stage.addChild(scene,fx);
+const tex=await PIXI.Assets.load('sophia_01.webp');
+const photo=new PIXI.Sprite(tex);photo.anchor.set(.5);
+const halo=new PIXI.Graphics(),frame=new PIXI.Graphics(),mask=new PIXI.Graphics();scene.addChild(halo,frame,photo,mask);photo.mask=mask;
+function label(t,s,c){const v=new PIXI.Text({text:t,style:{fontFamily:'Georgia',fontSize:s,fill:c,align:'center',fontWeight:'bold',dropShadow:{color:0x000000,blur:6,distance:2}}});v.anchor.set(.5);scene.addChild(v);return v}
+const logo=label('B L O O M',24,0x9ee9e9),title=label('TEBRİKLER!',36,0xffe5a0),sub=label('Seviye tamamlandı',18,0xd5f9f6);
+let particles=[],start=0;const rnd=(a,b)=>a+Math.random()*(b-a);
+function reset(){for(const p of particles)p.g.destroy();particles=[];start=performance.now();for(let i=0;i<170;i++){const g=new PIXI.Graphics(),ice=i<65,c=ice?[0x8be8ff,0xc5ffff,0x358cba][i%3]:[0xffd478,0xfff1b5,0x61d8dc][i%3];if(ice){g.poly([0,-12,7,-2,3,13,-6,4]).fill({color:c,alpha:.85}).stroke({color:0xffffff,width:.7});}else{g.rect(-3,-6,6,12).fill(c);}fx.addChild(g);const ang=rnd(0,Math.PI*2),speed=rnd(70,260);particles.push({g,ice,vx:Math.cos(ang)*speed,vy:Math.sin(ang)*speed,spin:rnd(-5,5),delay:ice?0:rnd(.8,3.5),x:rnd(-.5,.5),y:rnd(-.3,.3)});}}
+document.querySelector('#replay').onclick=reset;reset();
+app.ticker.add(()=>{const w=app.screen.width,h=app.screen.height,t=(performance.now()-start)/1000,cx=w/2,cy=h*.46,s=Math.min(w*.72,h*.39),ease=1-Math.pow(1-Math.min(1,Math.max(0,(t-.45)/1.1)),3);
+halo.clear();for(let i=0;i<18;i++){const r=s*(.55+i*.045);halo.circle(cx,cy,r).fill({color:0x38cce5,alpha:.008});}for(let i=0;i<12;i++){const a=i*Math.PI/6+t*.09;halo.poly([cx,cy,cx+Math.cos(a-.025)*s*1.5,cy+Math.sin(a-.025)*s*1.5,cx+Math.cos(a+.025)*s*1.5,cy+Math.sin(a+.025)*s*1.5]).fill({color:0x83eaff,alpha:.055*ease});}
+const d=s*ease;photo.position.set(cx,cy);photo.scale.set(d/Math.min(tex.width,tex.height));mask.clear().roundRect(cx-d/2,cy-d/2,d,d,12).fill(0xffffff);frame.clear().roundRect(cx-d/2-7,cy-d/2-7,d+14,d+14,18).stroke({color:0x55d9e8,width:9,alpha:.35}).roundRect(cx-d/2-3,cy-d/2-3,d+6,d+6,14).stroke({color:0xffdf91,width:3});photo.alpha=ease;
+logo.position.set(cx,h*.10);title.position.set(cx,h*.19);sub.position.set(cx,cy+s/2+35);for(const v of [logo,title,sub])v.alpha=Math.min(1,Math.max(0,t-1));title.scale.set(Math.min(1,w/330)*(.9+.1*ease));
+for(const p of particles){const q=t-p.delay;p.g.visible=q>=0&&q<5;if(!p.g.visible)continue;p.g.position.set(p.ice?cx+p.vx*q:cx+p.x*w+p.vx*q*.22,p.ice?cy+p.vy*q+70*q*q:-30+q*65+18*q*q);p.g.rotation=q*p.spin;p.g.scale.set(p.ice?1:Math.max(.15,Math.abs(Math.cos(q*3+p.spin))));p.g.alpha=Math.min(1,Math.max(0,(5-q)*2));}
+});
+}catch(e){document.querySelector('#note').textContent='Grafik motoru yüklenemedi: '+e.message;}})();
+</script></html>

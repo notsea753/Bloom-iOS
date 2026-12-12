@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
 """Stage only BLOOM 30.68 runtime assets; leave development archive intact."""
 from pathlib import Path
-import shutil, re, subprocess
+import shutil, re, subprocess, argparse
+parser=argparse.ArgumentParser()
+parser.add_argument('--production',action='store_true',help='Reject test-only functionality before store packaging')
+args=parser.parse_args()
 root=Path(__file__).resolve().parent.parent
 src=root/'www'
 dst=root/'www-release'
 game=(src/'bloom-alpha30-68-game.html').read_text()
 wrapper=(src/'bloom-alpha30-68.html').read_text().replace('Anılar birleştiriliyor...','Oyun hazırlanıyor...')
 
+if args.production:
+    blockers=[]
+    if 'Temporary QA shortcut' in game: blockers.append('QA auto-solve shortcut')
+    if re.search(r'BLOOM_TEST_UNLIMITED_REWARDS\s*=\s*true',game): blockers.append('Unlimited test rewards')
+    if 'Test reklamını izle' in game: blockers.append('Simulated advertisement UI')
+    if blockers: raise SystemExit('Production blocked: '+', '.join(blockers))
 files=["ice-victory-logo.PNG","logo_hd.webp","photo_stack.webp","play.webp","album.webp","bloom-bg262.webp","bloom-portrait262.webp","bloom-game270.webp","floral_blank.webp","back.webp","close.webp","floral.webp","locked.webp","music.webp","sound.webp","vibration.webp","on.webp","off.webp","plain_blank.webp","cover.webp","trophy.webp","next.webp","bloom-sophia226.webp","bloom-victory-sophia.webp","bloom-header-sophia.webp","bloom-game-frame.webp","ice-bg.webp","ice-header.webp","ice-settings.webp","ice-star.webp","ice-hint.webp","ice-deck.webp","ice-banner.webp","ice-victory-card.webp","ice-completed.webp","ice-stat.webp","ice-victory.webp","ice-time.webp","ice-moves.webp","loading-bg.webp","loading-bar-empty.webp","loading-bar-fill.webp","loading-logo.webp","loading-sophia.webp"]
 files += [f'assets/bloom10/bloom_{i:03}.webp' for i in range(1,2035)]
 files += [f'sophia_{i:02}.webp' for i in range(1,115)]

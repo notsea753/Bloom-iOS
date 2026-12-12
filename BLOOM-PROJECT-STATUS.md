@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI6 (test; UI5 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI7 (kutlama testi; UI6 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia entegrasyonu henüz teknik olarak doğrulanmadı.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=6
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=7
 - Bu oturumda yalnızca durum kaydı güncellendi; oyun kodu, fotoğraflar ve build ayarları değiştirilmedi. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -132,3 +132,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - Kullanıcı UI6 değişikliklerinin çalıştığını teyit etti. Celebration Lab 01 bağımsız görsel prototipi: www/bloom-celebration-lab01.html; PixiJS 8.9.2 CDN, WebGL, Sophia 01, 170 parçacık, tekrar oynat. UI6 oyun kodu değişmedi. CDN bağlantısı, Pages yayını ve Safari cihaz testi bekliyor; üretim için yerel paketleme gerekli.
 
 - Celebration Lab 01 Safari 404: Pages staging copy list omitted prototype. Added HTML to .github/workflows/bloom-pages.yml; deployment pending. UI6 and native packaging unchanged.
+
+- UI7: mevcut zafer düzeni, süre/hamle sayaçları, kayan galeri ve oyun motoru korunarak PixiJS WebGL şeffaf katmanı eklendi. Mevcut tebrikler PNG sprite olarak salınır, büyür ve döner; 100 parçacık ve ışık huzmeleri. CDN yüklenemezse mevcut CSS kutlama korunur. Safari/Pages ve cihaz doğrulaması bekliyor; üretim için yerel PixiJS gerekli.

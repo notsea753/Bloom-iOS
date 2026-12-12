@@ -960,7 +960,10 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 @keyframes bloom16header{0%,60%{background-position:-130% 0}90%,100%{background-position:230% 0}}
 @keyframes bloom16icon{0%,100%{filter:none}35%{filter:brightness(1.35) drop-shadow(0 0 5px #baffff)}}
 @media(prefers-reduced-motion:reduce){#royalHeader .toolbar::after{animation:none;background-position:center;opacity:.25}#royalHeader .toolbar-icon.bloom11pulse{animation:none}}
-</style><style>#royalHeader .toolbar::after{content:none!important}#royalHeader .toolbar-icon.bloom11pulse{animation:none!important}#royalHeader .toolbar-icon::after,#royalHeader .bloom-level-display::after{content:none!important}</style></head>
+</style><style>#royalHeader .toolbar::after{content:none!important}#royalHeader .toolbar-icon.bloom11pulse{animation:none!important}#royalHeader .toolbar-icon::after,#royalHeader .bloom-level-display::after{content:none!important}</style><style>/* UI21 opaque drag compositing */
+#game #board .tile{background-color:#163c50;opacity:1;mix-blend-mode:normal}
+#game #board .tile.bloom-drag-active{z-index:90!important;opacity:1!important;filter:none!important;animation:none!important;isolation:isolate;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+</style></head>
 
 <body>
 <section id="home17" hidden aria-label="Ana menü"><div class="royal263frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main><div class="home17ornament">✦ ─── ✿ ─── ✦</div><h1>BLOOM</h1><div class="home17fan"><div class="home17card" style="--angle:-22deg">✿</div><div class="home17card" style="--angle:22deg">✿</div><div class="home17card" style="--angle:0deg">✿</div></div><button id="home17Play" aria-label="Oyna">Oyna<small>Seviye 1</small></button><button id="home17Settings" aria-label="Ayarlar">⚙ Ayarlar</button><div class="home17version">BLOOM 12.0 · ALPHA 30.68</div></main></section>
@@ -1441,6 +1444,7 @@ function render(duration=180){
       n.style.zIndex=1;
     }
 
+    n.classList.remove('bloom-drag-active');
     n.style.visibility=
       hidden.has(id)?'hidden':'visible';
   }
@@ -2119,6 +2123,7 @@ board.addEventListener('pointerdown',e=>{
 
     n.style.transition='none';
     n.style.zIndex=20;
+    n.classList.add('bloom-drag-active');
   }
 });
 
@@ -3303,7 +3308,7 @@ app.ticker.add(()=>{if(document.hidden||!victory.hidden||!board.clientWidth){app
 // GPU vector bevels: only exposed edges, never connected photo seams.
 const br=board.getBoundingClientRect();
 for(const [id,n] of nodes){
- if(hidden.has(id)||moving.has(id)||n.style.visibility==='hidden'||!n.isConnected)continue;
+ if(hidden.has(id)||moving.has(id)||n.classList.contains('bloom-drag-active')||n.style.visibility==='hidden'||!n.isConnected)continue;
  const r=n.getBoundingClientRect(),x=r.left-br.left,y=r.top-br.top,tw=r.width,th=r.height;
  if(tw<8||th<8)continue;
  const edges=[['t',x+4,y+2,x+tw-4,y+2],['b',x+4,y+th-2,x+tw-4,y+th-2],['l',x+2,y+4,x+2,y+th-4],['r',x+tw-2,y+4,x+tw-2,y+th-4]];

@@ -936,7 +936,16 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 #royalHeader .bloom-level-display img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
 #royalHeader .bloom-level-display .level-label img{height:120%;max-width:100%;object-fit:contain;transform:scaleX(1.2);transform-origin:center}
 #royalHeader .bloom-level-display .level-number .level-digit{display:block;height:100%;aspect-ratio:3/4;min-width:0;flex:0 1 auto;background:#328b98;transform:translateY(-4px);-webkit-mask:var(--digit) center/contain no-repeat;mask:var(--digit) center/contain no-repeat}
-</style><style>#victory16 #v16next[hidden]{display:none!important}</style><style>#game #board::before{content:""!important;background:var(--sophia-board-image) center/100% 100% no-repeat!important}#game #board.sophia-reveal .iceSlots{opacity:0!important}#game #board.sophia-final::before{opacity:0!important}</style><style>#victory16.pixi-victory-active .v16ribbon img{opacity:0!important}#victory16.pixi-victory-active .bloom-celebration{display:none!important}body:has(#victory16.pixi-victory-active) .v16confetti{display:none!important}</style></head>
+</style><style>#victory16 #v16next[hidden]{display:none!important}</style><style>#game #board::before{content:""!important;background:var(--sophia-board-image) center/100% 100% no-repeat!important}#game #board.sophia-reveal .iceSlots{opacity:0!important}#game #board.sophia-final::before{opacity:0!important}</style><style>#victory16.pixi-victory-active .v16ribbon img{opacity:0!important}#victory16.pixi-victory-active .bloom-celebration{display:none!important}body:has(#victory16.pixi-victory-active) .v16confetti{display:none!important}</style><style>
+.toolbar-icon{position:relative;isolation:isolate;overflow:hidden;transition:filter .16s,scale .16s}
+.toolbar-icon:active:not(:disabled){scale:.92;filter:brightness(1.35)}
+.toolbar-icon::after,.bloom-level-display::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 25%,rgba(200,255,255,.26) 48%,transparent 65%);background-size:250% 100%;animation:bloom11shine 6s ease-in-out infinite}
+.bloom-level-display{position:relative;isolation:isolate}
+@keyframes bloom11shine{0%,65%{background-position:150% 0}90%,100%{background-position:-100% 0}}
+#royal15Complete.bloom11pulse svg,#royal13Hint.bloom11pulse svg{animation:bloom11pulse .65s ease-out}
+@keyframes bloom11pulse{0%{scale:1}35%{scale:1.24;filter:drop-shadow(0 0 7px #caffff)}100%{scale:1}}
+@media(prefers-reduced-motion:reduce){.toolbar-icon::after,.bloom-level-display::after{animation:none;background-position:50% 0;opacity:.35}.toolbar-icon:active:not(:disabled){scale:1}#royal15Complete.bloom11pulse svg,#royal13Hint.bloom11pulse svg{animation:none}}
+</style></head>
 
 <body>
 <section id="home17" hidden aria-label="Ana menü"><div class="royal263frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main><div class="home17ornament">✦ ─── ✿ ─── ✦</div><h1>BLOOM</h1><div class="home17fan"><div class="home17card" style="--angle:-22deg">✿</div><div class="home17card" style="--angle:22deg">✿</div><div class="home17card" style="--angle:0deg">✿</div></div><button id="home17Play" aria-label="Oyna">Oyna<small>Seviye 1</small></button><button id="home17Settings" aria-label="Ayarlar">⚙ Ayarlar</button><div class="home17version">BLOOM 12.0 · ALPHA 30.68</div></main></section>
@@ -3284,6 +3293,18 @@ if(thaw){const q=(now-thaw.t)/1150;if(q>=1)thaw=null;else{const fade=1-q;for(con
 });
 }catch(e){console.warn('BLOOM ice effects fallback',e);}}
 init();
+})();
+</script><script>
+(function(){
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(const id of ['royal15Complete','royal13Hint']){const el=document.getElementById(id);if(!el)continue;el.addEventListener('click',()=>{if(el.disabled||reduced)return;el.classList.remove('bloom11pulse');void el.offsetWidth;el.classList.add('bloom11pulse');const r=el.getBoundingClientRect();if(el.animate)el.animate([{boxShadow:'0 0 0 0 rgba(170,255,255,.8)'},{boxShadow:'0 0 0 12px rgba(170,255,255,0)'}],{duration:550});});}
+const next=document.getElementById('v16next');if(!next||reduced)return;
+const original=next.onclick;let transitioning=false;
+next.onclick=function(e){if(transitioning||next.hidden||next.disabled)return;if(typeof LEVEL!=='undefined'&&typeof MAX_LEVEL!=='undefined'&&LEVEL>=MAX_LEVEL)return;transitioning=true;
+const canvas=document.createElement('canvas');Object.assign(canvas.style,{position:'fixed',inset:'0',width:'100%',height:'100%',zIndex:'2147483646',pointerEvents:'none'});document.body.append(canvas);
+const ctx=canvas.getContext('2d');if(!ctx){original?.call(next,e);return;}const w=canvas.width=innerWidth,h=canvas.height=innerHeight;const start=performance.now();let finished=false;function finish(){if(finished)return;finished=true;original?.call(next,e);}setTimeout(finish,850);
+function frame(now){if(finished)return;const t=Math.min(1,(now-start)/650);ctx.clearRect(0,0,w,h);const x=-w+2*w*t;const grad=ctx.createLinearGradient(x-w*.7,0,x+w*.7,h);grad.addColorStop(0,'rgba(15,48,70,0)');grad.addColorStop(.45,'rgba(150,230,250,.85)');grad.addColorStop(.55,'rgba(235,255,255,.98)');grad.addColorStop(1,'rgba(15,48,70,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);ctx.strokeStyle='rgba(220,255,255,'+(Math.sin(t*Math.PI)*.7)+')';ctx.lineWidth=1.5;for(let i=0;i<14;i++){const y=h*i/14;ctx.beginPath();ctx.moveTo(x-w*.3,y);ctx.lineTo(x,y+25);ctx.lineTo(x+w*.3,y-20);ctx.stroke();}ctx.fillStyle='rgba(17,53,73,'+Math.max(0,(t-.65)/.35)+')';ctx.fillRect(0,0,w,h);if(t<1)requestAnimationFrame(frame);else finish();}requestAnimationFrame(frame);
+};
 })();
 </script></body>
 </html>

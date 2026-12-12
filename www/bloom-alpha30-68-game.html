@@ -2010,6 +2010,7 @@ async function beginFinal(){
   finalPhase=true;
   board.classList.add("sophia-reveal");
   window.bloomIceThaw?.();
+  audio21Event("ice-thaw",25);
   status.textContent="Buzlar çözülüyor…";
   await wait(1200);
   const ids=Array.from({length:N},(_,i)=>FINAL_BASE+i);
@@ -2841,33 +2842,28 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
         break;
 
       case "correct":
-
-        tone(
-          523.25,
-          0.18,
-          0.25
-        );
-
-        tone(
-          659.25,
-          0.22,
-          0.2,
-          "sine",
-          0.065
-        );
-
+        tone(659.25,.16,.19,"sine");
+        tone(987.77,.24,.12,"sine",.045);
+        tone(1975.53,.10,.035,"triangle",.02);
         break;
-
       case "photo-complete":
-        // Original bright major-key celebration, separate from ordinary joins.
-        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
-          const delay = i * 0.095;
-          tone(f, i === 3 ? 0.48 : 0.28, 0.42, "sine", delay);
-          tone(f * 2, 0.19, 0.10, "triangle", delay);
+        [523.25,659.25,783.99,1046.5].forEach((f,i)=>{
+          tone(f,.42,.23,"sine",i*.105);
+          tone(f*2,.23,.045,"triangle",i*.105);
         });
-        tone(523.25, 0.48, 0.16, "triangle", 0.285);
-        tone(1318.51, 0.31, 0.13, "sine", 0.39);
-        tone(1567.98, 0.27, 0.09, "sine", 0.49);
+        tone(1318.51,.48,.08,"sine",.45);
+        break;
+      case "ice-thaw":
+        if(context.state==="running"){
+          const d=.65,now=context.currentTime;
+          const b=context.createBuffer(1,Math.ceil(context.sampleRate*d),context.sampleRate);
+          const data=b.getChannelData(0);
+          for(let i=0;i<data.length;i++){const t=i/data.length;data[i]=(Math.random()*2-1)*Math.exp(-t*4)*(.18+.82*Math.pow(Math.abs(Math.sin(t*47)),12));}
+          const src=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
+          src.buffer=b;filter.type="bandpass";filter.frequency.value=2600;filter.Q.value=.8;gain.gain.value=.13;
+          src.connect(filter);filter.connect(gain);gain.connect(effectsGain);src.onended=()=>{src.disconnect();filter.disconnect();gain.disconnect();};src.start(now);
+        }
+        [783.99,1046.5,1318.51].forEach((f,i)=>tone(f,.45,.09,"sine",.22+i*.15));
         break;
 
       case "shuffle":

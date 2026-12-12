@@ -963,15 +963,15 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 </style><style>#royalHeader .toolbar::after{content:none!important}#royalHeader .toolbar-icon.bloom11pulse{animation:none!important}#royalHeader .toolbar-icon::after,#royalHeader .bloom-level-display::after{content:none!important}</style><style>/* UI21 opaque drag compositing */
 #game #board .tile{background-color:#163c50;opacity:1;mix-blend-mode:normal}
 #game #board .tile.bloom-drag-active{z-index:90!important;opacity:1!important;filter:none!important;animation:none!important;isolation:isolate;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-</style><style>@media(max-height:600px){#victory16:not([hidden]){overflow-y:auto!important}#royal12Panel{max-height:90dvh;overflow-y:auto}} </style><style id="bloom-ui41-native-layout">
+</style><style>@media(max-height:600px){#victory16:not([hidden]){overflow-y:auto!important}#royal12Panel{max-height:90dvh;overflow-y:auto}} </style><style id="bloom-ui42-native-layout">
 /* Wrapper owns safe-area insets; do not reserve them again inside its iframe. */
 html.bloom-embedded #royalHeader{padding-top:0!important}
 html.bloom-embedded #ad24Banner{bottom:0!important}
 #royalHeader .toolbar{height:clamp(48px,13vw,58px)!important;min-height:48px!important;margin:0!important}
 #royalHeader .toolbar-icon{width:44px!important;height:44px!important;background-size:30px 30px!important}
 #royalHeader .toolbar-left,#royalHeader .toolbar-right{top:50%!important}
-#royalHeader .toolbar > .bloom-level-display{height:100%!important;padding:0!important;gap:2px!important;justify-content:center!important}
-#royalHeader .bloom-level-display .level-label{height:15px!important;font-size:13px!important;line-height:15px!important;font-weight:800!important;letter-spacing:1.2px!important;color:#19536a!important;-webkit-text-stroke:0!important}
+#royalHeader .toolbar > .bloom-level-display{height:100%!important;padding:0 0 3px!important;gap:1px!important;justify-content:center!important}
+#royalHeader .bloom-level-display .level-label{height:17px!important;font-size:15px!important;line-height:17px!important;font-weight:800!important;letter-spacing:1.2px!important;color:#19536a!important;-webkit-text-stroke:0!important}
 #royalHeader .bloom-level-display .level-label img{display:none!important}
 #royalHeader .bloom-level-display .level-label::before{content:"SEVİYE"}
 #royalHeader .bloom-level-display .level-number{height:22px!important;font-size:23px!important;line-height:22px!important;font-weight:900!important;color:#19536a!important;-webkit-text-stroke:0!important}
@@ -3414,6 +3414,8 @@ window.addEventListener('pagehide',e=>{token++;canvas.style.display='none';if(e.
 </script><script>
 (function(){
 const header=document.getElementById('royalHeader'),bar=header?.querySelector('.toolbar');if(!bar)return;
+// UI42: static header artwork keeps typography and icons crisp; no GPU overlay.
+return;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});if(!gl)return;
 try{

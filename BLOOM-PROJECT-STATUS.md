@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI13 (UI12 shader ve UI13 fotoğraf sunumu; UI11 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI14 (sinematik açılış; UI13 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia entegrasyonu henüz teknik olarak doğrulanmadı.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=13
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=14
 - Bu oturumda yalnızca durum kaydı güncellendi; oyun kodu, fotoğraflar ve build ayarları değiştirilmedi. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -144,3 +144,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - User confirmed UI10 effects work. UI11 adds CSS crystal glints and press response, star/hint pulse, Canvas 2D 650ms outgoing ice transition before existing next-level handler. Reduced motion bypasses motion. No gameplay changes intended; deployment/device verification pending. Opening screen and audio/haptics not changed.
 
 - User confirmed UI11 visually. Combined UI12/13: WebGL procedural Voronoi refraction/frost shader over Sophia reveal only, existing 1200ms timing and fallback preserved; completion crystal frame, shadow depth and CSS light sweep within existing 1300ms. No actual 3D geometry or persistent board shader. Reduced motion skips shader animation. Pages/device and shader compilation on target pending.
+
+- User approved UI13. UI14 modifies entry wrapper only: existing logo and Sophia assets retained, Canvas 2D crystal particles and logo light sweep during actual loading, 280ms ready fade, reduced motion immediate reveal. No artificial minimum loading time. Game file unchanged. Pages/device verification pending.

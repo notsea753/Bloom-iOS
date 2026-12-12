@@ -2795,8 +2795,8 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
     if (now - (lastCardSound.get(name) ?? -Infinity) < 0.075 && now >= lastCardSound.get(name)) return;
     lastCardSound.set(name, now);
     const [duration, frequency, volume] = ({
-      'card-deal':[.105,2100,.23], 'card-fall':[.24,1250,.19],
-      'card-flip':[.075,3200,.17], 'card-land':[.045,750,.19]
+      'card-deal':[.13,1900,.34], 'card-fall':[.24,1250,.19],
+      'card-flip':[.075,3200,.17], 'card-land':[.075,950,.38]
     })[name];
     const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate);
     const samples=buffer.getChannelData(0);
@@ -2813,12 +2813,11 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
 
   function play(name) {
 
-    if (
-      !soundEnabled ||
-      !unlocked ||
-      !context ||
-      document.hidden
-    ) return;
+    if(!soundEnabled||document.hidden)return;
+    if(!unlocked||!context||context.state!=="running"){
+      if(name==="card-deal"||name==="card-land"||name==="card-flip"){try{window.parent.bloomCardAudio?.(name);}catch(e){}}
+      return;
+    }
 
     switch (name) {
       case "card-deal":
@@ -3113,6 +3112,7 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
       clearTimeout(recoveryTimer);
       resetContext();
     }
+    try{window.parent.bloomCardAudioUnlock?.();}catch(e){}
     unlock();
   }
   window.addEventListener("focus", recover);

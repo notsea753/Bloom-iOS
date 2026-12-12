@@ -960,7 +960,7 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 @keyframes bloom16header{0%,60%{background-position:-130% 0}90%,100%{background-position:230% 0}}
 @keyframes bloom16icon{0%,100%{filter:none}35%{filter:brightness(1.35) drop-shadow(0 0 5px #baffff)}}
 @media(prefers-reduced-motion:reduce){#royalHeader .toolbar::after{animation:none;background-position:center;opacity:.25}#royalHeader .toolbar-icon.bloom11pulse{animation:none}}
-</style></head>
+</style><style>#royalHeader .toolbar::after{content:none!important}#royalHeader .toolbar-icon.bloom11pulse{animation:none!important}#royalHeader .toolbar-icon::after,#royalHeader .bloom-level-display::after{content:none!important}</style></head>
 
 <body>
 <section id="home17" hidden aria-label="Ana menü"><div class="royal263frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main><div class="home17ornament">✦ ─── ✿ ─── ✦</div><h1>BLOOM</h1><div class="home17fan"><div class="home17card" style="--angle:-22deg">✿</div><div class="home17card" style="--angle:22deg">✿</div><div class="home17card" style="--angle:0deg">✿</div></div><button id="home17Play" aria-label="Oyna">Oyna<small>Seviye 1</small></button><button id="home17Settings" aria-label="Ayarlar">⚙ Ayarlar</button><div class="home17version">BLOOM 12.0 · ALPHA 30.68</div></main></section>
@@ -3339,6 +3339,30 @@ Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'1
 const phase=gl.getUniformLocation(p,'phase'),time=gl.getUniformLocation(p,'time');let token=0;
 new MutationObserver(()=>{if(!board.classList.contains('sophia-reveal')){token++;canvas.style.display='none';return;}if(!loaded||reduced||gl.isContextLost())return;const id=++token;canvas.width=Math.max(1,Math.min(768,board.clientWidth*2));canvas.height=Math.max(1,Math.min(768,board.clientHeight*2));gl.viewport(0,0,canvas.width,canvas.height);canvas.style.display='block';const start=performance.now();function draw(now){if(id!==token)return;const t=Math.min(1,(now-start)/1150);gl.uniform1f(phase,t);gl.uniform1f(time,t*2.);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(t<1)requestAnimationFrame(draw);else canvas.style.display='none';}requestAnimationFrame(draw);}).observe(board,{attributes:true,attributeFilter:['class']});
 }catch(e){console.warn('BLOOM shader fallback',e);}
+})();
+</script><script>
+(function(){
+const header=document.getElementById('royalHeader'),bar=header?.querySelector('.toolbar');if(!bar)return;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});if(!gl)return;
+try{
+function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,'attribute vec2 pos;varying vec2 uv;void main(){uv=pos*.5+.5;gl_Position=vec4(pos,0.,1.);}'));
+gl.attachShader(p,shader(gl.FRAGMENT_SHADER,`
+precision mediump float;
+varying vec2 uv;uniform sampler2D art;uniform float time;uniform float pulse;uniform float mode;uniform float thaw;
+void main(){vec2 q=vec2(uv.x,1.-uv.y);vec4 base=texture2D(art,q);float wave=exp(-pow((uv.x-fract(time*.16)*1.5+.25)*8.,2.));float facet=pow(abs(sin(uv.x*43.+uv.y*17.)),14.);vec2 shift=vec2(sin(uv.y*28.+time)*.008,cos(uv.x*36.)*.006);vec3 refr=texture2D(art,clamp(q+shift,0.,1.)).rgb;float shine=wave*(.16+facet*.22)+thaw*.25; if(mode>0.5){shine=.12*wave+pulse*(.45+facet*.25);refr=vec3(.75,.98,1.);}gl_FragColor=vec4(mix(refr,vec3(.82,1.,1.),.5),base.a*clamp(shine,0.,.8));}
+`));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(p,'pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const u={};for(const k of ['time','pulse','mode','thaw','art'])u[k]=gl.getUniformLocation(p,k);
+const assets=[['ice-header.webp',header],['ice-settings.webp',document.getElementById('royal12Open')],['ice-star.webp',document.getElementById('royal15Complete')],['ice-hint.webp',document.getElementById('royal13Hint')]];
+const textures=assets.map(([src,el])=>{const t=gl.createTexture(),item={t,el,ready:false,hit:-1e6};const im=new Image();im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);item.ready=true;};im.src=src;el?.addEventListener('pointerdown',()=>{item.hit=performance.now();});return item;});
+Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'3'});if(getComputedStyle(header).position==='static')header.style.position='relative';header.append(canvas);header.classList.add('bloom17gpu');
+gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+let last=0,thawAt=-1e6;const board=document.getElementById('board');if(board)new MutationObserver(()=>{if(board.classList.contains('sophia-reveal'))thawAt=performance.now();}).observe(board,{attributes:true,attributeFilter:['class']});
+function draw(now){requestAnimationFrame(draw);if(document.hidden||gl.isContextLost()||now-last<33)return;last=now;const r=header.getBoundingClientRect();if(!r.width||!r.height||getComputedStyle(header).visibility==='hidden')return;const d=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(u.time,reduced.matches?0:now/1000);gl.uniform1f(u.thaw,reduced.matches?0:Math.max(0,1-(now-thawAt)/1200));textures.forEach((item,i)=>{if(!item.ready||!item.el)return;const a=item.el.getBoundingClientRect();gl.viewport(Math.round((a.left-r.left)*d),Math.round((r.bottom-a.bottom)*d),Math.round(a.width*d),Math.round(a.height*d));gl.bindTexture(gl.TEXTURE_2D,item.t);gl.uniform1f(u.mode,i?1:0);gl.uniform1f(u.pulse,reduced.matches?0:Math.max(0,1-(now-item.hit)/650));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);});}requestAnimationFrame(draw);
+canvas.addEventListener('webglcontextlost',()=>{canvas.hidden=true;header.classList.remove('bloom17gpu');});
+}catch(e){console.warn('BLOOM header GPU fallback',e);}
 })();
 </script></body>
 </html>

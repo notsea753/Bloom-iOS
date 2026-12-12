@@ -170,6 +170,22 @@ workflows:
             npx cap add android
           fi
           npx cap sync android
+      - name: Lock Android orientation to portrait
+        script: |
+          python3 <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          ns = 'http://schemas.android.com/apk/res/android'
+          ET.register_namespace('android', ns)
+          tree = ET.parse(p)
+          activities = tree.findall('./application/activity')
+          main = [a for a in activities if a.get('{'+ns+'}name', '').endswith('MainActivity')]
+          assert main, 'MainActivity not found'
+          for a in main:
+              a.set('{'+ns+'}screenOrientation', 'portrait')
+          tree.write(p, encoding='utf-8', xml_declaration=True)
+          PY
       - name: Configure BLOOM Android icon
         script: |
           set -e

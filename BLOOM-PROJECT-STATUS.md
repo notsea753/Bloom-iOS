@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI7 (kutlama testi; UI6 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI9 (kutlama testi; UI6 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia entegrasyonu henüz teknik olarak doğrulanmadı.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=7
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=9
 - Bu oturumda yalnızca durum kaydı güncellendi; oyun kodu, fotoğraflar ve build ayarları değiştirilmedi. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -136,3 +136,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI7: mevcut zafer düzeni, süre/hamle sayaçları, kayan galeri ve oyun motoru korunarak PixiJS WebGL şeffaf katmanı eklendi. Mevcut tebrikler PNG sprite olarak salınır, büyür ve döner; 100 parçacık ve ışık huzmeleri. CDN yüklenemezse mevcut CSS kutlama korunur. Safari/Pages ve cihaz doğrulaması bekliyor; üretim için yerel PixiJS gerekli.
 
 - UI7 Pages run 48976643576 successful; user sees unchanged victory screen. UI8 adds visible diagnostic for CDN, WebGL, texture, reduced motion and errors; iframe ui=8. Game mechanics unchanged. Deployment and device result pending.
+
+- UI9: user confirmed PixiJS works with Reduce Motion off. Removed diagnostic badge; reduced motion now renders static ribbon, rays and 18 static particles via PixiJS; normal mode unchanged. Gallery unchanged pending separate accessibility review. CDN and Pages/device verification pending.

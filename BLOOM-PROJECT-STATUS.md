@@ -198,3 +198,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI37: user reported deal sounds work after next level but pickup/swap silent until settings opened. Reuse persistent parent AudioContext for all effects, initialize unlocked from running state, retry unlock on play, detach child gains/listener without closing shared context. Safari/device and deployment verification pending.
 
 - UI38: UI37 Pages run 48991146844 succeeded but user reports movement audio still absent. Move full effects engine into persistent wrapper; iframe delegates play/configure/unlock, standalone fallback retained. Parent owns gains and lifecycle across level navigation. Device and CI verification pending.
+
+- UI38 verification: Pages run 48991748825 completed successfully. User confirmed level-transition sound issue resolved in Safari. Keep persistent audio engine; native audio lifecycle and full gameplay regression remain pending. Next: 36 additional Sophia images (user supplied), native iOS/Android verification and release preparation.

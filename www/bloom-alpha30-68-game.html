@@ -3184,10 +3184,12 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
 <script>
 const audio21Settings={music:true,sound:true,vibration:true};
 try{const saved=JSON.parse(localStorage.getItem('bloom.alpha21.audio')||'{}');for(const k of Object.keys(audio21Settings))if(typeof saved[k]==='boolean')audio21Settings[k]=saved[k];}catch(e){}
-function audio21Event(name,ms=0){try{window.BloomAudio?.play(name);}catch(e){}if(ms&&audio21Settings.vibration&&typeof navigator.vibrate==='function'){try{navigator.vibrate(ms);}catch(e){}}}
+function audio21NativeHaptics(){try{const cap=window.parent.Capacitor;return cap?.isNativePlatform?.()&&cap.isPluginAvailable?.('Haptics')?cap.Plugins.Haptics:null;}catch(e){return null;}}
+let audio21LastHaptic=-Infinity;
+function audio21Event(name,ms=0){try{window.BloomAudio?.play(name);}catch(e){}if(!ms||!audio21Settings.vibration||document.hidden)return;const now=performance.now();if(now-audio21LastHaptic<45)return;audio21LastHaptic=now;const native=audio21NativeHaptics();if(native){try{Promise.resolve(native.impact({style:ms>=40?'MEDIUM':'LIGHT'})).catch(()=>{});return;}catch(e){}}if(typeof navigator.vibrate==='function'){try{navigator.vibrate(ms);}catch(e){}}}
 (function(){
 const controls={music:'audio21Music',sound:'audio21Sound',vibration:'audio21Vibration'};
-function sync(){window.BloomAudio.configure(audio21Settings);for(const [key,id] of Object.entries(controls)){const b=document.getElementById(id);b.setAttribute('aria-pressed',String(audio21Settings[key]));b.querySelector('small').textContent=audio21Settings[key]?'Açık':'Kapalı';}const note=document.querySelector('.royal12Note');note.textContent=typeof navigator.vibrate==='function'?'Tercihler otomatik kaydedilir.':'Tercihler kaydedilir. Bu tarayıcı titreşimi desteklemiyor.';}
+function sync(){window.BloomAudio.configure(audio21Settings);for(const [key,id] of Object.entries(controls)){const b=document.getElementById(id);b.setAttribute('aria-pressed',String(audio21Settings[key]));b.querySelector('small').textContent=audio21Settings[key]?'Açık':'Kapalı';}const note=document.querySelector('.royal12Note');note.textContent=(audio21NativeHaptics()||typeof navigator.vibrate==='function')?'Tercihler otomatik kaydedilir.':'Tercihler kaydedilir. Bu tarayıcı titreşimi desteklemiyor.';}
 for(const [key,id] of Object.entries(controls))document.getElementById(id).onclick=()=>{audio21Settings[key]=!audio21Settings[key];try{localStorage.setItem('bloom.alpha21.audio',JSON.stringify(audio21Settings));}catch(e){}sync();if(key==='vibration'&&audio21Settings[key])audio21Event('button',20);};
 document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('button:disabled'))audio21Event('button');});
 sync();

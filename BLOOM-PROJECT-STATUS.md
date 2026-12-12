@@ -1,14 +1,14 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI19 (kart dağıtım sesi; UI18 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI20 (teknik optimizasyon; UI19 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
-- Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia entegrasyonu henüz teknik olarak doğrulanmadı.
+- Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia final mekanizması kullanıcı tarafından çalışır olarak teyit edildi; güncel sürümde 150 seviye regresyon testi bekliyor.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=19
-- Bu oturumda yalnızca durum kaydı güncellendi; oyun kodu, fotoğraflar ve build ayarları değiştirilmedi. Canlı yayın ve native build yeniden test edilmedi.
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=20
+- Görsel ve özellik geliştirmeleri UI19 itibarıyla donduruldu. Yalnızca teknik düzeltmeler ve yayın hazırlığı yapılacak. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
 
@@ -158,3 +158,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI18 only puzzle board: reuse existing Pixi Graphics context, exposed edge layered bevel highlights and moving glints, 720ms new connection seam light, skip moving/hidden pieces, static reduced motion, board ticker maxFPS 30. No new texture refraction shader; simulated optical depth via vector strokes. Menu/gallery/header unchanged. Device/Pages/performance verification pending.
 
 - UI19 card deal/land sounds strengthened; initialDeal already invokes sounds, but iframe reload can lose Web Audio unlock. Parent wrapper retains a gesture-unlocked audio context and synthesizes deal/land/flip fallback only when child audio is unavailable and sound setting enabled. No animation timing changes. Safari gesture policy and live deployment unverified.
+
+- UI20 technical only: board Pixi ticker stopped while victory visible or document hidden; header RAF cancelled in same conditions; pagehide releases board/header/thaw GPU resources (BFCache preserved); reduced motion skips unused thaw context. No visual feature changes. Runtime performance and device regression pending. Offline Pixi, native haptics, photo cache and release QA remain.

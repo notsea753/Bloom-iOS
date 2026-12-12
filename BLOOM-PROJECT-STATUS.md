@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI14 (sinematik açılış; UI13 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI15 (ses tasarımı; UI14 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia entegrasyonu henüz teknik olarak doğrulanmadı.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=14
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=15
 - Bu oturumda yalnızca durum kaydı güncellendi; oyun kodu, fotoğraflar ve build ayarları değiştirilmedi. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -148,3 +148,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - User approved UI13. UI14 modifies entry wrapper only: existing logo and Sophia assets retained, Canvas 2D crystal particles and logo light sweep during actual loading, 280ms ready fade, reduced motion immediate reveal. No artificial minimum loading time. Game file unchanged. Pages/device verification pending.
 
 - UI14 optional preview=1 holds loading screen until at least 6 seconds after initialization, only after real game readiness. Normal link unchanged; deployment pending.
+
+- UI14 preview not visually confirmed; user chose to continue. UI15 refines existing Web Audio correct/photo-complete tones, adds synthesized filtered ice crack and chimes at Sophia reveal plus 25ms vibration on supported browsers. Existing settings/music preserved; iOS Safari vibration unsupported, native haptics not implemented. Pages and listening/device tests pending.

@@ -3305,21 +3305,7 @@ async function init(){try{if(!window.PIXI)await new Promise((ok,no)=>{const s=do
 app=new PIXI.Application();await app.init({width:Math.max(1,board.clientWidth),height:Math.max(1,board.clientHeight),backgroundAlpha:0,antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true,preference:'webgl'});Object.assign(app.canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'80',borderRadius:'inherit'});board.append(app.canvas);g=new PIXI.Graphics();app.stage.addChild(g);app.ticker.maxFPS=30;ready=true;
 const syncBoardGPU=()=>{if(!app)return;const active=!document.hidden&&victory.hidden;app.canvas.style.visibility=active?'visible':'hidden';if(active)app.ticker.start();else app.ticker.stop();};document.addEventListener('visibilitychange',syncBoardGPU);const gpuObserver=new MutationObserver(syncBoardGPU);gpuObserver.observe(victory,{attributes:true,attributeFilter:['hidden']});window.addEventListener('pagehide',e=>{if(e.persisted){app?.ticker.stop();return;}ready=false;gpuObserver.disconnect();document.removeEventListener('visibilitychange',syncBoardGPU);if(app){app.destroy(true,{children:true});app=null;}},{once:false});window.addEventListener('pageshow',syncBoardGPU);syncBoardGPU();
 app.ticker.add(()=>{if(document.hidden||!victory.hidden||!board.clientWidth){app.canvas.style.visibility='hidden';return;}app.canvas.style.visibility='visible';const w=board.clientWidth,h=board.clientHeight;if(app.screen.width!==w||app.screen.height!==h)app.renderer.resize(w,h);const now=performance.now(),t=reduced?0:now/1000;g.clear();
-// GPU vector bevels: only exposed edges, never connected photo seams.
 const br=board.getBoundingClientRect();
-for(const [id,n] of nodes){
- if(hidden.has(id)||moving.has(id)||n.classList.contains('bloom-drag-active')||n.style.visibility==='hidden'||!n.isConnected)continue;
- const r=n.getBoundingClientRect(),x=r.left-br.left,y=r.top-br.top,tw=r.width,th=r.height;
- if(tw<8||th<8)continue;
- const edges=[['t',x+4,y+2,x+tw-4,y+2],['b',x+4,y+th-2,x+tw-4,y+th-2],['l',x+2,y+4,x+2,y+th-4],['r',x+tw-2,y+4,x+tw-2,y+th-4]];
- for(const [side,x1,y1,x2,y2] of edges){
-  if(n.style.getPropertyValue('--edge-'+side)==='0px')continue;
-  const bright=side==='t'||side==='l',phase=.5;
-  g.moveTo(x1,y1).lineTo(x2,y2).stroke({color:bright?0xc9ffff:0x173f58,width:3,alpha:bright?.17:.25});
-  g.moveTo(x1,y1).lineTo(x2,y2).stroke({color:0xe0ffff,width:1,alpha:(bright?.24:.10)+phase*.12});
-  
- }
-}
 seams=seams.filter(s=>now-s.t<720);
 for(const s of seams){const n=nodes.get(s.id),m=nodes.get(s.other);if(!n||!m||hidden.has(s.id)||hidden.has(s.other)||moving.has(s.id)||moving.has(s.other))continue;const r=n.getBoundingClientRect(),q=(now-s.t)/720,fade=(1-q)*(1-q),x=r.left-br.left,y=r.top-br.top;const cx=s.vertical?x+r.width:x+r.width/2,cy=s.vertical?y+r.height/2:y+r.height;const len=(s.vertical?r.height:r.width)*.5*Math.min(1,q*3);for(const [width,alpha] of [[8,.12],[4,.28],[1.5,.9]]){g.moveTo(cx-(s.vertical?0:len),cy-(s.vertical?len:0)).lineTo(cx+(s.vertical?0:len),cy+(s.vertical?len:0)).stroke({color:0xcaffff,width,alpha:alpha*fade});}}
 const a=.10+.025*Math.sin(t*.9);g.roundRect(2,2,w-4,h-4,10).stroke({color:0xafffff,width:2,alpha:a});for(let i=0;i<6;i++){const y=(i+.5)*h/6;g.moveTo(3,y).lineTo(13,y-9).lineTo(20,y-5).stroke({color:0xc7ffff,width:1,alpha:a});g.moveTo(w-3,y).lineTo(w-13,y+9).lineTo(w-20,y+5).stroke({color:0xc7ffff,width:1,alpha:a});}

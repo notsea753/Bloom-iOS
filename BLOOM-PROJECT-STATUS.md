@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI32 (ekran uyumluluğu; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI33 (animasyon kaynak temizliği; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia final mekanizması kullanıcı tarafından çalışır olarak teyit edildi; güncel sürümde 150 seviye regresyon testi bekliyor.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=32
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=33
 - Görsel ve özellik geliştirmeleri UI19 itibarıyla donduruldu. Yalnızca teknik düzeltmeler ve yayın hazırlığı yapılacak. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -184,3 +184,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI31: existing vibration events use parent Capacitor Haptics plugin on native platforms (already declared dependency), LIGHT/MEDIUM impact by existing duration, 45ms rate limit, browser navigator.vibrate fallback when native unavailable, respect setting and visibility. No new gameplay events. Native plugin registration and device behavior pending build/test; Safari iOS cannot verify native haptics.
 
 - UI32: host iframe constrained to dynamic viewport and safe area, board fit uses visible viewport and coalesced resize callbacks, short screens permit victory/settings scrolling. Device safe-area behavior and layout regression not verified. No new features.
+
+- UI33: victory ticker capped 30fps and paused when hidden, BFCache restores victory, stale async errors ignored, particle references cleared; board initialization guarded against page disposal; header image callbacks detached on disposal. No new features. Runtime regression and memory profiling pending.

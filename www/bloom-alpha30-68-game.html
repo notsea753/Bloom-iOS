@@ -3314,16 +3314,16 @@ for(const [id,n] of nodes){
  const edges=[['t',x+4,y+2,x+tw-4,y+2],['b',x+4,y+th-2,x+tw-4,y+th-2],['l',x+2,y+4,x+2,y+th-4],['r',x+tw-2,y+4,x+tw-2,y+th-4]];
  for(const [side,x1,y1,x2,y2] of edges){
   if(n.style.getPropertyValue('--edge-'+side)==='0px')continue;
-  const bright=side==='t'||side==='l',phase=reduced?.5:.5+.5*Math.sin(t*1.4+x*.025+y*.017);
+  const bright=side==='t'||side==='l',phase=.5;
   g.moveTo(x1,y1).lineTo(x2,y2).stroke({color:bright?0xc9ffff:0x173f58,width:3,alpha:bright?.17:.25});
   g.moveTo(x1,y1).lineTo(x2,y2).stroke({color:0xe0ffff,width:1,alpha:(bright?.24:.10)+phase*.12});
-  if(!reduced&&bright){const q=(t*.23+(x+y)*.003)%1,k=Math.min(1,q+.18);g.moveTo(x1+(x2-x1)*q,y1+(y2-y1)*q).lineTo(x1+(x2-x1)*k,y1+(y2-y1)*k).stroke({color:0xffffff,width:1.5,alpha:.48});}
+  
  }
 }
 seams=seams.filter(s=>now-s.t<720);
 for(const s of seams){const n=nodes.get(s.id),m=nodes.get(s.other);if(!n||!m||hidden.has(s.id)||hidden.has(s.other)||moving.has(s.id)||moving.has(s.other))continue;const r=n.getBoundingClientRect(),q=(now-s.t)/720,fade=(1-q)*(1-q),x=r.left-br.left,y=r.top-br.top;const cx=s.vertical?x+r.width:x+r.width/2,cy=s.vertical?y+r.height/2:y+r.height;const len=(s.vertical?r.height:r.width)*.5*Math.min(1,q*3);for(const [width,alpha] of [[8,.12],[4,.28],[1.5,.9]]){g.moveTo(cx-(s.vertical?0:len),cy-(s.vertical?len:0)).lineTo(cx+(s.vertical?0:len),cy+(s.vertical?len:0)).stroke({color:0xcaffff,width,alpha:alpha*fade});}}
 const a=.10+.025*Math.sin(t*.9);g.roundRect(2,2,w-4,h-4,10).stroke({color:0xafffff,width:2,alpha:a});for(let i=0;i<6;i++){const y=(i+.5)*h/6;g.moveTo(3,y).lineTo(13,y-9).lineTo(20,y-5).stroke({color:0xc7ffff,width:1,alpha:a});g.moveTo(w-3,y).lineTo(w-13,y+9).lineTo(w-20,y+5).stroke({color:0xc7ffff,width:1,alpha:a});}
-if(!reduced){const x=(Math.sin(t*.65)*.5+.5)*w;g.poly([x-30,0,x-10,0,x+65,h,x+45,h]).fill({color:0xb8faff,alpha:.025});}
+
 bursts=bursts.filter(b=>now-b.t<650);for(const b of bursts){const q=(now-b.t)/650,alpha=1-q;g.circle(b.x,b.y,5+q*42).stroke({color:0xb5ffff,width:2,alpha:alpha*.75});for(const p of b.p){const x=b.x+Math.cos(p.a)*p.v*q,y=b.y+Math.sin(p.a)*p.v*q;g.poly([x,y-p.r,x+p.r,y,x,y+p.r,x-p.r,y]).fill({color:0xd4ffff,alpha});}}
 if(thaw){const q=(now-thaw.t)/1150;if(q>=1)thaw=null;else{const fade=1-q;for(const p of thaw.shards){const x=p.x+p.vx*q,y=p.y+p.vy*q+25*q*q,s=w/16*p.s*fade;g.poly([x-s,y-s,x+s,y-s*.4,x+s*.4,y+s,x-s*.7,y+s*.4]).fill({color:0x9eddec,alpha:fade*.48}).stroke({color:0xe6ffff,width:1,alpha:fade*.8});}for(let i=0;i<9;i++){const a=i*6.283/9;const x=w/2+Math.cos(a)*w*.6,y=h/2+Math.sin(a)*h*.6;g.moveTo(w/2,h/2).lineTo((x+w/2)/2+9,(y+h/2)/2-8).lineTo(x,y).stroke({color:0xe9ffff,width:1.5,alpha:fade*.7});}}}
 });

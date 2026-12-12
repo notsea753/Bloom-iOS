@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI37 (seviye geçişi ses düzeltmesi; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI38 (kalıcı ses motoru; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia final mekanizması kullanıcı tarafından çalışır olarak teyit edildi; güncel sürümde 150 seviye regresyon testi bekliyor.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=37
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=38
 - Görsel ve özellik geliştirmeleri UI19 itibarıyla donduruldu. Yalnızca teknik düzeltmeler ve yayın hazırlığı yapılacak. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -196,3 +196,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI36 verification: Pages run 48989959088 completed successfully; logs confirm PASS for 150 level plans, 2148 photo IDs, Sophia range and progress recovery. Package 2213 files, 663833906 bytes. Native builds, actual gameplay and device performance still pending.
 
 - UI37: user reported deal sounds work after next level but pickup/swap silent until settings opened. Reuse persistent parent AudioContext for all effects, initialize unlocked from running state, retry unlock on play, detach child gains/listener without closing shared context. Safari/device and deployment verification pending.
+
+- UI38: UI37 Pages run 48991146844 succeeded but user reports movement audio still absent. Move full effects engine into persistent wrapper; iframe delegates play/configure/unlock, standalone fallback retained. Parent owns gains and lifecycle across level navigation. Device and CI verification pending.

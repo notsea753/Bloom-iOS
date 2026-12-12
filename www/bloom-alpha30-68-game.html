@@ -2614,6 +2614,13 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
 "use strict";
 
 (() => {
+  let host=null;try{if(window.parent!==window)host=window.parent.BloomAudio;}catch(e){}
+  if(host){
+    const gesture=()=>{try{window.parent.bloomCardAudioUnlock?.();host.unlock();}catch(e){}};
+    for(const event of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(event,gesture,{capture:true,passive:true});
+    window.BloomAudio={unlock:gesture,recover:()=>host.recover(),configure:s=>host.configure(s),play:n=>host.play(n),pause:()=>{}};
+    return;
+  }
 
   let context = null, sharedContext=false, stateListener=null;
   let effectsGain = null;

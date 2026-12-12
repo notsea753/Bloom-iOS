@@ -951,6 +951,15 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 .completion::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(230,255,255,.48) 48%,transparent 65%);background-size:300% 100%;animation:bloom13sweep 1.1s ease-out both}
 @keyframes bloom13sweep{from{background-position:100% 0}to{background-position:0% 0}}
 @media(prefers-reduced-motion:reduce){.completion::after{animation:none;opacity:.15}}
+</style><style>
+#royalHeader .toolbar-icon::after,#royalHeader .bloom-level-display::after{content:none!important;animation:none!important}
+#royalHeader .toolbar-icon{isolation:auto;overflow:visible}
+#royalHeader .toolbar::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,rgba(190,250,255,.22),transparent 65%);background-size:55% 100%;background-repeat:no-repeat;animation:bloom16header 7s ease-in-out infinite}
+#royalHeader .toolbar-left,#royalHeader .toolbar-right,#royalHeader .bloom-level-display{z-index:1}
+#royalHeader .toolbar-icon.bloom11pulse{animation:bloom16icon .65s ease-out}
+@keyframes bloom16header{0%,60%{background-position:-130% 0}90%,100%{background-position:230% 0}}
+@keyframes bloom16icon{0%,100%{filter:none}35%{filter:brightness(1.35) drop-shadow(0 0 5px #baffff)}}
+@media(prefers-reduced-motion:reduce){#royalHeader .toolbar::after{animation:none;background-position:center;opacity:.25}#royalHeader .toolbar-icon.bloom11pulse{animation:none}}
 </style></head>
 
 <body>
@@ -3299,7 +3308,7 @@ init();
 </script><script>
 (function(){
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-for(const id of ['royal15Complete','royal13Hint']){const el=document.getElementById(id);if(!el)continue;el.addEventListener('click',()=>{if(el.disabled||reduced)return;el.classList.remove('bloom11pulse');void el.offsetWidth;el.classList.add('bloom11pulse');const r=el.getBoundingClientRect();if(el.animate)el.animate([{boxShadow:'0 0 0 0 rgba(170,255,255,.8)'},{boxShadow:'0 0 0 12px rgba(170,255,255,0)'}],{duration:550});});}
+for(const id of ['royal15Complete','royal13Hint']){const el=document.getElementById(id);if(!el)continue;el.addEventListener('click',()=>{if(el.disabled||reduced)return;el.classList.remove('bloom11pulse');void el.offsetWidth;el.classList.add('bloom11pulse');});}
 const next=document.getElementById('v16next');if(!next||reduced)return;
 const original=next.onclick;let transitioning=false;
 next.onclick=function(e){if(transitioning||next.hidden||next.disabled)return;if(typeof LEVEL!=='undefined'&&typeof MAX_LEVEL!=='undefined'&&LEVEL>=MAX_LEVEL)return;transitioning=true;

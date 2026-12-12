@@ -130,3 +130,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - 12.12.2026 UI6: Sophia arka planı yeniden etkinleştirildi; normal puzzle dağıtımı korunur. Son normal puzzle sonrası 1.2 sn buz çözülmesi, ardından mevcut tahta boyutunda karışık Sophia parçaları, mevcut grup sürükleme/birleştirme motoru. Zafer yalnızca final puzzle sonrası. QA yıldızı normal aşama sonunda durur; ikinci dokunuş finali çözer. Oyun commit c7161805. Safari iframe ui=6. JS çalışma testi, Pages ve cihaz doğrulaması bekliyor. Fotoğraf yüklenmedi, main değişmedi.
 
 - Kullanıcı UI6 değişikliklerinin çalıştığını teyit etti. Celebration Lab 01 bağımsız görsel prototipi: www/bloom-celebration-lab01.html; PixiJS 8.9.2 CDN, WebGL, Sophia 01, 170 parçacık, tekrar oynat. UI6 oyun kodu değişmedi. CDN bağlantısı, Pages yayını ve Safari cihaz testi bekliyor; üretim için yerel paketleme gerekli.
+
+- Celebration Lab 01 Safari 404: Pages staging copy list omitted prototype. Added HTML to .github/workflows/bloom-pages.yml; deployment pending. UI6 and native packaging unchanged.

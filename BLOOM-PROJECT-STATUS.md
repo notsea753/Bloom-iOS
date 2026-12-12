@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI18 (Crystal Puzzle Engine; UI17 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI19 (kart dağıtım sesi; UI18 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia entegrasyonu henüz teknik olarak doğrulanmadı.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=18
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=19
 - Bu oturumda yalnızca durum kaydı güncellendi; oyun kodu, fotoğraflar ve build ayarları değiştirilmedi. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -156,3 +156,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI17 uses standalone WebGL header canvas (not shared Pixi context), existing ice header and three icon textures, alpha masked shader highlights, texture distortion and Sophia thaw pulse, 30fps cap and reduced motion static. Existing DOM controls and level art retained. Level-specific crystallization not implemented. GPU/device/Pages verification pending.
 
 - UI18 only puzzle board: reuse existing Pixi Graphics context, exposed edge layered bevel highlights and moving glints, 720ms new connection seam light, skip moving/hidden pieces, static reduced motion, board ticker maxFPS 30. No new texture refraction shader; simulated optical depth via vector strokes. Menu/gallery/header unchanged. Device/Pages/performance verification pending.
+
+- UI19 card deal/land sounds strengthened; initialDeal already invokes sounds, but iframe reload can lose Web Audio unlock. Parent wrapper retains a gesture-unlocked audio context and synthesizes deal/land/flip fallback only when child audio is unavailable and sound setting enabled. No animation timing changes. Safari gesture policy and live deployment unverified.

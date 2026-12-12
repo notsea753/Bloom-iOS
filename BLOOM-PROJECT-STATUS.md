@@ -202,3 +202,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI38 verification: Pages run 48991748825 completed successfully. User confirmed level-transition sound issue resolved in Safari. Keep persistent audio engine; native audio lifecycle and full gameplay regression remain pending. Next: 36 additional Sophia images (user supplied), native iOS/Android verification and release preparation.
 
 - User deferred 36 additional Sophia images until later; proceed with UI38 native TestFlight and Android debug APK using existing 2148 images. Codemagic workflows bloom-ios-test and bloom-android-test inspected; manual build initiation required, no native build started from chat. iOS upload configured without automatic TestFlight distribution or App Store submission.
+
+- User reports iOS Codemagic build green but TestFlight update not visible. YAML verified submit_to_testflight false; App Store Connect upload/processing and tester assignment not yet verified. No build configuration changed pending diagnosis.

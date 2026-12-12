@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI43 (kalıcı ses motoru; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI44 (kalıcı ses motoru; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia final mekanizması kullanıcı tarafından çalışır olarak teyit edildi; güncel sürümde 150 seviye regresyon testi bekliyor.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=43
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=44
 - Görsel ve özellik geliştirmeleri UI19 itibarıyla donduruldu. Yalnızca teknik düzeltmeler ve yayın hazırlığı yapılacak. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -214,3 +214,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI42: confirmed header WebGL overlay z-index 3 above toolbar text/icons, with refracted header texture and icon-sized viewports. Disable header-only GPU initialization to isolate blur; retain static ice artwork, increase level label 13 to 15px and slightly lift level group. Board and other effects unchanged. Actual blur cause and device appearance pending verification; CI pending.
 
 - UI43: user landscape screenshot shows stretched tiles and crisp UI42 header. Web wrapper hides iframe in landscape and displays bilingual rotate-to-portrait notice without reloading game. Existing iOS Codemagic portrait lock retained; Android workflow now sets MainActivity screenOrientation portrait after cap sync. Web deployment and native build/device verification pending.
+
+- UI44: user requests original level ribbon and numeral artwork after noticing similar iOS top-region blur in ChatGPT. Restore PNG ribbon and masked numeral artwork with compact centered sizing (52% label, 35% digits, slight upward offset). Keep small icons, static header, board size, decks, audio and portrait safeguards. Blur origin not conclusively verified; CI and device visual check pending.

@@ -18,12 +18,18 @@ if missing: raise SystemExit('Missing runtime assets: '+', '.join(missing))
 for html in (game,wrapper):
     for js in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',html,re.S|re.I):
         subprocess.run(['node','--check','-'],input=js,text=True,check=True)
+pixi=root/'node_modules'/'pixi.js'
+for name in ('dist/pixi.min.js','LICENSE'):
+    if not (pixi/name).is_file(): raise SystemExit('Missing PixiJS dependency: '+name+'; run npm install')
 if dst.exists(): shutil.rmtree(dst)
 dst.mkdir()
 for x in files:
     p=dst/x
     p.parent.mkdir(parents=True,exist_ok=True)
     shutil.copy2(src/x,p)
+(dst/'vendor').mkdir()
+shutil.copy2(pixi/'dist/pixi.min.js',dst/'vendor'/'pixi.min.js')
+shutil.copy2(pixi/'LICENSE',dst/'vendor'/'pixi-LICENSE.txt')
 (dst/'index.html').write_text(wrapper)
 (dst/'bloom-alpha30-68-game.html').write_text(game)
 print('Release files:',sum(p.is_file() for p in dst.rglob('*')))

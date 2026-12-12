@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI9 (kutlama testi; UI6 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI10 (buz efektleri testi; UI9 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia entegrasyonu henüz teknik olarak doğrulanmadı.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=9
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=10
 - Bu oturumda yalnızca durum kaydı güncellendi; oyun kodu, fotoğraflar ve build ayarları değiştirilmedi. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -138,3 +138,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI7 Pages run 48976643576 successful; user sees unchanged victory screen. UI8 adds visible diagnostic for CDN, WebGL, texture, reduced motion and errors; iframe ui=8. Game mechanics unchanged. Deployment and device result pending.
 
 - UI9: user confirmed PixiJS works with Reduce Motion off. Removed diagnostic badge; reduced motion now renders static ribbon, rays and 18 static particles via PixiJS; normal mode unchanged. Gallery unchanged pending separate accessibility review. CDN and Pages/device verification pending.
+
+- UI10: board PixiJS overlay, edge glints and subtle shimmer, new connection bursts, Sophia 1150ms procedural ice shard/crack overlay within existing 1200ms transition. Reduced motion static edges only. Existing victory uses separate PixiJS context; same library shared if loaded. No shader/refraction simulation yet. Gameplay rules unchanged; runtime and Pages/device tests pending.

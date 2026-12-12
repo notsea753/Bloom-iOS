@@ -2203,14 +2203,20 @@ board.addEventListener(
 async function preload(){
  const required=[...new Set([...photos,'ice-bg.webp','ice-header.webp','ice-settings.webp','ice-star.webp','ice-hint.webp','ice-deck.webp','ice-banner.webp'])];
  let loaded=0;
- await Promise.all(required.map(async src=>{
+ let cursor=0;
+ async function worker(){while(cursor<required.length){const src=required[cursor++];
   const img=new Image();
   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error(src));img.src=src;});
-  if(img.decode)await img.decode();
+  if(img.decode)await img.decode().catch(()=>{if(!img.naturalWidth)throw new Error(src);});
   loaded++;
   if(!window.bloomContinuingLevel)window.parent.postMessage({type:'bloom-loading-progress',value:Math.floor(loaded/required.length*100)},location.origin);
- }));
+ }}
+ await Promise.all(Array.from({length:Math.min(3,required.length)},worker));
 }
+let prefetchTimer=0,prefetchEpoch=0;
+function cancelPhotoPrefetch(){clearTimeout(prefetchTimer);prefetchEpoch++;}
+function schedulePhotoPrefetch(){cancelPhotoPrefetch();const epoch=prefetchEpoch;const queue=[...new Set(nextLevelPhotos())];prefetchTimer=setTimeout(async()=>{for(const src of queue){if(epoch!==prefetchEpoch||document.hidden)return;await new Promise(resolve=>{const img=new Image();img.onload=img.onerror=resolve;img.src=src;});await new Promise(resolve=>setTimeout(resolve,100));}},500);}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPhotoPrefetch();});window.addEventListener('pagehide',cancelPhotoPrefetch);
  
 /* START */
 
@@ -2226,7 +2232,7 @@ async function start(){
     await initialDeal();
 
     await resolve();
-    setTimeout(()=>{for(const src of [...nextLevelPhotos()]){const img=new Image();img.src=src;}},500);
+    schedulePhotoPrefetch();
 
   }catch(error){
     if(!window.bloomContinuingLevel)window.parent.postMessage({type:'bloom-loading-error'},location.origin);
@@ -3238,7 +3244,7 @@ function requestAd24(kind){
 </script><script>window.dispatchEvent(new Event('resize'));</script><script>window.dispatchEvent(new Event('resize'));</script><script>requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));</script><script>requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));</script><script>requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));</script><script>requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));</script><script>
 
 </script><script>
-(function(){const assets=[...new Set(['bloom-bg262.webp','logo_hd.webp','bloom-portrait262.webp','floral_blank.webp','photo_stack.webp','bloom-game-frame.webp','bloom-header-sophia.webp','bloom-victory-sophia.webp',sophiaSrc(sophiaId(LEVEL)),...photos])];for(const src of assets){const img=new Image();img.src=src;}})();
+(function(){const assets=[...new Set(['bloom-bg262.webp','logo_hd.webp','bloom-portrait262.webp','floral_blank.webp','photo_stack.webp','bloom-game-frame.webp','bloom-header-sophia.webp','bloom-victory-sophia.webp'])];for(const src of assets){const img=new Image();img.src=src;}})();
 </script><script>
 (function(){
 const host=window.parent!==window?window.parent:window;

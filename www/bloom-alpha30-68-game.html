@@ -2382,7 +2382,7 @@ async function start(){
     if(finalPhase)return {b:Array.from({length:N},(_,i)=>FINAL_BASE+i),targets:Array.from({length:N},(_,i)=>i),count:N};
     let best=null;
     const existing=groups();
-    for(let f=0;f<TOTAL;f++){
+    for(let f=0;f<NORMAL_TOTAL;f++){
       const ids=Array.from({length:4},(_,i)=>f*4+i).filter(id=>a.includes(id));
       if(ids.length<2)continue;
       const sources=ids.map(id=>a.indexOf(id));
@@ -2433,7 +2433,7 @@ async function start(){
         if(done<=before)break;
         if(done<TOTAL)setBusy(true);
       }
-    }catch(error){status.textContent='Tamamlama hatası: '+error.message;}
+    }catch(error){status.textContent='Tamamlama işlemi başarısız oldu.';console.warn('BLOOM QA completion',error);}
     finally{pending=false;setBusy(false);}
   });
   const observer=new MutationObserver(sync);

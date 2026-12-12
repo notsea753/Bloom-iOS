@@ -192,3 +192,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI35: add Node VM regression for actual level plan, photo permutation, Sophia bounds and progress recovery; shared packaging runs test and rejects empty assets. Removed obsolete game source rewrite from packaging. Tests are data-level, not interactive gameplay; CI execution pending.
 
 - UI36: optional --production gate in shared packaging rejects QA auto-solve, unlimited test rewards and simulated ads. Existing Pages/Codemagic test workflows intentionally remain test mode; production workflow must explicitly pass --production. QA normal scan bounded to NORMAL_TOTAL, internal errors logged instead of displayed. UI35 Pages run 48989802221 was in progress when checked. Store release remains blocked pending removal/replacement of test features and device verification.
+
+- UI36 verification: Pages run 48989959088 completed successfully; logs confirm PASS for 150 level plans, 2148 photo IDs, Sophia range and progress recovery. Package 2213 files, 663833906 bytes. Native builds, actual gameplay and device performance still pending.

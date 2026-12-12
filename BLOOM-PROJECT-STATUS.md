@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI38 (kalıcı ses motoru; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI39 (kalıcı ses motoru; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia final mekanizması kullanıcı tarafından çalışır olarak teyit edildi; güncel sürümde 150 seviye regresyon testi bekliyor.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=38
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=39
 - Görsel ve özellik geliştirmeleri UI19 itibarıyla donduruldu. Yalnızca teknik düzeltmeler ve yayın hazırlığı yapılacak. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -204,3 +204,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - User deferred 36 additional Sophia images until later; proceed with UI38 native TestFlight and Android debug APK using existing 2148 images. Codemagic workflows bloom-ios-test and bloom-android-test inspected; manual build initiation required, no native build started from chat. iOS upload configured without automatic TestFlight distribution or App Store submission.
 
 - User reports iOS Codemagic build green but TestFlight update not visible. YAML verified submit_to_testflight false; App Store Connect upload/processing and tester assignment not yet verified. No build configuration changed pending diagnosis.
+
+- UI39: native screenshot shows oversized header, low controls and clipped deck artwork. Wrapper already reserves safe areas; remove duplicate embedded header top padding and banner bottom inset, compact toolbar to 48–58 CSS px, 44px touch targets, center level digits and fit deck art. Existing board fit reallocates freed vertical space. Native cause is inferred from CSS, device verification and CI pending. No photo or mechanic changes.

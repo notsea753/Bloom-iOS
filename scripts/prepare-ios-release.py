@@ -7,7 +7,7 @@ src=root/'www'
 dst=root/'www-release'
 game=(src/'bloom-alpha30-68-game.html').read_text()
 wrapper=(src/'bloom-alpha30-68.html').read_text().replace('Anılar birleştiriliyor...','Oyun hazırlanıyor...')
-game=game.replace(',sophiaSrc(sophiaId(LEVEL))','')
+
 files=["ice-victory-logo.PNG","logo_hd.webp","photo_stack.webp","play.webp","album.webp","bloom-bg262.webp","bloom-portrait262.webp","bloom-game270.webp","floral_blank.webp","back.webp","close.webp","floral.webp","locked.webp","music.webp","sound.webp","vibration.webp","on.webp","off.webp","plain_blank.webp","cover.webp","trophy.webp","next.webp","bloom-sophia226.webp","bloom-victory-sophia.webp","bloom-header-sophia.webp","bloom-game-frame.webp","ice-bg.webp","ice-header.webp","ice-settings.webp","ice-star.webp","ice-hint.webp","ice-deck.webp","ice-banner.webp","ice-victory-card.webp","ice-completed.webp","ice-stat.webp","ice-victory.webp","ice-time.webp","ice-moves.webp","loading-bg.webp","loading-bar-empty.webp","loading-bar-fill.webp","loading-logo.webp","loading-sophia.webp"]
 files += [f'assets/bloom10/bloom_{i:03}.webp' for i in range(1,2035)]
 files += [f'sophia_{i:02}.webp' for i in range(1,115)]
@@ -32,5 +32,8 @@ shutil.copy2(pixi/'dist/pixi.min.js',dst/'vendor'/'pixi.min.js')
 shutil.copy2(pixi/'LICENSE',dst/'vendor'/'pixi-LICENSE.txt')
 (dst/'index.html').write_text(wrapper)
 (dst/'bloom-alpha30-68-game.html').write_text(game)
+subprocess.run(['node',str(root/'scripts/test-bloom-runtime.cjs'),str(dst/'bloom-alpha30-68-game.html')],check=True)
+for path in dst.rglob('*'):
+    if path.is_file() and path.stat().st_size==0: raise SystemExit('Empty runtime asset: '+str(path))
 print('Release files:',sum(p.is_file() for p in dst.rglob('*')))
 print('Release bytes:',sum(p.stat().st_size for p in dst.rglob('*') if p.is_file()))

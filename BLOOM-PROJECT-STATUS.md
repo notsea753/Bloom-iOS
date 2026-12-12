@@ -134,3 +134,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - Celebration Lab 01 Safari 404: Pages staging copy list omitted prototype. Added HTML to .github/workflows/bloom-pages.yml; deployment pending. UI6 and native packaging unchanged.
 
 - UI7: mevcut zafer düzeni, süre/hamle sayaçları, kayan galeri ve oyun motoru korunarak PixiJS WebGL şeffaf katmanı eklendi. Mevcut tebrikler PNG sprite olarak salınır, büyür ve döner; 100 parçacık ve ışık huzmeleri. CDN yüklenemezse mevcut CSS kutlama korunur. Safari/Pages ve cihaz doğrulaması bekliyor; üretim için yerel PixiJS gerekli.
+
+- UI7 Pages run 48976643576 successful; user sees unchanged victory screen. UI8 adds visible diagnostic for CDN, WebGL, texture, reduced motion and errors; iframe ui=8. Game mechanics unchanged. Deployment and device result pending.

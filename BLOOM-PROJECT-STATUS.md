@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI27 (üst konsol GPU optimizasyonu; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI28 (fotoğraf yükleme optimizasyonu; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia final mekanizması kullanıcı tarafından çalışır olarak teyit edildi; güncel sürümde 150 seviye regresyon testi bekliyor.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=27
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=28
 - Görsel ve özellik geliştirmeleri UI19 itibarıyla donduruldu. Yalnızca teknik düzeltmeler ve yayın hazırlığı yapılacak. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -174,3 +174,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI26: board Pixi ticker wakes on join, seam, thaw, resize and visibility restore; stops after effects expire. Outer frame brightness fixed at prior mean .10 to allow idle rendering stop. Header/victory unchanged. No new features. Device regression and measured performance pending.
 
 - UI27: header GPU draw interval 66ms (~15fps maximum), cache element geometry until resize/visibility change, reduced-motion single render refreshed on asset load and settings change, fix undefined GLSL negative-base pow. No new features. Device smoothness, measured performance and deployment pending.
+
+- UI28: current level preload limited to three concurrent workers; removed duplicate eager photo warmup; next-level prefetch sequential, cancellable between requests on hidden/pagehide. Browser cache retained; no photo changes. Loading speed and memory measurement pending.

@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI35 (otomatik paketleme testleri; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI36 (yayın öncesi kontroller; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia final mekanizması kullanıcı tarafından çalışır olarak teyit edildi; güncel sürümde 150 seviye regresyon testi bekliyor.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=35
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=36
 - Görsel ve özellik geliştirmeleri UI19 itibarıyla donduruldu. Yalnızca teknik düzeltmeler ve yayın hazırlığı yapılacak. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -190,3 +190,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI34: validate legacy progress, mirror completed-level checkpoint to versioned localStorage record, recover highest valid level, record final completion separately without changing existing level-150 replay behavior. Both writes independently attempted. Same-origin localStorage backup is not cloud backup and cannot survive storage deletion; mid-level board state not saved. Device regression pending.
 
 - UI35: add Node VM regression for actual level plan, photo permutation, Sophia bounds and progress recovery; shared packaging runs test and rejects empty assets. Removed obsolete game source rewrite from packaging. Tests are data-level, not interactive gameplay; CI execution pending.
+
+- UI36: optional --production gate in shared packaging rejects QA auto-solve, unlimited test rewards and simulated ads. Existing Pages/Codemagic test workflows intentionally remain test mode; production workflow must explicitly pass --production. QA normal scan bounded to NORMAL_TOTAL, internal errors logged instead of displayed. UI35 Pages run 48989802221 was in progress when checked. Store release remains blocked pending removal/replacement of test features and device verification.

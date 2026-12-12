@@ -1399,6 +1399,7 @@ function updateBorders(){
         if(!previousConnections.has(key)){
           glowIds.add(id);
           glowIds.add(other);
+          if(!hidden.size&&!moving.size)window.bloomCrystalSeam?.(id,other,q===p+1);
         }
       }
     }
@@ -3290,13 +3291,31 @@ window.addEventListener('pagehide',stop);
 (function(){
 const board=document.getElementById('board'),victory=document.getElementById('victory16');if(!board)return;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let app,g,bursts=[],thaw=null,ready=false;
+let app,g,bursts=[],thaw=null,ready=false,seams=[];
 const rand=(a,b)=>a+Math.random()*(b-a);
 window.bloomIceJoin=(x,y)=>{if(ready&&!reduced&&bursts.length<12){const b=board.getBoundingClientRect();bursts.push({x:x-b.left,y:y-b.top,t:performance.now(),p:Array.from({length:12},()=>({a:rand(0,6.28),v:rand(22,85),r:rand(1,4)}))});}};
+window.bloomCrystalSeam=(id,other,vertical)=>{if(ready&&!reduced&&seams.length<24)seams.push({id,other,vertical,t:performance.now()});};
 window.bloomIceThaw=()=>{if(ready&&!reduced){const w=board.clientWidth,h=board.clientHeight;thaw={t:performance.now(),shards:Array.from({length:48},(_,i)=>{const x=(i%8+.5)*w/8,y=(Math.floor(i/8)+.5)*h/6;return {x,y,vx:(x-w/2)*.9,vy:(y-h/2)*.7,r:rand(0,6.28),s:rand(.7,1.3)};})};}};
 async function init(){try{if(!window.PIXI)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pixi.js@8.9.2/dist/pixi.min.js';s.onload=ok;s.onerror=no;document.head.append(s);});
-app=new PIXI.Application();await app.init({width:Math.max(1,board.clientWidth),height:Math.max(1,board.clientHeight),backgroundAlpha:0,antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true,preference:'webgl'});Object.assign(app.canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'80',borderRadius:'inherit'});board.append(app.canvas);g=new PIXI.Graphics();app.stage.addChild(g);ready=true;
+app=new PIXI.Application();await app.init({width:Math.max(1,board.clientWidth),height:Math.max(1,board.clientHeight),backgroundAlpha:0,antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true,preference:'webgl'});Object.assign(app.canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'80',borderRadius:'inherit'});board.append(app.canvas);g=new PIXI.Graphics();app.stage.addChild(g);app.ticker.maxFPS=30;ready=true;
 app.ticker.add(()=>{if(document.hidden||!victory.hidden||!board.clientWidth){app.canvas.style.visibility='hidden';return;}app.canvas.style.visibility='visible';const w=board.clientWidth,h=board.clientHeight;if(app.screen.width!==w||app.screen.height!==h)app.renderer.resize(w,h);const now=performance.now(),t=reduced?0:now/1000;g.clear();
+// GPU vector bevels: only exposed edges, never connected photo seams.
+const br=board.getBoundingClientRect();
+for(const [id,n] of nodes){
+ if(hidden.has(id)||moving.has(id)||n.style.visibility==='hidden'||!n.isConnected)continue;
+ const r=n.getBoundingClientRect(),x=r.left-br.left,y=r.top-br.top,tw=r.width,th=r.height;
+ if(tw<8||th<8)continue;
+ const edges=[['t',x+4,y+2,x+tw-4,y+2],['b',x+4,y+th-2,x+tw-4,y+th-2],['l',x+2,y+4,x+2,y+th-4],['r',x+tw-2,y+4,x+tw-2,y+th-4]];
+ for(const [side,x1,y1,x2,y2] of edges){
+  if(n.style.getPropertyValue('--edge-'+side)==='0px')continue;
+  const bright=side==='t'||side==='l',phase=reduced?.5:.5+.5*Math.sin(t*1.4+x*.025+y*.017);
+  g.moveTo(x1,y1).lineTo(x2,y2).stroke({color:bright?0xc9ffff:0x173f58,width:3,alpha:bright?.17:.25});
+  g.moveTo(x1,y1).lineTo(x2,y2).stroke({color:0xe0ffff,width:1,alpha:(bright?.24:.10)+phase*.12});
+  if(!reduced&&bright){const q=(t*.23+(x+y)*.003)%1,k=Math.min(1,q+.18);g.moveTo(x1+(x2-x1)*q,y1+(y2-y1)*q).lineTo(x1+(x2-x1)*k,y1+(y2-y1)*k).stroke({color:0xffffff,width:1.5,alpha:.48});}
+ }
+}
+seams=seams.filter(s=>now-s.t<720);
+for(const s of seams){const n=nodes.get(s.id),m=nodes.get(s.other);if(!n||!m||hidden.has(s.id)||hidden.has(s.other)||moving.has(s.id)||moving.has(s.other))continue;const r=n.getBoundingClientRect(),q=(now-s.t)/720,fade=(1-q)*(1-q),x=r.left-br.left,y=r.top-br.top;const cx=s.vertical?x+r.width:x+r.width/2,cy=s.vertical?y+r.height/2:y+r.height;const len=(s.vertical?r.height:r.width)*.5*Math.min(1,q*3);for(const [width,alpha] of [[8,.12],[4,.28],[1.5,.9]]){g.moveTo(cx-(s.vertical?0:len),cy-(s.vertical?len:0)).lineTo(cx+(s.vertical?0:len),cy+(s.vertical?len:0)).stroke({color:0xcaffff,width,alpha:alpha*fade});}}
 const a=.10+.025*Math.sin(t*.9);g.roundRect(2,2,w-4,h-4,10).stroke({color:0xafffff,width:2,alpha:a});for(let i=0;i<6;i++){const y=(i+.5)*h/6;g.moveTo(3,y).lineTo(13,y-9).lineTo(20,y-5).stroke({color:0xc7ffff,width:1,alpha:a});g.moveTo(w-3,y).lineTo(w-13,y+9).lineTo(w-20,y+5).stroke({color:0xc7ffff,width:1,alpha:a});}
 if(!reduced){const x=(Math.sin(t*.65)*.5+.5)*w;g.poly([x-30,0,x-10,0,x+65,h,x+45,h]).fill({color:0xb8faff,alpha:.025});}
 bursts=bursts.filter(b=>now-b.t<650);for(const b of bursts){const q=(now-b.t)/650,alpha=1-q;g.circle(b.x,b.y,5+q*42).stroke({color:0xb5ffff,width:2,alpha:alpha*.75});for(const p of b.p){const x=b.x+Math.cos(p.a)*p.v*q,y=b.y+Math.sin(p.a)*p.v*q;g.poly([x,y-p.r,x+p.r,y,x,y+p.r,x-p.r,y]).fill({color:0xd4ffff,alpha});}}

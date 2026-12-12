@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI40 (kalıcı ses motoru; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI41 (kalıcı ses motoru; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia final mekanizması kullanıcı tarafından çalışır olarak teyit edildi; güncel sürümde 150 seviye regresyon testi bekliyor.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=40
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=41
 - Görsel ve özellik geliştirmeleri UI19 itibarıyla donduruldu. Yalnızca teknik düzeltmeler ve yayın hazırlığı yapılacak. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -208,3 +208,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI39: native screenshot shows oversized header, low controls and clipped deck artwork. Wrapper already reserves safe areas; remove duplicate embedded header top padding and banner bottom inset, compact toolbar to 48–58 CSS px, 44px touch targets, center level digits and fit deck art. Existing board fit reallocates freed vertical space. Native cause is inferred from CSS, device verification and CI pending. No photo or mechanic changes.
 
 - UI40: user confirmed home-screen web app enlarges puzzle cards. Keep UI39 toolbar/deck heights and board fit; reduce visible icons to 30px within 44px touch targets, shrink level display to 76%, remove label stretch, replace compressed closed-deck artwork with compact CSS ice gradient/frame. Flight card artwork unchanged. PWA storage appears separate (level 1 screenshot); no progress migration performed. CI and visual device verification pending.
+
+- UI41: user approved smaller toolbar icons but rejected level label/number alignment. Replace visible PNG label and masked digits with centered CSS text (13px label, 23px number from existing aria-label), retain underlying level logic, header height, icons, decks and board. Device visual check and CI pending.

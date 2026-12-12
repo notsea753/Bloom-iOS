@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI29 (yerel PixiJS; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI30 (ses motoru optimizasyonu; UI25 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia final mekanizması kullanıcı tarafından çalışır olarak teyit edildi; güncel sürümde 150 seviye regresyon testi bekliyor.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=29
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=30
 - Görsel ve özellik geliştirmeleri UI19 itibarıyla donduruldu. Yalnızca teknik düzeltmeler ve yayın hazırlığı yapılacak. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -178,3 +178,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI28: current level preload limited to three concurrent workers; removed duplicate eager photo warmup; next-level prefetch sequential, cancellable between requests on hidden/pagehide. Browser cache retained; no photo changes. Loading speed and memory measurement pending.
 
 - UI29: pin pixi.js 8.9.2 npm dependency, stage dist/pixi.min.js and LICENSE under vendor in shared iOS/Android/Pages release script, Pages installs dependencies before staging, active game uses local URL. No package lock existed. Build requires npm network at build time, native runtime no CDN required; Safari full offline not implemented. Build and device verification pending.
+
+- UI30: reuse card noise buffers per duration in game and parent, clear game caches on context reset, avoid child effects context when sound muted, suspend parent fallback on hidden and close on non-BFCache pagehide. Existing music uses separate player; device audio recovery and sound toggles need testing. Parent resume on next gesture. No new features.

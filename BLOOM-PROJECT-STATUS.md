@@ -200,3 +200,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI38: UI37 Pages run 48991146844 succeeded but user reports movement audio still absent. Move full effects engine into persistent wrapper; iframe delegates play/configure/unlock, standalone fallback retained. Parent owns gains and lifecycle across level navigation. Device and CI verification pending.
 
 - UI38 verification: Pages run 48991748825 completed successfully. User confirmed level-transition sound issue resolved in Safari. Keep persistent audio engine; native audio lifecycle and full gameplay regression remain pending. Next: 36 additional Sophia images (user supplied), native iOS/Android verification and release preparation.
+
+- User deferred 36 additional Sophia images until later; proceed with UI38 native TestFlight and Android debug APK using existing 2148 images. Codemagic workflows bloom-ios-test and bloom-android-test inspected; manual build initiation required, no native build started from chat. iOS upload configured without automatic TestFlight distribution or App Store submission.

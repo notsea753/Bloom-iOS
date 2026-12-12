@@ -8,7 +8,7 @@
 #loading .bottom{z-index:2}#loading .cinema{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #loading .track{filter:drop-shadow(0 0 7px rgba(140,240,255,.6))}
 @media(prefers-reduced-motion:reduce){#loading .logo,#loading .spin{animation:none}}
-</style></head><body><iframe title="BLOOM" src="bloom-alpha30-68-game.html?ui=21" allow="autoplay; fullscreen"></iframe><div id="loading"><img class="logo" src="loading-logo.webp" alt="BLOOM"><img class="sophia" src="loading-sophia.webp" alt=""><div class="bottom"><div class="spin"></div><strong id="pct">YÜKLENİYOR... %0</strong><div class="track"><div class="fill"></div></div><small id="note">Anılar birleştiriliyor...</small><button id="retry" hidden>Tekrar dene</button></div></div><script>
+</style></head><body><iframe title="BLOOM" src="bloom-alpha30-68-game.html?ui=22" allow="autoplay; fullscreen"></iframe><div id="loading"><img class="logo" src="loading-logo.webp" alt="BLOOM"><img class="sophia" src="loading-sophia.webp" alt=""><div class="bottom"><div class="spin"></div><strong id="pct">YÜKLENİYOR... %0</strong><div class="track"><div class="fill"></div></div><small id="note">Anılar birleştiriliyor...</small><button id="retry" hidden>Tekrar dene</button></div></div><script>
 const loading=document.getElementById('loading'),frame=document.querySelector('iframe');
 function error(){document.getElementById('note').textContent='Yükleme tamamlanamadı.';document.getElementById('retry').hidden=false;}
 const timeout=setTimeout(error,30000);

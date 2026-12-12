@@ -936,7 +936,7 @@ html,html.bloom-next-level,body{background:#102b40 url('ice-bg.webp') center/cov
 #royalHeader .bloom-level-display img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
 #royalHeader .bloom-level-display .level-label img{height:120%;max-width:100%;object-fit:contain;transform:scaleX(1.2);transform-origin:center}
 #royalHeader .bloom-level-display .level-number .level-digit{display:block;height:100%;aspect-ratio:3/4;min-width:0;flex:0 1 auto;background:#328b98;transform:translateY(-4px);-webkit-mask:var(--digit) center/contain no-repeat;mask:var(--digit) center/contain no-repeat}
-</style><style>#victory16 #v16next[hidden]{display:none!important}</style><style>#game #board::before{content:""!important;background:var(--sophia-board-image) center/100% 100% no-repeat!important}#game #board.sophia-reveal .iceSlots{opacity:0!important}#game #board.sophia-final::before{opacity:0!important}</style></head>
+</style><style>#victory16 #v16next[hidden]{display:none!important}</style><style>#game #board::before{content:""!important;background:var(--sophia-board-image) center/100% 100% no-repeat!important}#game #board.sophia-reveal .iceSlots{opacity:0!important}#game #board.sophia-final::before{opacity:0!important}</style><style>#victory16.pixi-victory-active .v16ribbon img{opacity:0!important}#victory16.pixi-victory-active .bloom-celebration{display:none!important}body:has(#victory16.pixi-victory-active) .v16confetti{display:none!important}</style></head>
 
 <body>
 <section id="home17" hidden aria-label="Ana menü"><div class="royal263frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main><div class="home17ornament">✦ ─── ✿ ─── ✦</div><h1>BLOOM</h1><div class="home17fan"><div class="home17card" style="--angle:-22deg">✿</div><div class="home17card" style="--angle:22deg">✿</div><div class="home17card" style="--angle:0deg">✿</div></div><button id="home17Play" aria-label="Oyna">Oyna<small>Seviye 1</small></button><button id="home17Settings" aria-label="Ayarlar">⚙ Ayarlar</button><div class="home17version">BLOOM 12.0 · ALPHA 30.68</div></main></section>
@@ -3237,5 +3237,31 @@ window.addEventListener('load',()=>music.sync(),{once:true});
 document.getElementById('audio21Music').addEventListener('click',()=>music.setEnabled(audio21Settings.music));
 
 })();
-</script><script>window.addEventListener('load',()=>requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))),{once:true});</script><script>document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('selectstart',e=>e.preventDefault());</script></body>
+</script><script>window.addEventListener('load',()=>requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))),{once:true});</script><script>document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('selectstart',e=>e.preventDefault());</script><script>
+(function(){
+const screen=document.getElementById('victory16'),ribbon=screen.querySelector('.v16ribbon img');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+let app=null,loading=null,epoch=0,particles=[],sprite,shine,started=0;
+function library(){if(window.PIXI)return Promise.resolve();if(!loading)loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pixi.js@8.9.2/dist/pixi.min.js';s.onload=ok;s.onerror=no;document.head.append(s);});return loading;}
+async function begin(){const token=++epoch;try{
+await library();if(token!==epoch||screen.hidden)return;
+const p=new PIXI.Application();await p.init({width:innerWidth,height:innerHeight,backgroundAlpha:0,antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true,preference:'webgl'});
+if(token!==epoch||screen.hidden){p.destroy(true,{children:true});return;}
+app=p;const tex=await PIXI.Assets.load(ribbon.src);if(token!==epoch||screen.hidden)return;
+const canvas=p.canvas;Object.assign(canvas.style,{position:'fixed',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'509'});document.body.append(canvas);
+sprite=new PIXI.Sprite(tex);sprite.anchor.set(.5);shine=new PIXI.Graphics();p.stage.addChild(shine,sprite);
+screen.classList.add('pixi-victory-active');started=performance.now();
+const rnd=(a,b)=>a+Math.random()*(b-a);
+particles=Array.from({length:100},(_,i)=>{const g=new PIXI.Graphics();const color=[0x9ffaff,0xffd78c,0x48c8e2,0xffffff][i%4];if(i%3===0)g.poly([0,-7,4,0,0,7,-4,0]).fill(color);else g.rect(-2,-4,4,8).fill(color);p.stage.addChild(g);return {g,x:Math.random(),phase:Math.random()*7,speed:rnd(35,95),spin:rnd(-3,3),size:rnd(.5,1.2)};});
+p.ticker.add(()=>{if(screen.hidden||document.hidden)return;const w=innerWidth,h=innerHeight;if(p.screen.width!==w||p.screen.height!==h)p.renderer.resize(w,h);const t=(performance.now()-started)/1000,b=ribbon.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+const e=1-Math.pow(1-Math.min(1,t/.85),3),pulse=1+.025*Math.sin(t*2.5);sprite.position.set(cx,cy+Math.sin(t*2)*3);sprite.width=b.width*(.78+.22*e)*pulse;sprite.height=b.height*(.78+.22*e)*pulse;sprite.rotation=.018*Math.sin(t*1.8);sprite.alpha=e;
+shine.clear();for(let i=0;i<12;i++){const a=i*Math.PI/6+t*.16,r=b.width*.65;shine.poly([cx,cy,cx+Math.cos(a-.035)*r,cy+Math.sin(a-.035)*r,cx+Math.cos(a+.035)*r,cy+Math.sin(a+.035)*r]).fill({color:0x9defff,alpha:.055*e});}
+for(const q of particles){const y=((t*q.speed+q.phase*100)%(h+50))-25;q.g.position.set(q.x*w+Math.sin(t+q.phase)*18,y);q.g.rotation=t*q.spin;q.g.scale.set(q.size*(.45+.55*Math.abs(Math.cos(t*2+q.phase))),q.size);q.g.alpha=.35+.45*Math.sin(t+q.phase)**2;}
+});
+}catch(e){screen.classList.remove('pixi-victory-active');if(app){app.destroy(true,{children:true});app=null;}console.warn('BLOOM celebration fallback',e);}}
+function stop(){epoch++;screen.classList.remove('pixi-victory-active');if(app){app.destroy(true,{children:true});app=null;}}
+new MutationObserver(()=>{if(screen.hidden)stop();else begin();}).observe(screen,{attributes:true,attributeFilter:['hidden']});
+window.addEventListener('pagehide',stop);
+})();
+</script></body>
 </html>

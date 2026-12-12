@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI22 (sabit puzzle ışığı; UI19 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI23 (açılış logo gölgesi düzeltmesi; UI19 görsel referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia final mekanizması kullanıcı tarafından çalışır olarak teyit edildi; güncel sürümde 150 seviye regresyon testi bekliyor.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=22
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=23
 - Görsel ve özellik geliştirmeleri UI19 itibarıyla donduruldu. Yalnızca teknik düzeltmeler ve yayın hazırlığı yapılacak. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -164,3 +164,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI21 technical fix for reported transparency/board lines during drag: opaque tile backing, normal blend, dragged tiles above Pixi overlay (90 vs 80), disable drag filters and skip dragged tiles in GPU bevel pass; clear drag class on render. No gameplay changes. Root cause hypothesis and Safari validation pending.
 
 - UI22 user requested removal of confusing traveling square ice highlights. Removed traveling edge segments, animated edge brightness and diagonal board sweep; static bevels, connection bursts and Sophia thaw retained. Device and deployment verification pending.
+
+- UI23 entry-only: removed loading logo CSS drop shadows and entrance brightness filter; original logo image, timing, other effects and UI22 game code unchanged. Preview via &preview=1. Original image baked-in shadow not inspected; device and deployment verification pending.

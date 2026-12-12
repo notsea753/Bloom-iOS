@@ -2672,7 +2672,7 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
 
   async function unlock() {
 
-    if (document.hidden || !createContext()) return;
+    if (document.hidden || !soundEnabled || !createContext()) return;
 
     try {
 
@@ -2799,7 +2799,7 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
   /* GAME SOUND EFFECTS */
 
   // Short filtered noise bursts, synthesized locally (no audio downloads).
-  const lastCardSound = new Map();
+  const lastCardSound = new Map(), cardNoiseBuffers = new Map();
   function cardRustle(name) {
     if (!context || context.state !== 'running' || !effectsGain) return;
     const now = context.currentTime;
@@ -2809,9 +2809,8 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
       'card-deal':[.13,1900,.34], 'card-fall':[.24,1250,.19],
       'card-flip':[.075,3200,.17], 'card-land':[.075,950,.38]
     })[name];
-    const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate);
-    const samples=buffer.getChannelData(0);
-    for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+    let buffer=cardNoiseBuffers.get(duration);
+    if(!buffer){buffer=context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate);const samples=buffer.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;cardNoiseBuffers.set(duration,buffer);}
     const source=context.createBufferSource(), filter=context.createBiquadFilter(), gain=context.createGain();
     source.buffer=buffer;filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=.65;
     gain.gain.setValueAtTime(.0001,now);
@@ -3054,6 +3053,7 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
     musicEnabled =
       settings.music !== false;
 
+    if (!soundEnabled) resetContext();
     if (context && effectsGain) {
 
       effectsGain.gain.setTargetAtTime(
@@ -3099,7 +3099,7 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
     stopMusic();
     unlocked = false;
     const old = context;
-    context = null; effectsGain = null; musicGain = null;
+    context = null; effectsGain = null; musicGain = null;cardNoiseBuffers.clear();lastCardSound.clear();
     if (old && old.state !== "closed") old.close().catch(() => {});
   }
   function pause() {
@@ -3117,7 +3117,7 @@ window.addEventListener('DOMContentLoaded',()=>document.getElementById('home17Pl
     }, 700);
   }
   function gesture() {
-    if (document.hidden) return;
+    if (document.hidden || !soundEnabled) return;
     if (needsGestureReset || context?.state === "interrupted" || context?.state === "closed") {
       needsGestureReset = false;
       clearTimeout(recoveryTimer);

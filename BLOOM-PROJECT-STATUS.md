@@ -1,13 +1,13 @@
 # BLOOM — AKTİF PROJE DURUMU (12.12.2026)
 
-- Tek aktif oyun: ALPHA 30.68 UI11 (arayüz efektleri testi; UI10 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
+- Tek aktif oyun: ALPHA 30.68 UI13 (UI12 shader ve UI13 fotoğraf sunumu; UI11 referans). iOS ve Android geliştirmeleri yalnızca bu sürüm üzerinden devam eder.
 - BLOOM MEMORY, Layers ve diğer deneysel projeler iptal edildi. Aşağıdaki geçmiş kayıtlar arşiv niteliğindedir; bekleyen deneysel talepler geçersizdir.
 - Kullanıcı 150/150 seviyeyi sorunsuz tamamladığını teyit etti.
 - Kullanıcı beyanı: 2034 normal + 114 Sophia = 2148 fotoğraf. Sophia entegrasyonu henüz teknik olarak doğrulanmadı.
 - Mevcut buzlu tasarım ve oyun mekaniği korunacak.
 - Yalnızca bloom-12-test dalında çalış; main dalına dokunma, eski sürümlere dönme, fotoğrafları gereksiz yeniden yükleme.
 - GitHub işlemlerini doğrudan yap; önce bu dosyayı oku, her çalışma sonunda güncelle.
-- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=11
+- Safari: https://notsea753.github.io/Bloom-iOS/www/bloom-alpha30-68.html?ui=13
 - Bu oturumda yalnızca durum kaydı güncellendi; oyun kodu, fotoğraflar ve build ayarları değiştirilmedi. Canlı yayın ve native build yeniden test edilmedi.
 
 ---
@@ -142,3 +142,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - UI10: board PixiJS overlay, edge glints and subtle shimmer, new connection bursts, Sophia 1150ms procedural ice shard/crack overlay within existing 1200ms transition. Reduced motion static edges only. Existing victory uses separate PixiJS context; same library shared if loaded. No shader/refraction simulation yet. Gameplay rules unchanged; runtime and Pages/device tests pending.
 
 - User confirmed UI10 effects work. UI11 adds CSS crystal glints and press response, star/hint pulse, Canvas 2D 650ms outgoing ice transition before existing next-level handler. Reduced motion bypasses motion. No gameplay changes intended; deployment/device verification pending. Opening screen and audio/haptics not changed.
+
+- User confirmed UI11 visually. Combined UI12/13: WebGL procedural Voronoi refraction/frost shader over Sophia reveal only, existing 1200ms timing and fallback preserved; completion crystal frame, shadow depth and CSS light sweep within existing 1300ms. No actual 3D geometry or persistent board shader. Reduced motion skips shader animation. Pages/device and shader compilation on target pending.

@@ -33,6 +33,7 @@ jobs:
           cp -a www-release/. _site/www/
           cp www/bloom-alpha30-68.html www/bloom-alpha30-68-game.html www/bloom-memory.html www/bloom-celebration-lab01.html _site/www/
           printf '<meta http-equiv="refresh" content="0; url=www/bloom-alpha30-68.html">' > _site/index.html
+          cp bloom-web-preview.html _site/bloom-web-preview.html
           du -sh _site
           test "$(du -sb _site | cut -f1)" -lt 1000000000
       - uses: actions/upload-pages-artifact@v3

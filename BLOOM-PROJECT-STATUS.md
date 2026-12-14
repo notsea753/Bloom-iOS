@@ -232,3 +232,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - 14.12.2026 Web4: resimbulmaca.com aktif; kullanıcı mobil ve masaüstü BLOOM temel oynanışını doğruladı. GameMonetize ads.txt VERIFIED, yayıncı onayı bekliyor (ekran görüntüsü). Hero Rescue Puzzle (Codo Studio) resmi iframe ve thumbnail ile Bulmaca kataloğuna eklendi, 4:3 harici oyun alanı; commit 3ef772d8. BLOOM ve native dosyalar değişmedi. Cloudflare canlı yayın ve harici oyun cihaz testi, reklam geliri doğrulaması bekliyor.
 
 - Web5: kullanıcı genel oyun portalı istedi, BLOOM hero kaldırıldı; 7 resmi GameMonetize mobil uyumlu olarak listelenen oyun eklendi, toplam 9. JS sözdizimi kontrolü geçti. Hero Rescue çalışıyor ancak kullanıcı yoğun reklam bildirdi. Yeni oyunlar ve thumbnail canlı test edilmedi; yayıncı onayı bekliyor. BLOOM/native değişmedi.
+
+- Web6: official GameMonetize JSON feed used to add 21 games across eight categories, total 30 cards. JS syntax and card count checked. Individual live gameplay, ads and Cloudflare deployment pending. BLOOM/native unchanged.

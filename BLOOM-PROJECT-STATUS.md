@@ -236,3 +236,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - Web6: official GameMonetize JSON feed used to add 21 games across eight categories, total 30 cards. JS syntax and card count checked. Individual live gameplay, ads and Cloudflare deployment pending. BLOOM/native unchanged.
 
 - Web7: user requested puzzle focus and 2048. Original gabrielecirulli/2048 master HTML/CSS/10 JS files and MIT license fetched, bundled inline via iframe srcdoc (no Cloudflare build change), font import and unused icon links removed, basic Turkish UI, license retained, no ad SDK. 31 cards, 2048 first. JS syntax checked; browser gameplay/storage and deployment pending. Existing external games and BLOOM unchanged.
+
+- Web8: user requested removal of all ad-supported games. Removed 29 GameMonetize cards and playback routes, kept BLOOM and self-hosted 2048 only. No external provider URLs remain in portal HTML; JS syntax checked. ads.txt and placeholder ad areas retained; BLOOM test features unchanged. Cloudflare deployment and device verification pending.

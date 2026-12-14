@@ -225,3 +225,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 
 
 - 13.12.2026 Web portal: bloom-web-preview.html redesigned as RESİMBULMACA.COM, current loading-logo.webp, TR/EN, working search/category filters, BLOOM test game only, existing web play wrapper preserved. No external games or live ads yet. Cloudflare Pages temporary URL https://bloom-game-1wk.pages.dev/; user confirmed previous game loaded. Purchased resimbulmaca.com DNS activation pending per user; GameMonetize account opened, website registration pending. Deployment and device verification pending. Native/game/main untouched.
+
+- 14.12.2026: resimbulmaca.com Cloudflare active after removal of third registrar NS; custom domain connected and portal visible on user screenshot. GameMonetize website registered; ads.txt root file added with two supplied records. Cloudflare build command must copy ads.txt to _site/ads.txt; live verification and provider approval pending. Game/native unchanged.

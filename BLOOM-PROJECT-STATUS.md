@@ -234,3 +234,5 @@ Kullanıcı talebi: henüz oyun kodu değiştirme veya yeni test sayfası oluşt
 - Web5: kullanıcı genel oyun portalı istedi, BLOOM hero kaldırıldı; 7 resmi GameMonetize mobil uyumlu olarak listelenen oyun eklendi, toplam 9. JS sözdizimi kontrolü geçti. Hero Rescue çalışıyor ancak kullanıcı yoğun reklam bildirdi. Yeni oyunlar ve thumbnail canlı test edilmedi; yayıncı onayı bekliyor. BLOOM/native değişmedi.
 
 - Web6: official GameMonetize JSON feed used to add 21 games across eight categories, total 30 cards. JS syntax and card count checked. Individual live gameplay, ads and Cloudflare deployment pending. BLOOM/native unchanged.
+
+- Web7: user requested puzzle focus and 2048. Original gabrielecirulli/2048 master HTML/CSS/10 JS files and MIT license fetched, bundled inline via iframe srcdoc (no Cloudflare build change), font import and unused icon links removed, basic Turkish UI, license retained, no ad SDK. 31 cards, 2048 first. JS syntax checked; browser gameplay/storage and deployment pending. Existing external games and BLOOM unchanged.
